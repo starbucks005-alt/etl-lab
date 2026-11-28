@@ -44,6 +44,8 @@ def main():
     except (OSError, ValueError, AttributeError):
         pass
     key, region, endpoint = key.strip(), region.strip(), endpoint.strip().rstrip("/")
+    if region.lower().startswith("http"):          # some setups put the resource address where the location goes, as the panel allows
+        endpoint, region = endpoint or region.rstrip("/"), ""
     if not (key and (region or endpoint)):
         sys.exit("There is no Azure key and location or endpoint here (no AZURE_SPEECH_KEY and AZURE_SPEECH_REGION settings, and no azure_speech.json), so there is no way to make the line.")
     lang = "-".join(a.voice.split("-")[:2])
