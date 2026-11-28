@@ -267,7 +267,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     const buf = lower(await (deps.speak || elevenPcm)(said, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}
-    await call('speaking', { cue: cue.id });
+    await call('speaking', { cue: cue.id, said });
     const r = sound(buf, '', said);
     r.headers['X-Cue'] = cue.id; r.headers['X-On'] = '1';
     return r;

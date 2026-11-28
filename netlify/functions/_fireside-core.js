@@ -45,7 +45,7 @@ const seatId = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').sli
 
 function fresh() {
   return { on: false, id: '', code: '', topic: '', seats: {}, order: [], auto: true, paused: false, why: '', stop: 0, cue: null, queue: [],
-    lines: [], run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
+    lines: [], skip: '', run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
 }
 
 function seatName(st, id) {
@@ -133,13 +133,25 @@ function cueSeat(st, id, item, now, rand) {
     ask: buildAsk(st, id, item), at: now, speaking: 0 };
 }
 
+/* The next one on stage after this one who is connected, never this one. */
+function afterSeat(st, up, id) {
+  const i = st.order.indexOf(id);
+  for (let k = 1; k <= st.order.length; k++) {
+    const c = st.order[(i + k + st.order.length) % st.order.length];
+    if (c !== id && up.includes(c)) return c;
+  }
+  return '';
+}
+
 /* Called on every request: moves the chat on when nothing else will. Returns true if anything changed. */
 function tick(st, now, rand) {
   if (!st.on) return false;
   if (st.cue) {
-    const late = now - st.cue.at > CUE_MAX_MS, gone = !alive(st, st.cue.seat, now);
+    // 2026-11-28, Dr. O: a head board cannot check in while it is playing its own voice, so once its words are in hand it is not "offline", only late.
+    const late = now - st.cue.at > CUE_MAX_MS, gone = !st.cue.said && !alive(st, st.cue.seat, now);
     if (!late && !gone) return false;
     st.why = seatName(st, st.cue.seat) + (gone ? ' went offline' : ' took too long') + ', so the floor moved on';
+    st.skip = st.cue.seat; st.run += 1;
     st.cue = null; st.stop += 1; st.last_done = now;
     return true;
   }
@@ -163,15 +175,19 @@ function tick(st, now, rand) {
   }
   if (!st.auto) return skipped;
   const up = st.order.filter(id => alive(st, id, now));
+  // 2026-11-28, Dr. O: "teddy was speaking 50 sentences to Ted's 1". One whose turn came to nothing does not get the very next turn: it goes to the
+  // next one on stage, even if that one spoke last.
+  const after = st.skip && up.find(c => c !== st.skip) ? afterSeat(st, up, st.skip) : '';
   if (!st.lines.length) {
     if (!up.length) return skipped;
-    cueSeat(st, up[0], { kind: 'open' }, now, rand);
+    if (st.run >= st.run_max) { st.paused = true; st.why = st.run + ' turns in a row, so they are waiting for you'; return true; }
+    cueSeat(st, after || up[0], { kind: 'open' }, now, rand);
     return true;
   }
   if (up.length < 2) return skipped;           // one robot alone would only talk to herself
   if (st.run >= st.run_max) { st.paused = true; st.why = st.run + ' turns in a row, so they are waiting for you'; return true; }
   const last = st.lines[st.lines.length - 1];
-  let next = namedNext(st, last.text, last.seat);
+  let next = after || namedNext(st, last.text, last.seat);
   if (!next || !alive(st, next, now)) {
     const i = st.order.indexOf(last.seat);
     for (let k = 1; k <= st.order.length; k++) {
@@ -260,11 +276,15 @@ function apply(state0, body, now, opts) {
     if (nm && nm !== s.name) { s.name = nm; changed = true; }
     if (now - (s.seen || 0) > (st.on ? SEEN_WRITE_MS : SEEN_WRITE_IDLE_MS)) changed = true;
     s.seen = now;
-    if (action === 'speaking' && st.cue && st.cue.id === body.cue && st.cue.seat === id && !st.cue.speaking) { st.cue.speaking = now; changed = true; }
+    if (action === 'speaking' && st.cue && st.cue.id === body.cue && st.cue.seat === id && !st.cue.speaking) {
+      st.cue.speaking = now; changed = true;
+      if (body.said) st.cue.said = clean(body.said, 600);        // a head board's words, kept now so they cannot be lost before it says it has finished
+    }
     if (action === 'done' && st.cue && st.cue.id === body.cue && st.cue.seat === id) {
-      const said = clean(body.said, 600);
-      if (said) { st.lines.push({ seat: id, who: s.name, text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT); st.run += 1; }
-      else st.why = s.name + ' had nothing to say that time';
+      const said = clean(body.said, 600) || st.cue.said || '';
+      st.run += 1;                                                  // a turn that came to nothing counts too, so the limit always stops them
+      if (said) { st.lines.push({ seat: id, who: s.name, text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT); st.skip = ''; }
+      else { st.why = s.name + ' had nothing to say that time'; st.skip = id; }
       st.cue = null; st.last_done = now; changed = true;
     }
   } else if (action !== 'state') {

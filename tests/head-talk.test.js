@@ -93,7 +93,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(turn.headers['X-Cue'], 'c7-x');
   assert.strictEqual(decodeURIComponent(turn.headers['X-Said']), 'Yes! I love dolls. Do you?');
   assert.strictEqual(base.msgs[0].text, '[Fireside chat] It is your turn.', 'she answers the words the director handed her');
-  assert.ok(calls.some((c) => c.action === 'speaking' && c.cue === 'c7-x'));
+  assert.ok(calls.some((c) => c.action === 'speaking' && c.cue === 'c7-x' && c.said === 'Yes! I love dolls. Do you?'), 'her words go with the start of her turn');
   const again = await handler(fsEv('poll'), s2);
   assert.strictEqual(again.statusCode, 204, 'a turn already answered is not answered twice');
   await handler(fsEv('done', 'c7-x'), s2);
