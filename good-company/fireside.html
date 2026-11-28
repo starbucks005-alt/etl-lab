@@ -44,6 +44,10 @@
   .hide { display:none !important; }
   .check { display:flex; gap:10px; align-items:center; margin:8px 0; color:var(--fg); }
   .check input { width:22px; height:22px; }
+  #how summary { font-weight:700; cursor:pointer; }
+  #how h2 { font-size:1rem; color:var(--gold); margin:12px 0 4px; }
+  #how ol, #how ul { margin:0; padding-left:22px; }
+  #how li { margin-bottom:4px; }
 </style>
 </head>
 <body>
@@ -54,6 +58,35 @@
   <div id="seats"></div>
   <p class="q" id="seatHelp">A green dot means that one is switched on and connected. Between chats they check in about every 20 seconds, so a dot can take that long to turn green.</p>
 </div>
+
+<!-- 2026-11-28, Dr. O: "Put the instructions on the fireside chat page". Tap the heading to fold them away. -->
+<details class="card" id="how" open>
+  <summary>How to run a chat</summary>
+  <h2>Start it</h2>
+  <ol>
+    <li>Switch the robots on. Wait for a green dot beside each one you want.</li>
+    <li>Type a topic. They only know what you type, so describe anything you want them to mention, like a new shirt.</li>
+    <li>Tick the ones on stage.</li>
+    <li>Leave "They talk among themselves until you step in" ticked, and they take turns on their own.</li>
+    <li>To keep them going longer, raise "Turns in a row".</li>
+    <li>Make up a host code, then tap "Start the fireside chat". Put the phone away if you like. Each turn uses your credits, so end the chat when you are done.</li>
+  </ol>
+  <h2>Let visitors ask out loud</h2>
+  <ol>
+    <li>Tick "Visitors can ask out loud", before you start or during the chat.</li>
+    <li>Wait for the pause after a turn. The listening robot's eyes turn green.</li>
+    <li>While they are green, the visitor starts with a name: "Ted, what do you like to do?"</li>
+    <li>Whoever was named answers, and the chat carries on. Talk with no name in it is left alone.</li>
+  </ol>
+  <p class="q">Only a robot that can listen this way turns its eyes green. It can pass the question to any robot on stage. Tell people it is listening.</p>
+  <h2>While it runs</h2>
+  <ul>
+    <li>"Stop now, my turn" cuts in at once. "Let them go on" starts them again.</li>
+    <li>When they reach the turn limit, they wait. Tap "Let them go on".</li>
+    <li>During a chat the robots do not answer people the usual way. Use the green-eyes pause, or ask from this page.</li>
+    <li>"End the fireside chat" (tap twice) puts them back to normal.</li>
+  </ul>
+</details>
 
 <!-- before a chat: set it up -->
 <div id="setup" class="card">
