@@ -66,6 +66,10 @@ try:
     import al_photo as gcam  # noqa: E402  (the Guardian's camera: she says out loud that she is taking a photo before every picture; if the file is missing the robot has no photo feature)
 except Exception:
     gcam = None
+try:
+    import al_look as glook  # noqa: E402  (looking with the room's permission: asks, takes an announced photo on a yes, and says what is seen)
+except Exception:
+    glook = None
 
 try:
     import al_place as gplace  # noqa: E402  (where the Guardian stands: nearest police and fire, county disaster risks; the street address is never kept)
@@ -3690,6 +3694,10 @@ def say():
     said_sp = sp_command(text, speak=speak_async)      # typing "patient 12" in the panel works the same as saying it
     if said_sp is not None:
         return jsonify(reply=said_sp)
+    said_look = look_command(text)
+    if said_look is not None:
+        speak_async(said_look)
+        return jsonify(reply=said_look)
     said_clock = clock_reply(text)
     if said_clock:
         state["log"] += [{"who": "you", "text": text}, {"who": "al", "text": said_clock}]
@@ -4376,7 +4384,10 @@ def reply_for(text, short=True):
     if r:
         return r
     found = search_note(text)
-    reply = get_reply(context_for(text) + sports_note(text) + (found or news_note(text)), short=short)
+    may_look = glook is not None and gcam is not None and is_self(state["persona"]) and not fireside["on"]
+    reply = get_reply(context_for(text) + sports_note(text) + (found or news_note(text)) + (glook.note() if may_look else ""), short=short)
+    if glook is not None:
+        reply = glook.mark(reply) if may_look else glook.MARK.sub(" ", reply).strip()
     return reply, reply
 
 
@@ -4980,6 +4991,41 @@ PHOTO_ASK = re.compile(r"\b(?:take|snap|grab)\b[^.?!]{0,25}\b(?:photo|picture|pi
 PHOTO_MARK = re.compile(r"\s*\[\[\s*photo\s*\]\]\s*", re.I)
 
 
+def see_photo(name):
+    """The robot's words about the picture just taken, or None. The picture is sent to the model that writes its replies, and nowhere else."""
+    path = gcam.safe_path(name)
+    key = header_value("x-api-key")
+    if not path or not key:
+        return None
+    with open(path, "rb") as f:
+        raw = f.read()
+    if len(raw) > 4_500_000:
+        return None
+    r = requests.post("https://api.anthropic.com/v1/messages",
+                      headers={"x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-workspace-id": al.ANTHROPIC_WORKSPACE_ID, "content-type": "application/json"},
+                      json={"model": "claude-sonnet-5", "max_tokens": 300, "system": al.AL_SYSTEM_PROMPT + glook.SIGHT,
+                            "messages": [{"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(raw).decode()}},
+                                                                      {"type": "text", "text": "Look. What do you see?"}]}]},
+                      timeout=60)
+    if r.status_code != 200:
+        print("LOOK the picture service said %d: %s" % (r.status_code, r.text[:200]), flush=True)
+        return None
+    words = " ".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text").strip()
+    return no_plainly(words) or None
+
+
+def look_command(text):
+    """Asking the room, and looking on a yes. Returns what the robot says, or None when this was not about looking. The caller says it aloud."""
+    if glook is None or gcam is None or not is_self(state["persona"]):
+        return None
+    said = glook.handle(text, gcam.take_photo, see_photo)
+    if said is None:
+        return None
+    state["history"].append('They said "%s" and you said "%s".' % (text, said))
+    state["log"] += [{"who": "you", "text": text}, {"who": "al", "text": said}]
+    return said
+
+
 def photo_command(text):
     """When someone asks for a photo out loud: take it (she announces it first) and put the result in the chat. Returns the note, or None when this was not that request."""
     if gcam is None or not PHOTO_ASK.search(text or ""):
@@ -5041,6 +5087,10 @@ def answer_and_say(text):
     said_sp = sp_command(text)
     if said_sp is not None:
         return said_sp
+    said_look = look_command(text)
+    if said_look is not None:
+        speak_now(said_look)
+        return said_look
     said_photo = photo_command(text)
     if said_photo is not None:
         return said_photo
@@ -5111,11 +5161,35 @@ def fireside_post(url, body):
     return r.json() if r.status_code == 200 else None
 
 
+FIRESIDE_LISTEN_COLOR = "#00ff40"
+
+
+def fireside_hear(seconds, started, abort):
+    """A visitor's question, heard in the pause between turns (only when the host switched it on). Her eyes turn green while she listens."""
+    if time.time() < quiet_until() or not listen_lock.acquire(timeout=2):
+        return ""
+    usual = state["color"]
+    try:
+        state["color"] = FIRESIDE_LISTEN_COLOR      # green eyes mean "ask now"
+        write_eyes(boost=True)
+        path = hear_one(wait_seconds=seconds, max_seconds=10.0, abort=abort, on_start=started)
+        if not path:
+            return ""
+        words = transcribe(path) or ""
+        if words:
+            print("FIRESIDE heard a visitor: %s" % words[:80], flush=True)
+        return words
+    finally:
+        state["color"] = usual
+        write_eyes()
+        listen_lock.release()
+
+
 def start_fireside():
     if al_fireside is None:
         return
     seat, name = al_fireside.seat_for(HERE, IS_ALICE, ROBOT_ID)
-    fs = al_fireside.Fireside(seat, name, fireside_post, fireside_think, speak_now, fireside_cut, on_change=fireside_changed, here=HERE,
+    fs = al_fireside.Fireside(seat, name, fireside_post, fireside_think, speak_now, fireside_cut, on_change=fireside_changed, here=HERE, hear=fireside_hear,
                               log=lambda t: print(t, flush=True))
     threading.Thread(target=fs.run, daemon=True).start()
 
@@ -5203,7 +5277,7 @@ def converse(window=None):
                 print("CONVERSE: said to somebody else, not answering. Heard: %s" % text[:60], flush=True)
                 write_eyes()
                 continue
-            if (state["welcome"].get("crowd") or meeting_on() or sisters["on"]) and not wake_name_re().search(text):
+            if (state["welcome"].get("crowd") or meeting_on() or sisters["on"]) and not wake_name_re().search(text) and not (glook is not None and glook.pending()):
                 print("CROWD mode: no name in it, not answering. Heard: %s" % text[:60], flush=True)
                 write_eyes()
                 continue
@@ -5278,7 +5352,7 @@ def _watch_names_once():
     if text and maybe_chant(text):
         write_eyes()
         return                                      # the Ohio chant: O H, and Ted says I-O
-    if text and (wake_name_re().search(text) or nameless_ok):
+    if text and (wake_name_re().search(text) or nameless_ok or (glook is not None and glook.pending())):
         try:
             if maybe_quiet(text):
                 write_eyes()
@@ -5486,6 +5560,10 @@ def listen_once():
             return {"error": str(e)[:200]}, 502
         if not heard:
             return {"heard": "", "reply": ""}, 200
+        said_look = look_command(heard)
+        if said_look is not None:
+            speak_async(said_look)
+            return {"heard": heard, "reply": said_look}, 200
         try:
             reply = clock_reply(heard)
             shown = reply

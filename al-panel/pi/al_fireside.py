@@ -18,7 +18,7 @@ ROOM = "etl-fireside"
 
 
 class Fireside:
-    def __init__(self, seat, name, post, think, speak, cut, on_change=None, here=".", log=print):
+    def __init__(self, seat, name, post, think, speak, cut, on_change=None, here=".", log=print, hear=None):
         """post(url, body) -> dict or None. think(ask) -> words. speak(words) returns when she has finished. cut() stops her voice now."""
         self.seat, self.name = seat, name
         self.post, self.think, self.speak, self.cut = post, think, speak, cut
@@ -29,6 +29,9 @@ class Fireside:
         self.turn = None            # {"id", "stop"} while she has a turn
         self.seen = set()
         self.lock = threading.Lock()
+        self.hear = hear            # hear(seconds, started, abort) -> what a visitor said, or ""
+        self.ear = None             # {"id", "cancel"} while she is listening between turns
+        self.heard_ids = set()
 
     def call(self, action, **kw):
         body = dict(action=action, room=ROOM, seat=self.seat, name=self.name, **kw)
@@ -47,7 +50,7 @@ class Fireside:
             if self.on:
                 self._set_on(False)
             return 20
-        v = self.call("poll")
+        v = self.call("poll", ears=True) if self.hear else self.call("poll")
         if not v or "on" not in v:
             return 5 if self.on else 20
         if bool(v["on"]) != self.on:
@@ -68,7 +71,37 @@ class Fireside:
                 self.seen.add(cue["id"])
                 self.turn = {"id": cue["id"], "stop": self.stop, "cancel": False}
                 threading.Thread(target=self._take_turn, args=(self.turn, cue.get("ask") or ""), daemon=True).start()
+        self._ears(v)
         return max(1, int(v.get("every") or (1 if self.on else 20)))
+
+    def _ears(self, v):
+        """The pause between turns in which a visitor can ask out loud (2026-11-28). She listens only when the director asks her to."""
+        w = v.get("listen") if v.get("on") else None
+        with self.lock:
+            e = self.ear
+            if e and (not w or w.get("id") != e["id"]):
+                e["cancel"] = True
+            if not (w and w.get("id") and self.hear) or w["id"] in self.heard_ids or self.turn or (e and not e["cancel"]):
+                return
+            self.heard_ids.add(w["id"])
+            self.ear = {"id": w["id"], "cancel": False}
+            seconds = max(3.0, float(w.get("ms") or 0) / 1000.0 - 1.0)
+            threading.Thread(target=self._listen, args=(self.ear, seconds), daemon=True).start()
+
+    def _listen(self, e, seconds):
+        words = ""
+
+        def started():
+            threading.Thread(target=self.call, args=("hearing",), kwargs={"window": e["id"]}, daemon=True).start()
+        try:
+            words = (self.hear(seconds, started, lambda: e["cancel"]) or "").strip()
+        except Exception as ex:
+            self.log("FIRESIDE listening problem: %s" % ex)
+        if not e["cancel"]:
+            self.call("heard", window=e["id"], said=words)
+        with self.lock:
+            if self.ear is e:
+                self.ear = None
 
     def _set_on(self, on):
         self.on = on

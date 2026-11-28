@@ -39,13 +39,15 @@ const RUN_MAX = 12;            // turns in a row on their own before they stop a
 const LINES_KEPT = 24;
 const SEEN_WRITE_MS = 5000;    // how stale "last seen" may get before a poll writes it again, during a chat
 const SEEN_WRITE_IDLE_MS = 30000;  // and between chats
+const WINDOW_MS = 7000;        // 2026-11-28, Dr. O: the pause between turns in which a visitor can start asking out loud
+const HEARING_MS = 25000;      // once somebody is talking, how long to wait for the words
 
 const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const seatId = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 
 function fresh() {
   return { on: false, id: '', code: '', topic: '', seats: {}, order: [], auto: true, paused: false, why: '', stop: 0, cue: null, queue: [],
-    lines: [], skip: '', run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
+    lines: [], skip: '', visitors: false, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
 }
 
 function seatName(st, id) {
@@ -166,7 +168,21 @@ function tick(st, now, rand) {
     }
     if (/^waiting for /.test(st.why)) st.why = '';
   }
+  // 2026-11-28, Dr. O: "If I am on my computer typing people will think I am running the robots". With "visitors can ask out loud" on, the floor
+  // is held open for a moment between turns, and the first robot on stage that can hear listens. What it hears goes on the waiting list only
+  // when a robot on stage is named in it.
   let skipped = false;
+  if (st.window) {
+    if (now < st.window.until) return false;
+    st.window = null; skipped = true;
+  } else if (st.visitors && st.auto && !st.windowed && st.lines.length && !st.queue.length && st.run < st.run_max) {
+    const ear = st.order.find(id => st.seats[id] && st.seats[id].ears && alive(st, id, now));
+    if (ear) {
+      st.n += 1; st.windowed = true;
+      st.window = { id: 'w' + st.n + '-' + rand(), seat: ear, until: now + WINDOW_MS, hearing: false };
+      return true;
+    }
+  }
   while (st.queue.length) {
     const item = st.queue.shift();
     if (alive(st, item.seat, now)) { cueSeat(st, item.seat, item, now, rand); st.why = ''; return true; }
@@ -221,7 +237,7 @@ function apply(state0, body, now, opts) {
         .filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
       if (!order.length) return out({ error: 'Choose who is on stage.', status: 400 });
       Object.assign(st, fresh(), { on: true, id: 's' + now.toString(36), code: o.codeHash, topic: clean(body.topic, 200), seats, order,
-        auto: body.auto !== false, run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
+        auto: body.auto !== false, visitors: body.visitors === true, run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
         stop: (state0 && state0.stop || 0) + 1, n: (state0 && state0.n) || 0 });
       for (const id of order) st.seats[id] = Object.assign({ name: seatName(st, id), seen: 0 }, st.seats[id] || {});
       if (body.opener && order.includes(seatId(body.opener))) st.queue.push({ seat: seatId(body.opener), kind: 'open' });
@@ -231,6 +247,7 @@ function apply(state0, body, now, opts) {
       if (!o.isHost) return out({ error: 'That needs the host code.', status: 403 });
       changed = true;
       st.run = 0;                                         // the host has spoken, so the count of turns on their own starts again
+      st.window = null;
       if (action === 'end') { st.on = false; st.cue = null; st.queue = []; st.stop += 1; st.why = 'ended'; }
       else if (action === 'hold') { st.paused = true; st.why = 'your turn'; if (st.cue) { st.cue = null; st.stop += 1; } }
       else if (action === 'hold_after') { st.paused = true; st.why = 'your turn after this one'; }
@@ -239,6 +256,7 @@ function apply(state0, body, now, opts) {
       else if (action === 'clear_queue') st.queue = [];
       else if (action === 'set') {
         if (typeof body.auto === 'boolean') st.auto = body.auto;
+        if (typeof body.visitors === 'boolean') st.visitors = body.visitors;
         if (body.topic != null) st.topic = clean(body.topic, 200);
         if (body.run_max != null) st.run_max = Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX));
       } else if (action === 'give') {
@@ -268,7 +286,7 @@ function apply(state0, body, now, opts) {
         st.paused = false; st.why = ''; st.last_done = Math.min(st.last_done, now - st.gap);
       }
     }
-  } else if (action === 'poll' || action === 'speaking' || action === 'done') {
+  } else if (['poll', 'speaking', 'done', 'hearing', 'heard'].includes(action)) {
     const id = seatId(body.seat);
     if (!id) return out({ error: 'Say which robot this is.', status: 400 });
     const s = st.seats[id] || (st.seats[id] = { name: seatName(st, id), seen: 0 });
@@ -276,6 +294,16 @@ function apply(state0, body, now, opts) {
     if (nm && nm !== s.name) { s.name = nm; changed = true; }
     if (now - (s.seen || 0) > (st.on ? SEEN_WRITE_MS : SEEN_WRITE_IDLE_MS)) changed = true;
     s.seen = now;
+    if (action === 'poll' && !!body.ears !== !!s.ears) { s.ears = !!body.ears; changed = true; }
+    const w = st.window && st.window.id === body.window && st.window.seat === id ? st.window : null;
+    if (action === 'hearing' && w && !w.hearing) { w.hearing = true; w.until = now + HEARING_MS; changed = true; }
+    if (action === 'heard' && w) {
+      const said = clean(body.said, 300);
+      const named = Array.from(new Set(nameHits(st, said, st.order).sort((a, b) => a.at - b.at).map(h => h.id)));
+      named.forEach((to, i) => st.queue.push({ seat: to, kind: i === 0 ? 'guest' : 'also', from: 'guest', prompt: said }));
+      if (said) st.why = named.length ? 'A visitor asked out loud' : 'Heard talking with no name in it, so it was left alone';
+      st.window = null; changed = true;
+    }
     if (action === 'speaking' && st.cue && st.cue.id === body.cue && st.cue.seat === id && !st.cue.speaking) {
       st.cue.speaking = now; changed = true;
       if (body.said) st.cue.said = clean(body.said, 600);        // a head board's words, kept now so they cannot be lost before it says it has finished
@@ -285,7 +313,7 @@ function apply(state0, body, now, opts) {
       st.run += 1;                                                  // a turn that came to nothing counts too, so the limit always stops them
       if (said) { st.lines.push({ seat: id, who: s.name, text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT); st.skip = ''; }
       else { st.why = s.name + ' had nothing to say that time'; st.skip = id; }
-      st.cue = null; st.last_done = now; changed = true;
+      st.cue = null; st.windowed = false; st.last_done = now; changed = true;
     }
   } else if (action !== 'state') {
     return out({ error: 'Unknown action.', status: 400 });
@@ -293,20 +321,21 @@ function apply(state0, body, now, opts) {
 
   if (tick(st, now, rand)) changed = true;
   if (changed) st.touched = now;
-  return out({ reply: body.seat && action !== 'state' && !HOST_ACTIONS.includes(action) ? robotView(st, seatId(body.seat)) : hostView(st, now) });
+  return out({ reply: body.seat && action !== 'state' && !HOST_ACTIONS.includes(action) ? robotView(st, seatId(body.seat), now) : hostView(st, now) });
 }
 
 /* What a robot sees: whether a chat is on, the stop count, and its own turn if it has one. */
-function robotView(st, id) {
+function robotView(st, id, now) {
   const mine = st.on && st.cue && st.cue.seat === id ? { id: st.cue.id, ask: st.cue.ask } : null;
-  return { on: !!st.on, session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
+  const w = st.on && st.window && st.window.seat === id ? { id: st.window.id, ms: Math.max(0, st.window.until - (now || Date.now())) } : null;
+  return { listen: w, on: !!st.on, session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
 }
 
 /* What the host page sees. Never the host code. */
 function hostView(st, now) {
   return {
     on: !!st.on, session: st.id, topic: st.topic, auto: st.auto, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
-    order: st.order,
+    order: st.order, visitors: !!st.visitors, listening: st.window ? seatName(st, st.window.seat) : '',
     seats: Object.keys(st.seats).map(id => ({ id, name: seatName(st, id), alive: alive(st, id, now), on_stage: st.order.includes(id) })),
     cue: st.cue ? { seat: st.cue.seat, name: seatName(st, st.cue.seat), kind: st.cue.kind, prompt: st.cue.prompt, speaking: !!st.cue.speaking, for_s: Math.round((now - st.cue.at) / 1000) } : null,
     queue: st.queue.map(q => ({ seat: q.seat, name: seatName(st, q.seat), kind: q.kind, prompt: q.prompt || '' })),
@@ -314,4 +343,4 @@ function hostView(st, now) {
   };
 }
 
-module.exports = { fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS };
+module.exports = { fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS, WINDOW_MS, HEARING_MS };

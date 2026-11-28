@@ -62,6 +62,8 @@
   <label>Who is on stage, in speaking order</label>
   <div id="pick"></div>
   <label class="check"><input id="auto" type="checkbox" checked> They talk among themselves until you step in</label>
+  <label class="check"><input id="visitors" type="checkbox"> Visitors can ask out loud</label>
+  <p class="q">After each turn there is a short pause. One robot's eyes turn green while it listens. A visitor starts with a name, for example "Ted, what do you like to do?" What it hears in that pause is turned into words, so tell people it is listening.</p>
   <label for="runmax">Turns in a row before they stop and wait for you</label>
   <input id="runmax" type="number" min="2" max="40" value="12">
   <label for="code">Host code (anything you will remember; this phone keeps it)</label>
@@ -106,6 +108,7 @@
 
   <div class="card">
     <label class="check" style="margin-top:0"><input id="autoLive" type="checkbox"> They talk among themselves until you step in</label>
+    <label class="check"><input id="visitorsLive" type="checkbox"> Visitors can ask out loud</label>
     <div class="q" id="runInfo"></div>
   </div>
 
@@ -179,7 +182,7 @@
     $('live').classList.toggle('hide', !s.on);
     if (!s.on) return;
     var c = s.cue;
-    $('now').textContent = c ? (c.name + (c.speaking ? ' is speaking' : ' is thinking') + (c.kind === 'host' ? ', answering you' : c.kind === 'guest' || c.kind === 'also' ? ', answering the question' : '')) : (s.paused ? 'The floor is yours' : 'Passing the floor...');
+    $('now').textContent = c ? (c.name + (c.speaking ? ' is speaking' : ' is thinking') + (c.kind === 'host' ? ', answering you' : c.kind === 'guest' || c.kind === 'also' ? ', answering the question' : '')) : (s.paused ? 'The floor is yours' : s.listening ? s.listening + ' is listening for a question' : 'Passing the floor...');
     $('why').textContent = s.why || '';
     $('hold').disabled = !c && s.paused;
     $('resume').classList.toggle('hide', !s.paused);
@@ -202,6 +205,7 @@
     $('queue').textContent = q.length ? 'Waiting: ' + q.map(function (x) { return x.name + (x.prompt ? ' (question)' : ''); }).join(', ') : '';
     $('clearQ').classList.toggle('hide', !q.length);
     $('autoLive').checked = !!s.auto;
+    $('visitorsLive').checked = !!s.visitors;
     $('runInfo').textContent = s.auto ? ('After ' + s.run_max + ' turns in a row they stop and wait for you. So far: ' + s.run + '.') : 'They speak only when you give one of them the floor or ask a question.';
     // what was said
     var ls = $('lines'); ls.innerHTML = '';
@@ -214,7 +218,7 @@
     try { localStorage.setItem('fireside-code', cd); } catch (_) {}
     var order = Array.prototype.filter.call(document.querySelectorAll('.pickBox'), function (c) { return c.checked; }).map(function (c) { return c.value; });
     if (!order.length) { say('Tick at least one of them.'); return; }
-    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, run_max: Number($('runmax').value) || 12, code: cd });
+    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, visitors: $('visitors').checked, run_max: Number($('runmax').value) || 12, code: cd });
   });
   $('hold').addEventListener('click', function () { act('hold'); });
   $('holdAfter').addEventListener('click', function () { act('hold_after'); });
@@ -222,6 +226,7 @@
   $('resume').addEventListener('click', function () { act('resume'); });
   $('clearQ').addEventListener('click', function () { act('clear_queue'); });
   $('autoLive').addEventListener('change', function () { act('set', { auto: $('autoLive').checked }); });
+  $('visitorsLive').addEventListener('change', function () { act('set', { visitors: $('visitorsLive').checked }); });
   $('askGo').addEventListener('click', function () {
     var t = $('ask').value.trim();
     if (!t) { say('Type the question first.'); return; }
