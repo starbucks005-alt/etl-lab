@@ -3819,6 +3819,21 @@ def other_name_re():
     return re.compile(r"\b(" + "|".join(re.escape(w) for w in words) + r")\b", re.I) if words else None
 
 
+def meant_for_me(text):
+    """Think first (al_think.py, 2026-11-29): words without her name are checked before she answers them. A robot without the think_first file, or without
+    al_think.py, answers as before."""
+    try:
+        import al_think
+    except ImportError:
+        return True
+    look = globals().get("glook")
+    if look is not None and getattr(look, "pending", lambda: False)():
+        return True                                  # she asked a yes or no herself and is waiting for it
+    recent = state["history"][-1] if state["history"] and time.time() - last_said["t"] < 45 else ""
+    name = PERSONAS[state["persona"]]["name"] if state["persona"] else ""
+    return al_think.should_answer(text, recent, name, lambda: header_value("x-api-key"), getattr(al, "ANTHROPIC_WORKSPACE_ID", ""))
+
+
 def meant_for_someone_else(text):
     o = other_name_re()
     return bool(o and o.search(text) and not wake_name_re().search(text))
@@ -5281,6 +5296,9 @@ def converse(window=None):
                 print("CROWD mode: no name in it, not answering. Heard: %s" % text[:60], flush=True)
                 write_eyes()
                 continue
+            if not sisters["on"] and not wake_name_re().search(text) and not meant_for_me(text):
+                write_eyes()
+                continue
             try:
                 if sisters["on"]:
                     sisters["turns"] += 1
@@ -5346,6 +5364,8 @@ def _watch_names_once():
     # 2026-10-17, Dr. O: "do not make her listen for her name to talk". Unless crowd mode is on (a room full of people), she answers whatever she hears, as long as it is
     # a real few words and not said to someone else by name. Crowd mode, a talk with the others and the quiet switch still work as before. `touch ~/al_panel/name_needed` brings the name back.
     nameless_ok = (not state["welcome"].get("crowd")) and not meeting_on() and not os.path.exists(os.path.join(HERE, "name_needed")) and len(text.split()) >= 2 and not meant_for_someone_else(text) if text else False
+    if nameless_ok and not wake_name_re().search(text) and not is_quiet():
+        nameless_ok = meant_for_me(text)
     if text and is_quiet():
         write_eyes()
         return                                      # quiet was set while this was being heard

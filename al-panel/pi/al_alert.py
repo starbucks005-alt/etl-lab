@@ -15,6 +15,7 @@ The strip service (al_eyes.py) reads /tmp/al_alert.json, which this file writes:
 import json
 import math
 import os
+import re
 import threading
 import time
 
@@ -148,6 +149,83 @@ def view(path=None, log=None, now=None):
     return {"speak": d["speak"], "tier": max([a["tier"] for a in act] or [0]), "light": light_tier(d, now),
             "active": [dict(a, name=TIERS[a["tier"]], age=int(now - a["t"])) for a in act],
             "log": al_chain.recent(log or LOG_FILE, 20) if al_chain else []}
+
+
+# ---------- asking her about it ----------
+# 2026-11-29, Dr. O: "when guardian has an alert ... she should know and be able to tell me what it is". Asked "Guardian, what's your alert?" with three on
+# her panel, she said she had none: the question reached the model, which cannot see them. Now it is answered here, from the list itself.
+ASK_RE = re.compile(
+    r"\b(?:what(?:'s| is| are)?|any|read|tell me|list|show|do (?:you|we) have|have you (?:got )?|check)\b[^.?!]{0,30}?\balerts?\b"
+    r"|\balerts? (?:do|did) you\b"
+    r"|\bwhy (?:are you|is your mouth|is she) (?:pulsing|flashing|blinking|alerting|breathing)\b"
+    r"|\bwhat(?:'s| is) (?:wrong|the matter|the problem|going on with your mouth)\b", re.I)
+NOT_MINE = re.compile(r"\b(?:weather|infra ?gard|cisa|ics|scada|industrial|amber|news)\b", re.I)      # other alerts, answered elsewhere
+QUIET_ROOM_FILES = (os.path.join(HERE, "welcome.json"), os.path.join(HERE, "meeting.json"))
+
+
+def wants(text):
+    t = text or ""
+    return bool(ASK_RE.search(t)) and not NOT_MINE.search(t)
+
+
+def _company(files=None, now=None):
+    """True in crowd or meeting mode, when details about the owner's network are not said out loud."""
+    welcome, meeting = files or QUIET_ROOM_FILES
+    for path, test in ((welcome, lambda d: bool(d.get("crowd"))),
+                       (meeting, lambda d: float(d.get("until", 0)) > (time.time() if now is None else now))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                if test(json.load(f)):
+                    return True
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    return False
+
+
+def _ago(seconds):
+    m = int(seconds // 60)
+    if m < 2:
+        return "just now"
+    for size, word, top in ((1, "minute", 60), (60, "hour", 48 * 60), (24 * 60, "day", None)):
+        if top is None or m < top:
+            n = m // size
+            return "%d %s%s ago" % (n, word, "" if n == 1 else "s")
+
+
+def _spoken_text(text, company):
+    """An address is too long to hear: only its last number is said, and nothing of it in company."""
+    ip = r"(?:\d{1,3}\.){3}(\d{1,3})"
+    if company:
+        return re.sub(r":?\s*" + ip, "", text).strip().rstrip(".")
+    return re.sub(r":?\s*" + ip, r", address ending \1", text).strip().rstrip(".")
+
+
+def say(path=None, now=None, files=None):
+    """(spoken, shown) for her own alerts: most serious first, then newest. Clearing stays on the panel."""
+    d = _load(path)
+    now = time.time() if now is None else now
+    act = sorted(d["active"], key=lambda a: (-a["tier"], -a["t"]))
+    if not act:
+        return "I have no alerts.", "I have no alerts."
+    company = _company(files, now)
+    top = act[0]["tier"]
+    same = sum(1 for a in act if a["tier"] == top)
+    if len(act) == 1:
+        spoken = "I have one %s alert." % TIERS[top]
+    elif same == len(act):
+        spoken = "I have %d %s alerts." % (len(act), TIERS[top])
+    else:
+        spoken = "I have %d alerts, the most serious %s." % (len(act), TIERS[top])
+    for i, a in enumerate(act[:2]):
+        when = _ago(now - a["t"])
+        lead = (when[0].upper() + when[1:]) if len(act) == 1 else ("First, " if i == 0 else "Then, ") + when
+        spoken += " %s: %s." % (lead, _spoken_text(a["text"], company))
+    if len(act) > 2:
+        spoken += " And %d more on my panel." % (len(act) - 2)
+    else:
+        spoken += " It is on my panel." if len(act) == 1 else " They are on my panel."
+    shown = "\n".join("- %s, %s, %s: %s" % (TIERS[a["tier"]].title(), a["source"], _ago(now - a["t"]), a["text"]) for a in act)
+    return spoken, spoken + "\n\n" + shown + "\n\nClear them on the panel when you have looked."
 
 
 def alert_frame(n, t, tier):

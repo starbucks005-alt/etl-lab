@@ -278,8 +278,20 @@ def hazards_today(get=None, place_path=None, alerts_view=None, card=None):
     return spoken, shown
 
 
+def wants_alerts(text):
+    """A question about her own alerts (al_alert.py). A robot without that file has none to be asked about."""
+    try:
+        import al_alert
+    except ImportError:
+        return False
+    return al_alert.wants(text)
+
+
 def reply(text, **kw):
-    """(spoken, shown) when she is asked for a briefing or about today's hazards, built now."""
+    """(spoken, shown) when she is asked for a briefing, about her alerts or about today's hazards, built now."""
+    if not wants(text) and wants_alerts(text):
+        import al_alert
+        return al_alert.say()
     if not wants(text) and wants_hazards(text):
         return hazards_today(**{k: v for k, v in kw.items() if k in ("get", "place_path", "alerts_view", "card")})
     if not wants(text):

@@ -173,6 +173,13 @@ def sector_reply(text):
         about = None
     if about:
         return about
+    try:
+        import al_cyber                # cyber security basics (2026-11-29)
+        basics = al_cyber.reply(t)
+    except ImportError:
+        basics = None
+    if basics:
+        return basics
     s = find(t)
     mentions = bool(SECTOR_WORD_RE.search(t)) or "infrastructure" in t.lower()
     if ASK_LIST_RE.search(t) and not s:
