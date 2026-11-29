@@ -193,7 +193,27 @@ The twins are built the same way. **The one build difference: if female (Astri),
 
 - **Who:** a Guardian. Gloss black head and neck, silver/chrome body, black uniform with an ETL patch.
 - **What makes her different:** one large camera lens in the center of her face, a red LED strip mouth that sweeps while she speaks. No eyes and no eye stack. Idea Dr. O liked, not bought: a badge reader (NFC) so guests tap a badge and she greets them by name.
-- **Status:** Dr. O has her, still in the box, not built (2026-11-12).
+- **Status:** being built (2026-11-29).
+
+#### The mouth (2026-11-29)
+
+![Schematic of Guardian F's mouth: the layers behind the slit and the three wires](images/guardian-f-mouth-schematic_v1.png)
+
+![Guardian F's mouth carrier: five lights on a clear sheet, the diffuser film on four standoffs](images/guardian-f-mouth-carrier_v1.jpg)
+
+_The photo is the first try, with glued standoffs. They did not hold; use screws, as in step 4._
+
+The mouth is a curved slit cut in the head, with no printed frame around it. Behind it, from the outside in: dark car window film, frosted diffuser film, an air gap, then the lights. The dark film makes the mouth read as plain black when it is off.
+
+1. Cut five lights from a 60 per meter WS2812B strip, from the end that already has its wires.
+2. Extend the three wires with solder seal sleeves, staggered. Green is data, red is 5V, and the strip's white ground wire is extended in black.
+3. Data goes through a 470 ohm resistor to the yellow wire in the HAT's GP12 socket (GPIO12). The white wire in that socket belongs to the motion sensor and stays as it is. Red goes to 5V and black to ground.
+4. Make four screw holes near the corners of a strip of clear acrylic, and screw a nylon standoff on at each one. Snug only, since both can crack or strip. Do not glue them: glue did not hold the standoffs (2026-11-29).
+5. Lay the lights flat between the standoffs, facing up toward the diffuser, with the third light in the middle.
+6. Punch four holes in the diffuser film a little small, frosted side away from the lights. Slide it down the standoffs and stop where the dots blend into one bar, judged behind the dark film with the lights on.
+7. On her Pi, in `~/al_panel`, the file `eye_leds` holds `0` and `strip_leds` holds `5`. She then glows red: a slow dim sweep when quiet, brighter and faster while she talks.
+
+Not yet done when this was written: the final film height, and fitting the carrier inside the head.
 
 ### Chapter 9. Guardian M
 
