@@ -74,10 +74,16 @@ def light_tier(d=None, now=None):
 
 
 def write_light(d=None, now=None, light_file=None):
-    """Tells the strip service. Quiet failure: no /tmp on a test machine is not an alert problem."""
+    """Tells the strip service. A pulse also carries the time it ends ("until"), because nothing writes this file again when the time is up
+    (2026-11-29: her mouth was still pulsing for an alert from the day before). Quiet failure: no /tmp on a test machine is not an alert problem."""
+    d = d or _load()
+    now = time.time() if now is None else now
+    out = {"tier": light_tier(d, now)}
+    if out["tier"] == 2:
+        out["until"] = max(a["t"] for a in d["active"] if a["tier"] == 2) + PULSE_MINUTES * 60
     try:
         with open(light_file or LIGHT_FILE, "w") as f:
-            json.dump({"tier": light_tier(d, now)}, f)
+            json.dump(out, f)
     except OSError:
         pass
 

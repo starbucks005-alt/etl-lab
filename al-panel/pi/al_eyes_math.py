@@ -47,6 +47,19 @@ def eye_level(d, t, breathe=True):
     return base
 
 
+MOUTH_QUIET = 0.18            # how bright the quiet sweep is, next to the speaking one
+MOUTH_QUIET_SPEED = 0.35      # sweeps per second while quiet
+MOUTH_SPEAK_SPEED = 1.8       # sweeps per second while speaking
+
+
+def mouth_frame(n, t, speaking):
+    """Brightness from 0 to 1 for each light of a mouth that is a robot's only lights (a Guardian with no eye rings), 2026-11-29, Dr. O.
+    Quiet, a slow dim sweep shows she is on. Speaking, the sweep is brighter and faster."""
+    if speaking:
+        return strip_frame(n, t, True, speed=MOUTH_SPEAK_SPEED)
+    return [v * MOUTH_QUIET for v in strip_frame(n, t, True, speed=MOUTH_QUIET_SPEED)]
+
+
 def strip_frame(n, t, speaking, speed=1.1, trail=0.28):
     """Brightness from 0 to 1 for each light of a strip, 2026-10-16, Dr. O, for the Guardians: a bright spot that sweeps back and forth
     while they speak, with a soft tail behind it (the voice box of an old television car). Quiet, the strip is dark.

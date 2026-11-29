@@ -221,8 +221,67 @@ def view(state=None, refresh_path=None):
     return {"last": last(state), "refreshers": load_refreshers(refresh_path), "max": MAX_REFRESHERS}
 
 
+# ---------- today's hazards ----------
+# 2026-11-29: "are there any hazards we need to look out for today" had no answer. The microphone gave it as "Hazards of Mystery Lookout for
+# this morning", so the match asks only for the word hazard or danger beside a word about now, not for a clean sentence.
+HAZ_ANY = re.compile(r"\bany (?:\w+ )?(?:hazards|dangers)\b", re.I)
+HAZ_WORD = re.compile(r"\b(?:hazards?|dangers?)\b", re.I)
+HAZ_OF = re.compile(r"\b(?:hazards?|dangers?) of\b", re.I)        # "the hazards of benzene" is a different question, unless it is about looking out
+LOOK_OUT = re.compile(r"\b(?:look ?out for|watch (?:out )?for)\b", re.I)
+NOW_WORDS = re.compile(r"\b(?:today|tonight|this (?:morning|afternoon|evening)|right now)\b", re.I)
+
+
+def wants_hazards(text):
+    t = text or ""
+    if LOOK_OUT.search(t) and (NOW_WORDS.search(t) or HAZ_WORD.search(t)):
+        return True
+    if HAZ_OF.search(t):
+        return False
+    return bool(HAZ_ANY.search(t) or (HAZ_WORD.search(t) and NOW_WORDS.search(t)))
+
+
+def _long_term(card):
+    """The highest risks on the place card, said as what they are: ratings over the long run, not a forecast. No place or county is named."""
+    try:
+        import al_gobag
+        names = [r["hazard"].lower() for r in al_gobag.ordered_risks(card)][:3]
+    except Exception:
+        return None
+    if not names:
+        return None
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return "Over the long run, the highest risks for this area are %s. That is not a forecast for today." % listed
+
+
+def hazards_today(get=None, place_path=None, alerts_view=None, card=None):
+    """(spoken, shown): the weather and its alerts, what is on her panel, and the long term risks. A source she cannot reach is said, not filled in."""
+    if get is None:
+        import requests
+        get = requests.get
+    if alerts_view is None:
+        alerts_view = lambda: _call("al_alert", "view")
+    if card is None:
+        card = _call("al_place", "owner_view")
+    weather = _weather(get, place_path)
+    bits = ["Here is what I can check.", weather["spoken"]]
+    v = alerts_view()
+    items = v.get("active", []) if v else []
+    if v is not None:
+        k = len(items)
+        bits.append("%d alert%s waiting on my panel." % (k, "" if k == 1 else "s") if k else "Nothing is on my alert panel.")
+    long_term = _long_term(card)
+    if long_term:
+        bits.append(long_term)
+    spoken = " ".join(bits)
+    lines = weather["lines"] + ["- Panel, %s: %s" % (x.get("name", ""), x.get("text", "")) for x in items[:5]]
+    shown = spoken + ("\n\n" + "\n".join(lines) if lines else "") + "\n\nI am a helper, not a replacement for 911 or the official alerts."
+    return spoken, shown
+
+
 def reply(text, **kw):
-    """(spoken, shown) when she is asked for a briefing, built now."""
+    """(spoken, shown) when she is asked for a briefing or about today's hazards, built now."""
+    if not wants(text) and wants_hazards(text):
+        return hazards_today(**{k: v for k, v in kw.items() if k in ("get", "place_path", "alerts_view", "card")})
     if not wants(text):
         return None
     res = build(**kw)

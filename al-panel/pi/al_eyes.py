@@ -9,7 +9,7 @@ import json
 import os
 import time
 
-from al_eyes_math import eye_level, strip_frame
+from al_eyes_math import eye_level, mouth_frame, strip_frame
 
 try:
     from al_alert import alert_frame        # the alert tiers: the mouth strip breathes for a watch and flashes for urgent
@@ -21,12 +21,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def _eye_leds():
     """How many lights both eyes have in all. A file called eye_leds next to this one holds the number (Astro and Astri have two rings
-    of 12, so 24); no file, or a number that makes no sense, means 32, two rings of 16 (AL, Astra, Ted)."""
+    of 12, so 24); 0 means no eye rings at all (a Guardian, whose only lights are the mouth strip); no file, or a number that makes no
+    sense, means 32, two rings of 16 (AL, Astra, Ted)."""
     try:
         n = int(open(os.path.join(HERE, "eye_leds")).read().strip())
     except (OSError, ValueError):
         return 32
-    return n if 2 <= n <= 144 else 32
+    return n if n == 0 or 2 <= n <= 144 else 32
 
 
 EYE_LEDS = _eye_leds()
@@ -41,6 +42,9 @@ def _strip_leds():
 
 
 STRIP = _strip_leds()
+if not EYE_LEDS and not STRIP:
+    EYE_LEDS = 32                   # no eyes and no strip is a mistake in the files, not a robot
+MOUTH_ONLY = EYE_LEDS == 0          # the strip is the mouth: red, and it sweeps slowly when she is quiet
 LED_COUNT = EYE_LEDS + STRIP
 LED_PIN = 12        # GPIO12, physical pin 32
 
@@ -95,10 +99,14 @@ while True:
     lvl = round(eye_level(d, now_t, BREATHE), 3)
     try:
         with open("/tmp/al_alert.json") as f:
-            tier = int(json.load(f).get("tier", 0))
+            light = json.load(f)
+        tier = int(light.get("tier", 0))
+        if tier == 2 and light.get("until") and now_t > float(light["until"]):
+            tier = 0                    # the pulse's time is up; the banner stays on the panel
     except Exception:
         tier = 0
-    frame = [round(v, 2) for v in strip_frame(STRIP, now_t, bool(d.get("speaking")))] if STRIP else []
+    sweep = mouth_frame if MOUTH_ONLY else strip_frame
+    frame = [round(v, 2) for v in sweep(STRIP, now_t, bool(d.get("speaking")))] if STRIP else []
     alerting = bool(STRIP and alert_frame and (tier == 3 or (tier == 2 and not d.get("speaking"))))
     if alerting:
         frame = [round(v, 2) for v in alert_frame(STRIP, now_t, tier)]       # red, and a flash goes over her speaking sweep
@@ -108,8 +116,9 @@ while True:
             strip.setPixelColor(i, c)
         slvl = max(0.0, min(0.30, float(d.get("level", 0.12)) * 1.6))        # the strip is capped like the eyes, a little brighter so it reads from across a room
         for j, v in enumerate(frame):
-            if alerting:
-                strip.setPixelColor(EYE_LEDS + j, Color(int(255 * 0.45 * v), 0, 0))
+            if alerting or MOUTH_ONLY:
+                red = int(255 * 0.45 * v) if alerting or float(d.get("level", 0.12)) > 0 else 0      # lights turned off on the panel turns the mouth off too, but never an alert
+                strip.setPixelColor(EYE_LEDS + j, Color(red, 0, 0))
             else:
                 strip.setPixelColor(EYE_LEDS + j, Color(int(d["r"] * slvl * v), int(d["g"] * slvl * v), int(d["b"] * slvl * v)))
         strip.show()
