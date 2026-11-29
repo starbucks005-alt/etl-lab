@@ -166,6 +166,13 @@ def say(key):
 def sector_reply(text):
     """(spoken, shown) for a question about the critical infrastructure sectors, else None."""
     t = text or ""
+    try:
+        import al_infragard            # InfraGard itself, and why the sectors matter (2026-11-29)
+        about = al_infragard.reply(t)
+    except ImportError:
+        about = None
+    if about:
+        return about
     s = find(t)
     mentions = bool(SECTOR_WORD_RE.search(t)) or "infrastructure" in t.lower()
     if ASK_LIST_RE.search(t) and not s:
