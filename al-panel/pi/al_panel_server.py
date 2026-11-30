@@ -1690,6 +1690,13 @@ def speak_sway(text):
     return True
 
 
+try:
+    import al_names as gnames  # noqa: E402  (takes a sentence that corrects a name out of what she is about to say)
+except Exception as _e:
+    gnames = None
+    print("NAMES unavailable:", _e, flush=True)
+
+
 def _speak_locked(text, use_persona=True):
     swaying = speak_sway(text)
     speaking["on"] = True
@@ -1711,6 +1718,10 @@ def _speak_locked(text, use_persona=True):
 
 def _speak_inner(text, use_persona=True):
     try:
+        if gnames is not None:      # 2026-11-30, Dr. O: a sentence that corrects a name is not said, whatever the model wrote
+            text = gnames.scrub(text)
+            if not text:
+                return
         persona = PERSONAS.get(state["persona"]) if (use_persona and state["persona"]) else None
         # 2026-11-15, Dr. O: "ted is using Elle's voice". A character always went to ElevenLabs, so giving Astrad his own character took away
         # the robot's own voice (Azure Christopher, the one she hears best). The robot's own entry (SELF_PERSONA) with no "voice" written in

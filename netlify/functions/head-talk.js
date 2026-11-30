@@ -224,10 +224,22 @@ const fixHeard = (heard, robot) => (robot === 'astro' || robot === 'astri' ? Str
 const ASSISTANT = /\b(alexa|siri|hey google|ok google|okay google|cortana)\b/i;
 /* A stage direction between stars ("*hides again*") is not something to say aloud. Stars around a word inside a sentence only lose the stars. */
 const noStage = (s) => String(s || '').replace(/(^|[.!?\n])([ \t]*)\*[^*\n]{1,80}\*(?=[ \t]*(?:$|\n|[A-Z]))/g, '$1$2').replace(/\*/g, '').replace(/\n{3,}/g, '\n\n').trim();
+/* 2026-11-30, Dr. O: "I am guardian, not astris. I am Astri, not astra." Both orders are left out now. The same rules are in al-panel/pi/al_names.py. */
+const NM = "(?:Astri[ds]?|Astry|Astrad|Astra|Astro|Teddy|Ted|Guardian|ALICE|Alice|Elle|Alexa|Alex)\\b";
+const I_AM = "\\b(?:I['\u2019]?m|I am|my name(?: is|['\u2019]s))";
+const CORRECTS = [
+  "\\bmy name (?:is not|isn['\u2019]?t)\\b",
+  "\\bthat(?:['\u2019]?s| is) not my name\\b",
+  I_AM + " not " + NM,
+  I_AM + "\\s+" + NM + "[^.!?]*?\\bnot\\s+" + NM,
+  "\\b" + NM + ",\\s*not\\s+" + NM,
+  "\\bnot\\s+" + NM + "[,;]?\\s*(?:I['\u2019]?m|I am|it['\u2019]?s)\\s+" + NM,
+  "^\\W*(?:no\\b\\W*)?not\\s+" + NM,
+].map((x) => new RegExp(x, 'i'))
+  .concat([/\b(?:I['\u2019]?m|I am) not (?:a |an )?[A-Z][a-z]+/, new RegExp(I_AM + "\\s+" + NM + ",?\\s+(?:and\\s+)?[Nn]ot\\s+[A-Z]\\w+")]);
 function scrubNames(said) {
-  const parts = noStage(said).match(/[^.!?]+[.!?]*\s*/g) || [];
-  const keep = parts.filter((s) => !/\b(?:I'?m|I am) not (?:a |an )?[A-Z][a-z]+/.test(s) && !/\bmy name (?:is not|isn'?t)\b/i.test(s) && !/\b(?:that'?s|that is) not my name\b/i.test(s));
-  return keep.join('').trim();
+  const parts = noStage(said).match(/[^.!?]*[.!?]+\s*|[^.!?]+$/g) || [];
+  return parts.filter((s) => !CORRECTS.some((re) => re.test(s))).join('').trim();
 }
 
 function sound(buf, heard, said) {

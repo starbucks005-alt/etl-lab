@@ -183,6 +183,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(_test.scrubNames("I'm not Alexa, I'm Astro! Do you want to play I Spy?"), 'Do you want to play I Spy?');
   assert.strictEqual(_test.scrubNames("My name isn't Teddy. Wanna play?"), 'Wanna play?');
   assert.strictEqual(_test.scrubNames("I'm not sure! Let's read a book."), "I'm not sure! Let's read a book.", 'ordinary sentences stay');
+  for (const bad of ['I am Guardian, not Astris.', 'I am Astri, not Astra.', 'I\u2019m Teddy, not Astro!', "It's Astri, not Astra.", "Not Astra, I'm Astri!", 'I am not astra.']) {
+    assert.strictEqual(_test.scrubNames(bad + ' Want to play?'), 'Want to play?', bad);
+  }
+  assert.strictEqual(_test.scrubNames("I'm Astri. Not Astra. Hi!"), "I'm Astri. Hi!");
+  for (const ok of ["I'm Astro and I'm not sleepy.", 'I am not a real person.']) assert.strictEqual(_test.scrubNames(ok), ok);
   const alexa = await handler(ev(KEY, 20000, 'astro'), Object.assign(base(), { store: mem(), director: async () => ({ seats: [] }), listen: async () => 'Alexa, what time is it' }));
   assert.strictEqual(alexa.statusCode, 204);
   assert.strictEqual(alexa.headers['X-Why'], 'for_someone_else', 'words for a voice assistant are left for it');
