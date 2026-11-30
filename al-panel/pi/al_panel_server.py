@@ -1163,6 +1163,18 @@ NAME_RULE = (" When you hear a name that is not yours, someone is almost always 
              "Never say that your name is something, never say you are not that person, and never correct anyone about who you are or what you are called. Take what was said at face value and answer it, or let it pass.")
 
 
+def event_block():
+    """2026-11-30, Dr. O: talking points for an event, from event_notes.txt beside this program. No file, nothing added. Read when her instructions are built, so a
+    restart picks up a change. NAME_NOTE, HOT_QUESTIONS and NAME_RULE still come after it."""
+    try:
+        with open(os.path.join(HERE, "event_notes.txt"), encoding="utf-8") as f:
+            notes = f.read().strip()
+    except OSError:
+        return ""
+    return (" TALKING POINTS FOR AN EVENT, approved by the person who runs you. When a question matches one, give that meaning in your own voice, briefly, "
+            "and add no fact to it. " + " ".join(notes.split())) if notes else ""
+
+
 def apply_prompt():
     if SP is not None and SP.active:
         al.AL_SYSTEM_PROMPT = SP.system_prompt()        # a loaded patient is the whole prompt: no lab facts, memory, mood or character of hers
@@ -1172,7 +1184,7 @@ def apply_prompt():
     skills = (" Skills you have: " + extra if extra else "")
     # A character is given only its own text. It is never told it is sharing a body with AL,
     # and AL is never told about the characters.
-    al.AL_SYSTEM_PROMPT = ((persona["prompt"] + (people_block() if is_self(state["persona"]) else "") + skills + memory_block(state["persona"]) + friends_block() + mood_block(state["persona"])) if persona else ((ROBOT_PROMPT or BASE_PROMPT) + people_block() + skills + memory_block(None) + friends_block() + mood_block(None))) + mode_block() + sisters_block() + NAME_NOTE + HOT_QUESTIONS + NAME_RULE
+    al.AL_SYSTEM_PROMPT = ((persona["prompt"] + (people_block() if is_self(state["persona"]) else "") + skills + memory_block(state["persona"]) + friends_block() + mood_block(state["persona"])) if persona else ((ROBOT_PROMPT or BASE_PROMPT) + people_block() + skills + memory_block(None) + friends_block() + mood_block(None))) + mode_block() + sisters_block() + event_block() + NAME_NOTE + HOT_QUESTIONS + NAME_RULE
 
 
 # ---- QUIET, added 2026-10-16, Dr. O: she was in an online meeting with Elle listening, and Elle answered something sad that was said IN the meeting. She cannot tell a meeting from a
