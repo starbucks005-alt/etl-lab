@@ -272,7 +272,8 @@
       "hostname": "gf11242026",
       "last_seen_address": null,
       "kind": "full body",
-      "status": "being built (bench tested 2026-11-24: sound, camera and spoken photo line work)",
+      "status": "built and working",
+      "hide_selectors": ".hero,.sub",
       "hide": [
         "eyesCard",
         "nameCard",
@@ -323,7 +324,7 @@
           "One large camera lens in the center of her face.",
           "A red LED strip for a mouth that sweeps while she speaks."
         ],
-        "status": "Not built yet."
+        "status": "Built and working."
       }
     },
     {
