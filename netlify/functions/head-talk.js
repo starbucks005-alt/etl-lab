@@ -47,7 +47,7 @@ const COMMANDS = [
   ['hello_off', /\bno hello\b|\bhello off\b|\bstop (?:saying )?hello\b|\bdon'?t say hello\b/i],
   ['hello_on', /\bhello on\b|\bsay hello again\b|\bhello again\b/i],
   ['wake', /\bwake up\b|\bwakey wakey\b/i],
-  ['sleep', /\bnap time\b|\btake a nap\b|\bgo to sleep\b|\btime for (?:a )?nap\b/i],
+  ['sleep', /\bnap[\s-]*time\b|\btake a nap\b|\bgo to sleep\b|\btime for (?:a )?nap\b/i],
   ['volume_up', /\blouder\b|\bvolume up\b|\bturn (?:it |the volume )?up\b|\bspeak up\b/i],
   ['volume_down', /\bquieter\b|\bsofter\b|\bvolume down\b|\bturn (?:it |the volume )?down\b|\bquiet down\b/i],
 ];

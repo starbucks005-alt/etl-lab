@@ -213,6 +213,8 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(_test.voiceCommand('teddy can you be quieter please', 'astro'), 'volume_down');
   assert.strictEqual(_test.voiceCommand('Astri, nap time', 'astri'), 'sleep');
   assert.strictEqual(_test.voiceCommand('Astrid wake up', 'astri'), 'wake');
+  assert.strictEqual(_test.voiceCommand('Astri, naptime.', 'astri'), 'sleep', 'one word, as speech to text may write it');
+  assert.strictEqual(_test.voiceCommand('Teddy, nap-time', 'astro'), 'sleep');
   assert.strictEqual(_test.voiceCommand('Teddy, no hello', 'astro'), 'hello_off');
   assert.strictEqual(_test.voiceCommand('Astri, hello off', 'astri'), 'hello_off');
   assert.strictEqual(_test.voiceCommand('Teddy, hello on', 'astro'), 'hello_on');
