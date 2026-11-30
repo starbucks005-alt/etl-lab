@@ -313,7 +313,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
   const ip = String(q.ip || '');
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { try { await store.setJSON(robot + '-ip', { ip, at: (deps.now ? deps.now() : new Date()).getTime() }); } catch (_) {} }
 
-  const v = await call('poll');
+  const v = await call('poll', { passes: true });
   if (!v || !('on' in v)) return json(502, { error: 'director_unreachable' });
   const every = Math.max(1, Number(v.every) || (v.on ? 1 : 20));
   const cue = v.on && v.cue && v.cue.id ? v.cue : null;
@@ -324,7 +324,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
-    if (!said) throw new Error('empty_reply');
+    if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}

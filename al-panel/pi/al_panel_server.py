@@ -5218,7 +5218,7 @@ def fireside_hear(seconds, started, abort):
     try:
         state["color"] = FIRESIDE_LISTEN_COLOR      # green eyes mean "ask now"
         write_eyes(boost=True)
-        path = hear_one(wait_seconds=seconds, max_seconds=10.0, abort=abort, on_start=started)
+        path = hear_one(wait_seconds=seconds, max_seconds=20.0, abort=abort, on_start=started)     # 2026-11-30: a host's question can run long
         if not path:
             return ""
         words = transcribe(path) or ""

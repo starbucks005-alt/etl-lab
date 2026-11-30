@@ -40,14 +40,20 @@ const LINES_KEPT = 24;
 const SEEN_WRITE_MS = 5000;    // how stale "last seen" may get before a poll writes it again, during a chat
 const SEEN_WRITE_IDLE_MS = 30000;  // and between chats
 const WINDOW_MS = 7000;        // 2026-11-28, Dr. O: the pause between turns in which a visitor can start asking out loud
-const HEARING_MS = 25000;      // once somebody is talking, how long to wait for the words
+const HEARING_MS = 40000;      // once somebody is talking, how long to wait for the words
+/* 2026-11-30, Dr. O: "Chaim (or Paul) will ask the question ... and repeat it to the robots, 'Ted, ....' then Ted answers. That is how it has to work."
+   With `outloud` on, one robot listens whenever nobody has the floor, in one long window after another, and only a sentence that names a robot at its
+   start (or after a comma at its end) is taken as a question. "we should allow the robots to follow up if they want to add to what others say":
+   with `followups` on, one other robot is offered the floor after an answer, and says only PASS (never spoken) when it has nothing to add. */
+const LISTEN_MS = 30000;
+const GROUPS = [['astro', 'astri']];      // these add only to each other; everyone else adds only to everyone else
 
 const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const seatId = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 
 function fresh() {
   return { on: false, id: '', code: '', topic: '', seats: {}, order: [], auto: true, paused: false, why: '', stop: 0, cue: null, queue: [],
-    lines: [], skip: '', visitors: false, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
+    lines: [], skip: '', visitors: false, outloud: false, followups: false, ear: '', asked: [], follows: 0, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
 }
 
 function seatName(st, id) {
@@ -108,6 +114,34 @@ function namedIn(st, text) {
   return [];
 }
 
+/* Who a sentence heard out loud is for. "Ted, what ...", "Ted what ...", "Okay, Guardian, can you ...", "Teddy and Astri, ...", "..., Alice?"
+   A name in the middle, or "Ted is going to tell you", is talk about a robot and is left alone. */
+function addressed(st, text) {
+  const t = String(text || '').toLowerCase().replace(/^(?:\W*\b(?:hey|hi|hello|okay|ok|so|and|now|well|um|uh|alright|all right|great|thank you|thanks|excuse me)\b)+\W*/, '').replace(/^\W+/, '');
+  const hits = nameHits(st, t, st.order).sort((a, b) => a.at - b.at);
+  const got = [];
+  let end = 0;
+  for (const h of hits) {
+    if (!/^(?:\s|,|&|\band\b)*$/.test(t.slice(end, h.at))) break;
+    got.push(h); end = h.end;
+  }
+  if (got.length) return /^(?:['\u2019]s\b|\s+(?:is|was|has)\b)/.test(t.slice(end)) ? [] : Array.from(new Set(got.map(h => h.id)));
+  return namedIn(st, text);
+}
+
+/* Which one listens: the one the host chose, when it can, else the first on stage that can hear. */
+function earFor(st, now) {
+  const can = id => st.seats[id] && st.seats[id].ears && alive(st, id, now);
+  return st.order.includes(st.ear) && can(st.ear) ? st.ear : st.order.find(can);
+}
+
+/* The one other robot offered the floor after the answers to a question: it must be able to stay silent. They take it in turns. */
+function followSeat(st, from, answered, now) {
+  const group = id => GROUPS.findIndex(g => g.includes(id));
+  const can = st.order.filter(id => !answered.includes(id) && group(id) === group(from) && st.seats[id] && st.seats[id].passes && alive(st, id, now));
+  return can.length ? can[st.follows++ % can.length] : '';
+}
+
 /* What the robot is given to answer. Everything it needs is in here, so each robot does the same thing: think, speak, report. */
 function buildAsk(st, id, item) {
   const me = seatName(st, id);
@@ -116,12 +150,16 @@ function buildAsk(st, id, item) {
   const host = 'Dr. Oroszi';
   let now;
   const p = clean(item.prompt, 400);
-  if (item.kind === 'open') now = 'Open the chat: welcome everyone in one short sentence, then say one thing of your own about the topic.';
+  if (item.kind === 'followup') now = item.who + ' was asked: "' + p + '" and answered: "' + clean(item.said, 600) + '" If you have something true and useful to add from what you know, ' +
+    'begin with "Excuse me, ' + item.who + ', I would like to add" and add one or two short sentences. Do not repeat what was said and do not ask a question. If you have nothing to add, reply with only the word PASS.';
+  else if (item.kind === 'heard') now = 'The host asks you out loud: "' + p + '" Answer the host.';
+  else if (item.kind === 'also' && item.from === 'heard') now = 'The host asked you and others: "' + p + '" Give your own answer, and do not repeat what the others said.';
+  else if (item.kind === 'open') now = 'Open the chat: welcome everyone in one short sentence, then say one thing of your own about the topic.';
   else if (item.kind === 'host') now = host + ' asks you: "' + p + '" Answer her.';
   else if (item.kind === 'guest') now = 'Someone in the audience asks you: "' + p + '" Answer them.';
   else if (item.kind === 'also') now = (item.from === 'guest' ? 'Someone in the audience' : host) + ' asked all of you: "' + p + '" Give your own answer, and do not repeat what the others said.';
   else now = 'It is your turn. Answer what was just said, or add something new about the topic.' + (st.auto && others.length ? ' You may end by asking one of the others a question, using their name.' : '');
-  return '[Fireside chat, live on stage in front of an audience. ' + host + ' is the host. You are ' + me + '.' +
+  return '[Fireside chat, live on stage in front of an audience. ' + (st.outloud ? 'A host is asking the questions out loud.' : host + ' is the host.') + ' You are ' + me + '.' +
     (others.length ? ' On stage with you: ' + others.join(', ') + '.' : '') +
     (st.topic ? ' The topic: ' + st.topic + '.' : '') +
     (recent ? ' Said so far, most recent last: ' + recent : '') + ']\n\n' + now + '\n\n' +
@@ -173,8 +211,18 @@ function tick(st, now, rand) {
   // when a robot on stage is named in it.
   let skipped = false;
   if (st.window) {
-    if (now < st.window.until) return false;
+    if (now < st.window.until && alive(st, st.window.seat, now)) return false;
     st.window = null; skipped = true;
+  } else if (st.outloud && !st.queue.length) {
+    const ear = earFor(st, now);
+    if (ear) {
+      st.n += 1;
+      st.window = { id: 'w' + st.n + '-' + rand(), seat: ear, until: now + LISTEN_MS, hearing: false };
+      if (/^No robot on stage/.test(st.why)) st.why = '';
+      return true;
+    }
+    const w = 'No robot on stage can listen yet';
+    if (st.why !== w) { st.why = w; return true; }
   } else if (st.visitors && st.auto && !st.windowed && st.lines.length && !st.queue.length && st.run < st.run_max) {
     const ear = st.order.find(id => st.seats[id] && st.seats[id].ears && alive(st, id, now));
     if (ear) {
@@ -237,7 +285,7 @@ function apply(state0, body, now, opts) {
         .filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
       if (!order.length) return out({ error: 'Choose who is on stage.', status: 400 });
       Object.assign(st, fresh(), { on: true, id: 's' + now.toString(36), code: o.codeHash, topic: clean(body.topic, 200), seats, order,
-        auto: body.auto !== false, visitors: body.visitors === true, run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
+        auto: body.auto !== false && body.outloud !== true, visitors: body.visitors === true, outloud: body.outloud === true, followups: body.followups === true, ear: seatId(body.ear), run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
         stop: (state0 && state0.stop || 0) + 1, n: (state0 && state0.n) || 0 });
       for (const id of order) st.seats[id] = Object.assign({ name: seatName(st, id), seen: 0 }, st.seats[id] || {});
       if (body.opener && order.includes(seatId(body.opener))) st.queue.push({ seat: seatId(body.opener), kind: 'open' });
@@ -257,6 +305,10 @@ function apply(state0, body, now, opts) {
       else if (action === 'set') {
         if (typeof body.auto === 'boolean') st.auto = body.auto;
         if (typeof body.visitors === 'boolean') st.visitors = body.visitors;
+        if (typeof body.outloud === 'boolean') st.outloud = body.outloud;
+        if (typeof body.followups === 'boolean') st.followups = body.followups;
+        if (body.ear != null) st.ear = seatId(body.ear);
+        if (st.outloud) st.auto = false;
         if (body.topic != null) st.topic = clean(body.topic, 200);
         if (body.run_max != null) st.run_max = Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX));
       } else if (action === 'give') {
@@ -295,13 +347,17 @@ function apply(state0, body, now, opts) {
     if (now - (s.seen || 0) > (st.on ? SEEN_WRITE_MS : SEEN_WRITE_IDLE_MS)) changed = true;
     s.seen = now;
     if (action === 'poll' && !!body.ears !== !!s.ears) { s.ears = !!body.ears; changed = true; }
+    if (action === 'poll' && !!body.passes !== !!s.passes) { s.passes = !!body.passes; changed = true; }
     const w = st.window && st.window.id === body.window && st.window.seat === id ? st.window : null;
     if (action === 'hearing' && w && !w.hearing) { w.hearing = true; w.until = now + HEARING_MS; changed = true; }
     if (action === 'heard' && w) {
       const said = clean(body.said, 300);
-      const named = Array.from(new Set(nameHits(st, said, st.order).sort((a, b) => a.at - b.at).map(h => h.id)));
-      named.forEach((to, i) => st.queue.push({ seat: to, kind: i === 0 ? 'guest' : 'also', from: 'guest', prompt: said }));
-      if (said) st.why = named.length ? 'A visitor asked out loud' : 'Heard talking with no name in it, so it was left alone';
+      const named = st.outloud ? addressed(st, said) : Array.from(new Set(nameHits(st, said, st.order).sort((a, b) => a.at - b.at).map(h => h.id)));
+      const from = st.outloud ? 'heard' : 'guest';
+      named.forEach((to, i) => st.queue.push({ seat: to, kind: i === 0 ? from : 'also', from, prompt: said }));
+      if (named.length) st.asked = [];
+      if (said && st.outloud) st.why = (named.length ? 'Heard: "' : 'Heard, with no name at the start, so left alone: "') + said + '"';
+      else if (said) st.why = named.length ? 'A visitor asked out loud' : 'Heard talking with no name in it, so it was left alone';
       st.window = null; changed = true;
     }
     if (action === 'speaking' && st.cue && st.cue.id === body.cue && st.cue.seat === id && !st.cue.speaking) {
@@ -310,9 +366,21 @@ function apply(state0, body, now, opts) {
     }
     if (action === 'done' && st.cue && st.cue.id === body.cue && st.cue.seat === id) {
       const said = clean(body.said, 600) || st.cue.said || '';
+      const cue = st.cue, extra = cue.kind === 'followup';
       st.run += 1;                                                  // a turn that came to nothing counts too, so the limit always stops them
       if (said) { st.lines.push({ seat: id, who: s.name, text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT); st.skip = ''; }
-      else { st.why = s.name + ' had nothing to say that time'; st.skip = id; }
+      else if (!extra) { st.why = s.name + ' had nothing to say that time'; st.skip = id; }
+      // one offer to add, after the last answer to a question, and never after an addition
+      if (['heard', 'host', 'guest', 'also'].includes(cue.kind)) {
+        st.asked = (st.asked || []).concat(id);
+        if (!st.queue.some(q => q.kind === 'also')) {
+          if (said && st.followups && !st.auto && !st.queue.length) {
+            const next = followSeat(st, id, st.asked, now);
+            if (next) st.queue.push({ seat: next, kind: 'followup', prompt: cue.prompt, said, who: s.name });
+          }
+          st.asked = [];
+        }
+      }
       st.cue = null; st.windowed = false; st.last_done = now; changed = true;
     }
   } else if (action !== 'state') {
@@ -334,7 +402,7 @@ function robotView(st, id, now) {
 /* What the host page sees. Never the host code. */
 function hostView(st, now) {
   return {
-    on: !!st.on, session: st.id, topic: st.topic, auto: st.auto, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
+    on: !!st.on, session: st.id, topic: st.topic, auto: st.auto, outloud: !!st.outloud, followups: !!st.followups, ear: st.ear || '', paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
     order: st.order, visitors: !!st.visitors, listening: st.window ? seatName(st, st.window.seat) : '',
     seats: Object.keys(st.seats).map(id => ({ id, name: seatName(st, id), alive: alive(st, id, now), on_stage: st.order.includes(id) })),
     cue: st.cue ? { seat: st.cue.seat, name: seatName(st, st.cue.seat), kind: st.cue.kind, prompt: st.cue.prompt, speaking: !!st.cue.speaking, for_s: Math.round((now - st.cue.at) / 1000) } : null,
@@ -343,4 +411,4 @@ function hostView(st, now) {
   };
 }
 
-module.exports = { fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS, WINDOW_MS, HEARING_MS };
+module.exports = { LISTEN_MS, addressed, fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS, WINDOW_MS, HEARING_MS };

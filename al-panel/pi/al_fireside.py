@@ -10,11 +10,13 @@ A file called no_fireside beside the server switches all of this off. fireside.j
 Tested here with stand-ins for the website, her thinking and her voice. NOT TRIED on the robots."""
 import json
 import os
+import re
 import threading
 import time
 
 URL = "https://emerging-tech-lab.com/.netlify/functions/fireside"
 ROOM = "etl-fireside"
+PASS = re.compile(r"^\W*pass\b", re.I)    # 2026-11-30, Dr. O: offered the floor to add something, "PASS" means nothing to add, and it is not spoken
 
 
 class Fireside:
@@ -50,7 +52,7 @@ class Fireside:
             if self.on:
                 self._set_on(False)
             return 20
-        v = self.call("poll", ears=True) if self.hear else self.call("poll")
+        v = self.call("poll", ears=True, passes=True) if self.hear else self.call("poll", passes=True)
         if not v or "on" not in v:
             return 5 if self.on else 20
         if bool(v["on"]) != self.on:
@@ -124,6 +126,8 @@ class Fireside:
         try:
             self.log("FIRESIDE her turn")
             said = (self.think(ask) or "").strip()
+            if PASS.match(said):
+                said = ""
             if not said or not self._still_mine(t):
                 if not said:
                     self.call("done", cue=t["id"], said="")

@@ -71,6 +71,14 @@
     <li>To keep them going longer, raise "Turns in a row".</li>
     <li>Make up a host code, then tap "Start the fireside chat". Put the phone away if you like. Each turn uses your credits, so end the chat when you are done.</li>
   </ol>
+  <h2>A host asks out loud</h2>
+  <ol>
+    <li>Tick "The host asks out loud". Tick "One of them may add to an answer" if you want that too.</li>
+    <li>Pick which one listens, and stand it nearest the host. Start the chat. Nobody needs the phone after that.</li>
+    <li>The host starts with a name: "Ted, what would you do in a home?" The one named answers.</li>
+    <li>Then one other may say "Excuse me, Ted, I would like to add", or stay silent. The host waits a moment before the next question.</li>
+    <li>What was heard shows near the top of this page. Tell the room that the robots are listening.</li>
+  </ol>
   <h2>Let visitors ask out loud</h2>
   <ol>
     <li>Tick "Visitors can ask out loud", before you start or during the chat.</li>
@@ -94,6 +102,10 @@
   <input id="topic" type="text" maxlength="200" placeholder="for example: what makes a machine feel almost human">
   <label>Who is on stage, in speaking order</label>
   <div id="pick"></div>
+  <label class="check"><input id="outloud" type="checkbox"> The host asks out loud, starting with a name</label>
+  <label class="check"><input id="followups" type="checkbox"> One of them may add to an answer</label>
+  <label for="ear">Which one listens to the host</label>
+  <select id="ear"></select>
   <label class="check"><input id="auto" type="checkbox" checked> They talk among themselves until you step in</label>
   <label class="check"><input id="visitors" type="checkbox"> Visitors can ask out loud</label>
   <p class="q">After each turn there is a short pause. One robot's eyes turn green while it listens. A visitor starts with a name, for example "Ted, what do you like to do?" What it hears in that pause is turned into words, so tell people it is listening.</p>
@@ -140,7 +152,9 @@
   </div>
 
   <div class="card">
-    <label class="check" style="margin-top:0"><input id="autoLive" type="checkbox"> They talk among themselves until you step in</label>
+    <label class="check" style="margin-top:0"><input id="outloudLive" type="checkbox"> The host asks out loud, starting with a name</label>
+    <label class="check"><input id="followupsLive" type="checkbox"> One of them may add to an answer</label>
+    <label class="check"><input id="autoLive" type="checkbox"> They talk among themselves until you step in</label>
     <label class="check"><input id="visitorsLive" type="checkbox"> Visitors can ask out loud</label>
     <div class="q" id="runInfo"></div>
   </div>
@@ -190,7 +204,10 @@
   SEATS.forEach(function (s) {
     var l = el('label', 'check'); var c = el('input'); c.type = 'checkbox'; c.checked = true; c.value = s.id; c.className = 'pickBox';
     l.appendChild(c); l.appendChild(document.createTextNode(s.name)); $('pick').appendChild(l);
+    var o = el('option', null, s.name); o.value = s.id; $('ear').appendChild(o);
   });
+  $('ear').value = 'astrad';
+  $('outloud').addEventListener('change', function () { if ($('outloud').checked) $('auto').checked = false; });
   var pickedOnce = false;   // with every robot listed, the first news from the director ticks only the ones switched on; after that the ticks are hers
   $('code').value = code();
 
@@ -215,7 +232,7 @@
     $('live').classList.toggle('hide', !s.on);
     if (!s.on) return;
     var c = s.cue;
-    $('now').textContent = c ? (c.name + (c.speaking ? ' is speaking' : ' is thinking') + (c.kind === 'host' ? ', answering you' : c.kind === 'guest' || c.kind === 'also' ? ', answering the question' : '')) : (s.paused ? 'The floor is yours' : s.listening ? s.listening + ' is listening for a question' : 'Passing the floor...');
+    $('now').textContent = c ? (c.name + (c.speaking ? ' is speaking' : ' is thinking') + (c.kind === 'host' ? ', answering you' : c.kind === 'guest' || c.kind === 'also' || c.kind === 'heard' ? ', answering the question' : c.kind === 'followup' ? ', deciding whether to add something' : '')) : (s.paused ? 'The floor is yours' : s.listening ? s.listening + ' is listening for a question' : 'Passing the floor...');
     $('why').textContent = s.why || '';
     $('hold').disabled = !c && s.paused;
     $('resume').classList.toggle('hide', !s.paused);
@@ -239,6 +256,8 @@
     $('clearQ').classList.toggle('hide', !q.length);
     $('autoLive').checked = !!s.auto;
     $('visitorsLive').checked = !!s.visitors;
+    $('outloudLive').checked = !!s.outloud;
+    $('followupsLive').checked = !!s.followups;
     $('runInfo').textContent = s.auto ? ('After ' + s.run_max + ' turns in a row they stop and wait for you. So far: ' + s.run + '.') : 'They speak only when you give one of them the floor or ask a question.';
     // what was said
     var ls = $('lines'); ls.innerHTML = '';
@@ -251,7 +270,7 @@
     try { localStorage.setItem('fireside-code', cd); } catch (_) {}
     var order = Array.prototype.filter.call(document.querySelectorAll('.pickBox'), function (c) { return c.checked; }).map(function (c) { return c.value; });
     if (!order.length) { say('Tick at least one of them.'); return; }
-    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, visitors: $('visitors').checked, run_max: Number($('runmax').value) || 12, code: cd });
+    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, visitors: $('visitors').checked, outloud: $('outloud').checked, followups: $('followups').checked, ear: $('ear').value, run_max: Number($('runmax').value) || 12, code: cd });
   });
   $('hold').addEventListener('click', function () { act('hold'); });
   $('holdAfter').addEventListener('click', function () { act('hold_after'); });
@@ -260,6 +279,8 @@
   $('clearQ').addEventListener('click', function () { act('clear_queue'); });
   $('autoLive').addEventListener('change', function () { act('set', { auto: $('autoLive').checked }); });
   $('visitorsLive').addEventListener('change', function () { act('set', { visitors: $('visitorsLive').checked }); });
+  $('outloudLive').addEventListener('change', function () { act('set', { outloud: $('outloudLive').checked }); });
+  $('followupsLive').addEventListener('change', function () { act('set', { followups: $('followupsLive').checked }); });
   $('askGo').addEventListener('click', function () {
     var t = $('ask').value.trim();
     if (!t) { say('Type the question first.'); return; }
