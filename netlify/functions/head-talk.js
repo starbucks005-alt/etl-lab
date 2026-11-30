@@ -77,6 +77,10 @@ async function defaultDirector(body) {
 
 function str(v, max) { return typeof v === 'string' ? v.replace(/[\u2013\u2014]/g, ',').trim().slice(0, max) : ''; }
 
+/* 2026-11-29, Dr. O: "astri is calling her bow a bough". The words a voice is handed are respelled where it reads them wrong; what the board prints, and what
+   is remembered, keep the real spelling. A robot taking a bow would sound like the hair bow too. */
+const sayable = (text) => String(text || '').replace(/\b([Bb])ow(s?)\b(?!-)/g, (m, b, s) => (b === 'B' ? 'Beau' : 'beau') + s);
+
 /* Her voice, from her entry in robots.json. */
 function voiceFor(robotId, robots = ROBOTS) {
   const r = robots.find((x) => x && x.id === robotId);
@@ -210,7 +214,7 @@ async function gameLine(event, deps, robot, voiceId, key) {
   const id = 'line-' + require('crypto').createHash('sha256').update([robot, voiceId, pitchFor(robot, deps.robots || ROBOTS), text].join('|')).digest('hex').slice(0, 40);
   try { const kept = await store.get(id, { type: 'arrayBuffer' }); if (kept && kept.byteLength) return sound(Buffer.from(kept), '', text); } catch (_) {}
   try {
-    const buf = lower(await (deps.speak || elevenPcm)(text, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
+    const buf = lower(await (deps.speak || elevenPcm)(sayable(text), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.set(id, buf); } catch (_) {}
     return sound(buf, '', text);
@@ -264,7 +268,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
     if (!said) throw new Error('empty_reply');
-    const buf = lower(await (deps.speak || elevenPcm)(said, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
+    const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}
     await call('speaking', { cue: cue.id, said });
@@ -335,7 +339,7 @@ exports.handler = async (event, deps = {}) => {
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), messages), 400));
     if (!said) return quiet('nothing_left', heard);
 
-    const buf = lower(await (deps.speak || elevenPcm)(said, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
+    const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
@@ -347,4 +351,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand };
+exports._test = { voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable };

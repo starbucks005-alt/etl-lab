@@ -115,6 +115,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(low.length > tone.length && low.length < tone.length * 1.08, 'played slower, so lower');
   assert.strictEqual(_test.lower(tone, 0), tone);
 
+  // the hair bow is not a bough (Dr. O, 2026-11-29)
+  assert.strictEqual(_test.sayable('My bow is pink. Two bows! Bow.'), 'My beau is pink. Two beaus! Beau.');
+  assert.strictEqual(_test.sayable('A rainbow, my elbow, a bowl and a bow-wow.'), 'A rainbow, my elbow, a bowl and a bow-wow.');
+
   // the Pi's rules, word for word (Dr. O, 2026-11-20: stop saying "I'm not x, I'm y")
   const py = require('fs').readFileSync(require('path').join(__dirname, '../al-panel/pi/al_panel_server.py'), 'utf8');
   const { execFileSync } = require('child_process');
