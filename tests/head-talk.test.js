@@ -156,7 +156,28 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(echo.headers['X-Why'], 'own_voice', 'his own voice coming back is not answered');
   t = new Date('2026-11-21T16:01:30Z');
   await twin('astri', 'can tb come too', 'Of course!');
-  assert.ok(!/is right beside you/.test(base.msgs[base.msgs.length - 1].text), 'after 30 seconds it is not taken to be Astro any more');
+  assert.ok(!/is right beside you/.test(base.msgs[base.msgs.length - 1].text), 'after a minute it is not taken to be Astro any more');
+
+  // the website's quick storage may still show old words; the database has the new ones (Dr. O, 2026-11-30: "never realize they are talking to each other")
+  const lag = mem(), db = {};
+  const saidStore = { all: async () => JSON.parse(JSON.stringify(db)), set: async (r, v) => { db[r] = v; } };
+  const stale = { get: async (k) => (/-said$/.test(k) ? null : lag.get(k)), set: lag.set, setJSON: lag.setJSON };
+  const pair = (robot, heardText, reply) => handler(ev(KEY, 20000, robot), Object.assign(base(), { store: stale, saidStore, director: seatsOn([]), listen: async () => heardText, ask: async (s, msgs) => { base.msgs = msgs; return reply; } }));
+  t = new Date('2026-11-21T17:00:00Z');
+  await pair('astro', 'hi there', "Yay! I found you! Now you come find me and TB. One, two, three!");
+  t = new Date('2026-11-21T17:00:40Z');
+  await pair('astri', 'now you come find me and BB one two three', "Okay! Where are you?\n\n*hides again*\n\nPeekaboo!");
+  const told = base.msgs[base.msgs.length - 1].text;
+  assert.ok(/^\[Astro is right beside you/.test(told), 'Astri is told it was Astro');
+  assert.ok(told.endsWith('Now you come find me and TB. One, two, three!'), 'and is handed the words he really said');
+  assert.ok(!/hides again|\*/.test(db.astri.text), 'a stage direction is not spoken');
+  t = new Date('2026-11-21T17:00:50Z');
+  await pair('astro', 'okay where are you peek-a-boo', 'There you are!');
+  assert.ok(/^\[Astri is right beside you/.test(base.msgs[base.msgs.length - 1].text), 'peek-a-boo and peekaboo are the same word');
+  assert.strictEqual(_test.fixHeard('Can BB come too? I love PB.', 'astri'), 'Can TB come too? I love TB.');
+  assert.strictEqual(_test.fixHeard('A PB and J sandwich', 'astro'), 'A PB and J sandwich');
+  assert.strictEqual(_test.fixHeard('BB', 'astrad'), 'BB');
+  assert.strictEqual(_test.scrubNames('I *love* it!'), 'I love it!');
 
   // never correcting a name (Dr. O, 2026-11-20 night: Astro said "I'm not Alexa, I'm ...")
   assert.strictEqual(_test.scrubNames("I'm not Alexa, I'm Astro! Do you want to play I Spy?"), 'Do you want to play I Spy?');

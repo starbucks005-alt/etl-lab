@@ -156,31 +156,76 @@ async function anyConnected(ids, deps) {
 /* 2026-11-20, Dr. O: "they do not know they are talking to their twin". Through the air a head gets only words, with no idea who said them. The website
    knows what each robot just said, so words that match what another robot said in the last 30 seconds were that robot, and the head is told so and answers
    them by name. Words that match what this head said itself were her own voice coming back, and she stays quiet. */
-const HEARD_MS = 30000;
-const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(' ').filter((w) => w.length > 1);
+const HEARD_MS = 60000;
+const words = (s) => String(s || '').toLowerCase().replace(/\bpeek[\s-]*(?:a|uh)[\s-]*boo\b/g, 'peekaboo').replace(/\b(?:pb|bb)\b/g, 'tb')
+  .replace(/[^a-z0-9' ]+/g, ' ').split(' ').filter((w) => w.length > 1);
 function overlap(heard, said) {
   const a = words(heard), b = new Set(words(said));
   if (a.length < 3 || !b.size) return 0;
   return a.filter((w) => b.has(w)).length / a.length;
 }
-async function whoSaidIt(heard, robot, store, now) {
-  let best = null, bestScore = 0.6;
+async function whoSaidIt(heard, robot, store, now, saidStore) {
+  let kept = {};
+  if (saidStore) { try { kept = (await saidStore.all()) || {}; } catch (_) {} }
+  let best = null, bestScore = 0.6, text = '';
   for (const id of Object.keys(SEATS)) {
     let last = null;
     try { last = await store.get(id + '-said', { type: 'json' }); } catch (_) {}
+    if (kept[id] && (!last || Number(kept[id].at || 0) >= Number(last.at || 0))) last = kept[id];
     if (!last || now.getTime() - Number(last.at || 0) > HEARD_MS) continue;
     const s = overlap(heard, last.text);
-    if (s >= bestScore) { best = id; bestScore = s; }
+    if (s >= bestScore) { best = id; bestScore = s; text = String(last.text || ''); }
   }
-  return best;
+  return { id: best, text };
 }
+
+/* 2026-11-30, Dr. O: "Astri and Astro never realize they are talking to each other". Netlify Blobs can show an old value for up to a minute after a write (the same
+   trouble written up in _design-credits.js), so a twin's last words are also kept in the database, where the next request sees them at once. Blobs is still written,
+   and is all there is when the database cannot be reached. */
+const SAID_TABLE = 'https://ulvrnermyuvzanxhxoib.supabase.co/rest/v1/etl_visitor_memories';
+function dbSaidStore(env) {
+  const key = (env || process.env).SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  const H = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+  const limit = () => AbortSignal.timeout(2500);
+  return {
+    async all() {
+      const r = await fetch(SAID_TABLE + '?agent_key=like.head-said:*&select=memory&order=created_at.desc&limit=20', { headers: H, signal: limit() });
+      if (!r.ok) throw new Error('said select ' + r.status);
+      const out = {};
+      for (const row of await r.json()) {
+        try { const m = JSON.parse(row.memory || '{}'); if (m.robot && (!out[m.robot] || m.at > out[m.robot].at)) out[m.robot] = { at: m.at, text: m.text }; } catch (_) {}
+      }
+      return out;
+    },
+    async set(robot, value) {
+      const mine = 'head-said:' + robot;
+      await fetch(SAID_TABLE + '?agent_key=eq.' + encodeURIComponent(mine), { method: 'DELETE', headers: H, signal: limit() });
+      const r = await fetch(SAID_TABLE, { method: 'POST', headers: H, signal: limit(),
+        body: JSON.stringify({ visitor_id: ('head-said-' + robot + '-' + value.at).slice(0, 64), agent_key: mine, memory: JSON.stringify({ robot, at: value.at, text: value.text }) }) });
+      if (!r.ok) throw new Error('said insert ' + r.status);
+    },
+  };
+}
+/* Kept at the moment her answer is ready, so the 60 seconds are counted from when she starts to say it. */
+async function rememberSaid(robot, said, deps, store) {
+  const value = { at: (deps.now ? deps.now() : new Date()).getTime(), text: said };
+  try { await store.setJSON(robot + '-said', value); } catch (_) {}
+  const db = deps.saidStore || dbSaidStore(deps.env);
+  if (db) { try { await db.set(robot, value); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
+}
+
+/* 2026-11-30, Dr. O: "she keeps misunderstanding TB". Speech to text writes Astro's teddy bear's name as PB or BB. For the twins those are read as TB. */
+const fixHeard = (heard, robot) => (robot === 'astro' || robot === 'astri' ? String(heard || '').replace(/\b(?:PB|BB|P\.B\.|B\.B\.)(?![A-Za-z])(?!\s*(?:and|&|n)\s*J)/g, 'TB') : heard);
 
 /* 2026-11-20 night, Dr. O: Astro said "I'm not Alexa, I'm ..." though every prompt says never to correct a name. Two guards, both here so they reach every head:
    words spoken to a voice assistant are left for that device, and any sentence in an answer that corrects a name ("I'm not Alexa", "my name isn't ...") is
    taken out before it is spoken. Ordinary sentences such as "I'm not sure" are kept: the guard looks for a capitalized name right after "not". */
 const ASSISTANT = /\b(alexa|siri|hey google|ok google|okay google|cortana)\b/i;
+/* A stage direction between stars ("*hides again*") is not something to say aloud. Stars around a word inside a sentence only lose the stars. */
+const noStage = (s) => String(s || '').replace(/(^|[.!?\n])([ \t]*)\*[^*\n]{1,80}\*(?=[ \t]*(?:$|\n|[A-Z]))/g, '$1$2').replace(/\*/g, '').replace(/\n{3,}/g, '\n\n').trim();
 function scrubNames(said) {
-  const parts = String(said || '').match(/[^.!?]+[.!?]*\s*/g) || [];
+  const parts = noStage(said).match(/[^.!?]+[.!?]*\s*/g) || [];
   const keep = parts.filter((s) => !/\b(?:I'?m|I am) not (?:a |an )?[A-Z][a-z]+/.test(s) && !/\bmy name (?:is not|isn'?t)\b/i.test(s) && !/\b(?:that'?s|that is) not my name\b/i.test(s));
   return keep.join('').trim();
 }
@@ -271,6 +316,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}
+    await rememberSaid(robot, said, deps, store);
     await call('speaking', { cue: cue.id, said });
     const r = sound(buf, '', said);
     r.headers['X-Cue'] = cue.id; r.headers['X-On'] = '1';
@@ -314,14 +360,15 @@ exports.handler = async (event, deps = {}) => {
   if (used >= (deps.dailyTurns || DAILY_TURNS)) return quiet('day_used', '');
 
   try {
-    const heard = str(await (deps.listen || boxTest.listen)(pcm, deps), 400);
+    const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
     if (command) return doIt(command, heard);
     if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
-    const speaker = await whoSaidIt(heard, robot, store, now);
+    const from = await whoSaidIt(heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env));
+    const speaker = from.id;
     if (speaker === robot) return quiet('own_voice', heard);
     const to = addressedTo(heard);
     if (SEATS[robot] && to.length && !to.includes(SEATS[robot][0]) && await anyConnected(to, deps)) return quiet('for_someone_else', heard);
@@ -334,7 +381,7 @@ exports.handler = async (event, deps = {}) => {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
-    const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + heard : heard;
+    const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), messages), 400));
     if (!said) return quiet('nothing_left', heard);
@@ -343,7 +390,7 @@ exports.handler = async (event, deps = {}) => {
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
-    try { await store.setJSON(robot + '-said', { at: now.getTime(), text: said }); } catch (_) {}
+    await rememberSaid(robot, said, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
     return sound(buf, heard, said);
   } catch (e) {
@@ -351,4 +398,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable };
+exports._test = { voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
