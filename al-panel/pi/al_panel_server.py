@@ -1267,8 +1267,16 @@ NAP_RE = re.compile(r"(?<!I will )(?<!I'll )(?<!I'm going to )(?<!going to )(?<!
 NAP_MINUTES = 30
 
 
+def quiet_allowed(text):
+    """2026-11-29, Dr. O: the Guardian heard "She's in quiet mode" and went quiet for an hour. With a file named quiet_needs_name beside this program, a robot goes
+    quiet by voice only when its name is in the same words. The panel's quiet button is not affected."""
+    return not os.path.exists(os.path.join(HERE, "quiet_needs_name")) or bool(wake_name_re().search(text or ""))
+
+
 def maybe_quiet(text):
     """True when this was a request to go quiet, after she has said so out loud."""
+    if not quiet_allowed(text):
+        return False
     if NAP_RE.search(text or ""):
         set_quiet(NAP_MINUTES)
         said = "Okay! Nap time. See you in a little while."
