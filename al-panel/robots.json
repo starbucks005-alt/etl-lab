@@ -45,7 +45,7 @@
       "hostname": "ALICE",
       "last_seen_address": "192.168.0.139",
       "kind": "full body, posable mannequin",
-      "status": "in progress (Dr. O's 10-day build)",
+      "status": "built",
       "hide": [
         "modeCard",
         "eyesCard",
@@ -122,7 +122,7 @@
       "hostname": "astrad",
       "last_seen_address": "192.168.0.250",
       "kind": "full body",
-      "status": "body arrived, not built",
+      "status": "built",
       "pronouns": "he",
       "hide": ["modeCard", "voiceCard", "nameCard", "personaCard", "guardianCard", "petCard", "calCard", "houseCard"],
       "hide_selectors": ".hero,.demo,.tab,.sub,#starters,#sistersRow",
