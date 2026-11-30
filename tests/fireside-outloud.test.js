@@ -33,7 +33,7 @@ for (const [said, to] of [
 // the question goes to the one named; then one other (never a twin) may add; then the host has the floor again
 ask('Ted, what would you do in a home?');
 assert.strictEqual(st.cue.seat, 'astrad');
-assert.ok(st.cue.ask.includes('The host asks you out loud') && !st.cue.ask.includes('Oroszi is the host'));
+assert.ok(st.cue.ask.includes('The host says to you out loud') && !st.cue.ask.includes('Oroszi is the host'));
 finish('Be good company.');
 assert.strictEqual(st.cue.kind, 'followup');
 assert.ok(['guardianf', 'alice'].includes(st.cue.seat), st.cue.seat);
@@ -83,4 +83,23 @@ assert.strictEqual(st.window.seat, 'alice');
 // stop for the host, and go on again
 begin(); step({ action: 'hold' }); all(); assert.strictEqual(st.window, null);
 step({ action: 'resume' }); all(); assert.ok(st.window);
+// permission to ask the audience: once, after a few answers, and the host answers out loud
+begin(false); step({ action: 'set', curious: true }); all();
+for (let i = 0; i < core.ASK_AFTER; i++) { assert.ok(st.window, 'listening ' + i); ask('Ted, question?'); finish('An answer.'); }
+assert.strictEqual(st.cue.kind, 'leave'); assert.strictEqual(st.cue.seat, 'astrad');
+assert.ok(st.cue.ask.includes('may we ask the audience a question'));
+finish('Excuse me, may we ask the audience a question?');
+assert.ok(st.window && !st.cue);
+for (const [said, to] of [['Yes, Ted, go ahead.', 'astrad'], ['Go ahead, Ted.', 'astrad'], ['Not yet, Ted.', 'astrad'], ['Sure, Ted.', 'astrad'], ['Yes.', '']]) assert.strictEqual(core.addressed(st, said).join(','), to, said);
+step({ action: 'set', followups: true }); all();
+ask('Yes, Ted, go ahead.');
+assert.ok(st.cue.ask.includes('inviting you to ask the audience'));
+finish('What does it feel like to be nervous?');
+assert.ok(st.window && !st.cue, 'nobody adds to a question meant for the audience, and permission is not asked twice');
+ask('Ted, they say it is like butterflies.'); finish('Butterflies. I like that.');
+assert.strictEqual(st.cue.kind, 'followup'); finish('');
+for (let i = 0; i < 4; i++) { ask('Ted, question?'); finish('An answer.'); if (st.cue) finish(''); assert.ok(st.window); }
+// not ticked: never asked
+begin(false);
+for (let i = 0; i < 5; i++) { ask('Ted, question?'); finish('An answer.'); assert.strictEqual(st.cue, null); }
 console.log('fireside out loud: all passed');

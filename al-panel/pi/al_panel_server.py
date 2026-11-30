@@ -4112,7 +4112,7 @@ def shorten(reply, sentences=2, chars=190):
     if len(out) > chars:                       # a single very long sentence: cut at a word
         out = out[:chars].rsplit(" ", 1)[0].rstrip(",;:") + "."
     # 2026-10-08: she now ends with a question for the visitor. Never cut that off: keep her first sentence and the question.
-    last = parts[-1].strip() if len(parts) > 2 else ""
+    last = parts[-1].strip() if len(parts) > 1 else ""      # 2026-11-30: two sentences too, so a long first one cannot push her question off
     if last.endswith("?") and len(last) <= 110 and last not in out:
         first = parts[0].strip()
         out = first if len(first) + 1 + len(last) <= chars + 40 else first[:chars - len(last) - 1].rsplit(" ", 1)[0].rstrip(",;:") + "."

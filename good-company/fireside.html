@@ -78,6 +78,9 @@
     <li>The host starts with a name: "Ted, what would you do in a home?" The one named answers.</li>
     <li>Then one other may say "Excuse me, Ted, I would like to add", or stay silent. The host waits a moment before the next question.</li>
     <li>What was heard shows near the top of this page. Tell the room that the robots are listening.</li>
+    <li>With "may ask to question the audience" ticked, the listening one asks permission after a few answers. The host says "Yes, Ted, go ahead" or "Not yet, Ted."</li>
+    <li>The host can invite any of them: "Guardian, do you have a question for them?"</li>
+    <li>The host repeats the audience's answer, starting with the name: "Ted, they say it feels like butterflies."</li>
   </ol>
   <h2>Let visitors ask out loud</h2>
   <ol>
@@ -104,6 +107,7 @@
   <div id="pick"></div>
   <label class="check"><input id="outloud" type="checkbox"> The host asks out loud, starting with a name</label>
   <label class="check"><input id="followups" type="checkbox"> One of them may add to an answer</label>
+  <label class="check"><input id="curious" type="checkbox"> The listening one may ask to question the audience</label>
   <label for="ear">Which one listens to the host</label>
   <select id="ear"></select>
   <label class="check"><input id="auto" type="checkbox" checked> They talk among themselves until you step in</label>
@@ -154,6 +158,7 @@
   <div class="card">
     <label class="check" style="margin-top:0"><input id="outloudLive" type="checkbox"> The host asks out loud, starting with a name</label>
     <label class="check"><input id="followupsLive" type="checkbox"> One of them may add to an answer</label>
+    <label class="check"><input id="curiousLive" type="checkbox"> The listening one may ask to question the audience</label>
     <label class="check"><input id="autoLive" type="checkbox"> They talk among themselves until you step in</label>
     <label class="check"><input id="visitorsLive" type="checkbox"> Visitors can ask out loud</label>
     <div class="q" id="runInfo"></div>
@@ -258,6 +263,7 @@
     $('visitorsLive').checked = !!s.visitors;
     $('outloudLive').checked = !!s.outloud;
     $('followupsLive').checked = !!s.followups;
+    $('curiousLive').checked = !!s.curious;
     $('runInfo').textContent = s.auto ? ('After ' + s.run_max + ' turns in a row they stop and wait for you. So far: ' + s.run + '.') : 'They speak only when you give one of them the floor or ask a question.';
     // what was said
     var ls = $('lines'); ls.innerHTML = '';
@@ -270,7 +276,7 @@
     try { localStorage.setItem('fireside-code', cd); } catch (_) {}
     var order = Array.prototype.filter.call(document.querySelectorAll('.pickBox'), function (c) { return c.checked; }).map(function (c) { return c.value; });
     if (!order.length) { say('Tick at least one of them.'); return; }
-    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, visitors: $('visitors').checked, outloud: $('outloud').checked, followups: $('followups').checked, ear: $('ear').value, run_max: Number($('runmax').value) || 12, code: cd });
+    act('start', { topic: $('topic').value, order: order, auto: $('autoLive').checked = $('auto').checked, visitors: $('visitors').checked, outloud: $('outloud').checked, followups: $('followups').checked, curious: $('curious').checked, ear: $('ear').value, run_max: Number($('runmax').value) || 12, code: cd });
   });
   $('hold').addEventListener('click', function () { act('hold'); });
   $('holdAfter').addEventListener('click', function () { act('hold_after'); });
@@ -281,6 +287,7 @@
   $('visitorsLive').addEventListener('change', function () { act('set', { visitors: $('visitorsLive').checked }); });
   $('outloudLive').addEventListener('change', function () { act('set', { outloud: $('outloudLive').checked }); });
   $('followupsLive').addEventListener('change', function () { act('set', { followups: $('followupsLive').checked }); });
+  $('curiousLive').addEventListener('change', function () { act('set', { curious: $('curiousLive').checked }); });
   $('askGo').addEventListener('click', function () {
     var t = $('ask').value.trim();
     if (!t) { say('Type the question first.'); return; }
