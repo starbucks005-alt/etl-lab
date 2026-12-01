@@ -3734,6 +3734,7 @@ def say():
         state["log"] += [{"who": "you", "text": text}, {"who": "al", "text": said_clock}]
         speak_async(said_clock)
         return jsonify(reply=said_clock)
+    visit_hear(text)
     try:
         reply, shown = reply_for(text, short=False)
     except Exception as e:
@@ -4431,7 +4432,7 @@ def reply_for(text, short=True):
         return r
     found = search_note(text)
     may_look = glook is not None and gcam is not None and is_self(state["persona"]) and not fireside["on"]
-    reply = get_reply(context_for(text) + sports_note(text) + (found or news_note(text)) + (glook.note() if may_look else ""), short=short)
+    reply = get_reply(context_for(text) + visit_note() + sports_note(text) + (found or news_note(text)) + (glook.note() if may_look else ""), short=short)
     if glook is not None:
         reply = glook.mark(reply) if may_look else glook.MARK.sub(" ", reply).strip()
     return reply, reply
@@ -4495,15 +4496,22 @@ def news_note(text):
         return ""
 
 
+def talk_limits(sentences, chars):
+    """2026-11-30, Dr. O: Ted is a talker. An entry with "talk": {"sentences": 5, "chars": 450} may say that much; everyone else keeps the usual limits."""
+    p = PERSONAS.get(state["persona"]) if state["persona"] else None
+    t = (p or {}).get("talk") or {}
+    return max(sentences, t.get("sentences", 0)), max(chars, t.get("chars", 0))
+
+
 def get_reply(ask, short=True):
     """al.get_al_reply, once more with the repeats named if the first answer repeated her."""
     reply = al.get_al_reply(ask)
-    reply = shorten(reply) if short else reply
+    reply = shorten(reply, *talk_limits(2, 190)) if short else reply
     bad = repeated_bits(reply)
     if bad:
         try:
             again = al.get_al_reply(ask + " (Say it a different way. You already used these words or phrases, so do not use them again: " + "; ".join('"%s"' % b for b in bad) + ".)")
-            again = shorten(again) if short else again
+            again = shorten(again, *talk_limits(2, 190)) if short else again
             if len(repeated_bits(again)) < len(bad):
                 print("REPEAT sent back once, was: %s" % "; ".join(bad), flush=True)
                 return again
@@ -5178,7 +5186,10 @@ def no_plainly(reply):
 
 def fireside_think(ask):
     """Her answer for a turn the director gave her. The ask holds everything: the room, the topic, what was said, and what to do."""
-    reply = no_plainly(shorten(get_reply(ask, short=False), sentences=3, chars=330))
+    most, chars = talk_limits(3, 330)
+    if most > 3 and "nothing else" not in ask:      # the director asks everyone for two or three; a talker is told his own limit after it
+        ask += " (If you have more to wonder about, you may use up to %d short sentences.)" % most
+    reply = no_plainly(shorten(get_reply(ask, short=False), sentences=most, chars=chars))
     state["log"] += [{"who": "you", "text": "(fireside chat: her turn)"}, {"who": "al", "text": reply}]
     return reply
 
@@ -5323,7 +5334,8 @@ def converse(window=None):
                 print("CONVERSE: said to somebody else, not answering. Heard: %s" % text[:60], flush=True)
                 write_eyes()
                 continue
-            if (state["welcome"].get("crowd") or meeting_on() or sisters["on"]) and not wake_name_re().search(text) and not (glook is not None and glook.pending()):
+            visit_hear(text)
+            if ((state["welcome"].get("crowd") and not visiting()) or meeting_on() or sisters["on"]) and not wake_name_re().search(text) and not (glook is not None and glook.pending()):
                 print("CROWD mode: no name in it, not answering. Heard: %s" % text[:60], flush=True)
                 write_eyes()
                 continue
@@ -5343,6 +5355,57 @@ def converse(window=None):
             deadline = time.time() + window        # keep going while people keep talking
     finally:
         listen_lock.release()
+
+
+# ---- VISIT MODE, 2026-11-30, Dr. O: she brought two guests to meet Ted and he would not even greet them, because in crowd mode he answers only to his name. For an entry
+# with "visits": true, an introduction ("Ted, meet our guests", "This is Ted", "We have visitors") starts a visit: he greets them and answers without his name until someone
+# says goodbye or asks for a minute, or nobody has spoken for a few minutes. It is never open ended, because every answer costs money.
+VISIT_QUIET = 240          # seconds with nothing heard that end a visit
+VISIT_MOST = 1800          # the longest one visit can last
+VISIT_START = re.compile(r"\b(?:this is ted(?!')|ted,? (?:come )?meet\b|meet (?:our|my|some|the) (?:new )?(?:guests?|visitors?|friends?|company)|say (?:hi|hello) to (?:our|my|the) (?:guests?|visitors?|friends?)|"
+                         r"we(?:'ve| have)? (?:got )?(?:some )?(?:visitors?|guests?|company))\b", re.I)
+VISIT_END = re.compile(r"\b(?:good ?bye|bye[ -]bye|bye,? ted|ted,? bye|see (?:you|ya) (?:later|soon|tomorrow)|give us (?:a|one) (?:minute|moment|second|sec))\b", re.I)
+VISIT_NOTES = {
+    "start": " (Someone just brought people to meet you. Greet them right now, warmly, and ask their names.)",
+    "on": (" (You have company. Join in like a friend meeting new people. Over the talk, find out their name, what they do, their favorite thing in life, and what they would want "
+           "from a robot best friend. One question at a time, react to each answer first, never ask what they already told you, and do not run through them like a form. "
+           "If what you heard was clearly between other people and has nothing for you to add, keep it very short.)"),
+    "end": " (They are heading off or asked for a minute. Say one short, warm goodbye and ask nothing.)",
+}
+visit = {"until": 0.0, "stop": 0.0, "next": "on"}
+
+
+def visiting():
+    now = time.time()
+    return now < visit["until"] and now < visit["stop"] and not fireside["on"]
+
+
+def visit_hear(text):
+    """Look at each thing heard: it can start a visit, keep it going or end it."""
+    p = PERSONAS.get(state["persona"]) if state["persona"] else None
+    if not text or not (p and p.get("visits")) or fireside["on"] or is_quiet() or meeting_on():
+        return
+    now = time.time()
+    if visiting():
+        if VISIT_END.search(text):
+            visit["until"], visit["next"] = now + 20, "end"      # long enough to say goodbye
+            print("VISIT ending", flush=True)
+        elif visit["next"] != "end":
+            visit["until"] = now + VISIT_QUIET
+    elif VISIT_START.search(text):
+        visit.update(until=now + VISIT_QUIET, stop=now + VISIT_MOST, next="start")
+        print("VISIT started", flush=True)
+
+
+def visit_note():
+    """What he is told along with the thing he heard, while there is a visit."""
+    if not visiting():
+        return ""
+    kind = visit["next"]
+    if kind == "end":
+        visit["until"] = 0.0
+    visit["next"] = "on"
+    return VISIT_NOTES[kind]
 
 
 def watch_names():
@@ -5394,7 +5457,8 @@ def _watch_names_once():
         return
     # 2026-10-17, Dr. O: "do not make her listen for her name to talk". Unless crowd mode is on (a room full of people), she answers whatever she hears, as long as it is
     # a real few words and not said to someone else by name. Crowd mode, a talk with the others and the quiet switch still work as before. `touch ~/al_panel/name_needed` brings the name back.
-    nameless_ok = (not state["welcome"].get("crowd")) and not meeting_on() and not os.path.exists(os.path.join(HERE, "name_needed")) and len(text.split()) >= 2 and not meant_for_someone_else(text) if text else False
+    visit_hear(text)
+    nameless_ok = (not state["welcome"].get("crowd") or visiting()) and not meeting_on() and not os.path.exists(os.path.join(HERE, "name_needed")) and len(text.split()) >= 2 and not meant_for_someone_else(text) if text else False
     if nameless_ok and not wake_name_re().search(text) and not is_quiet():
         nameless_ok = meant_for_me(text)
     if text and is_quiet():
@@ -5408,7 +5472,7 @@ def _watch_names_once():
             if maybe_quiet(text):
                 write_eyes()
                 return
-            heard_unaddressed["on"] = not wake_name_re().search(text)       # answered without her name: nothing from this one is kept
+            heard_unaddressed["on"] = not wake_name_re().search(text) and not visiting()       # answered without her name: nothing from this one is kept, except from guests he was introduced to
             hist_before = len(state["history"])
             try:
                 answer_and_say(text)
@@ -5416,7 +5480,7 @@ def _watch_names_once():
                 if heard_unaddressed["on"]:
                     state["history"] = state["history"][:hist_before]      # and she does not carry it into the next few answers either
                 heard_unaddressed["on"] = False
-            converse(window=8 if state["welcome"].get("crowd") else None)   # crowd mode: a short wait for a follow up with her name, not 30 s open
+            converse(window=8 if state["welcome"].get("crowd") and not visiting() else None)   # crowd mode: a short wait for a follow up with her name, not 30 s open
         except Exception as e:
             print("ANSWER ERROR:", e, flush=True)
         write_eyes()
