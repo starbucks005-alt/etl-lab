@@ -121,6 +121,17 @@ function pitchFor(robotId, robots = ROBOTS) {
   return v > 0 ? Math.min(30, v) : 0;
 }
 
+/* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
+   their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
+const SOFT = { astro: 0.5, astri: 0.5 };
+function soften(pcm, robot) {
+  const g = SOFT[robot];
+  if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
+  const out = Buffer.from(pcm);
+  for (let i = 0; i + 1 < out.length; i += 2) out.writeInt16LE(Math.round(out.readInt16LE(i) * g), i);
+  return out;
+}
+
 function lower(pcm, percent) {
   if (!percent || !pcm || pcm.length < 4) return pcm;
   const f = 1 - percent / 100;
@@ -339,7 +350,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
-    const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
+    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
@@ -412,7 +423,7 @@ exports.handler = async (event, deps = {}) => {
     const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), messages), 400));
     if (!said) return quiet('nothing_left', heard);
 
-    const buf = lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS));
+    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
@@ -424,4 +435,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
+exports._test = { soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };

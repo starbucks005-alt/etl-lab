@@ -39,7 +39,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   // a whole turn: heard, answered in her voice, words in the headers, counted
   const r = await handler(ev(KEY, 20000), base());
   assert.strictEqual(r.statusCode, 200);
-  assert.deepStrictEqual([...Buffer.from(r.body, 'base64')], [5, 6, 7, 8]);
+  assert.deepStrictEqual([...Buffer.from(r.body, 'base64')], [3, 3, 4, 4], 'her voice, at the twins\' half strength');
   assert.strictEqual(decodeURIComponent(r.headers['X-Heard']), 'hi astri do you like dolls');
   assert.strictEqual(decodeURIComponent(r.headers['X-Said']), 'Yes! I love dolls. Do you?');
   assert.strictEqual(spoken[0][1], 'azure:en-US-AnaNeural');
@@ -238,6 +238,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   for (const said of ['Did you wake up?', 'I did not want to wake up early today'])
     assert.strictEqual(_test.voiceCommand(said, 'astri'), '', said);
   assert.strictEqual(_test.voiceCommand('Wake up.', 'ted'), '');
+  const loud = Buffer.alloc(4); loud.writeInt16LE(20000, 0); loud.writeInt16LE(-20000, 2);
+  const soft = _test.soften(loud, 'astri');
+  assert.deepStrictEqual([soft.readInt16LE(0), soft.readInt16LE(2), loud.readInt16LE(0)], [10000, -10000, 20000], 'a twin goes out at half strength');
+  assert.strictEqual(_test.soften(loud, 'ted'), loud, 'nobody else is changed');
   assert.strictEqual(_test.voiceCommand('Astri, I like the blue one. Nap time!', 'astro'), 'sleep', 'her words in the same clip as the other twin talking');
   assert.strictEqual(_test.voiceCommand('Astri likes bows. Teddy, nap time.', 'astro'), 'sleep');
   assert.strictEqual(_test.voiceCommand('Astri, nap time.', 'astro'), '', 'her sister is the one being told');
