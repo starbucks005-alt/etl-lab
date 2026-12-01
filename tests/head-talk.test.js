@@ -228,6 +228,15 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(_test.voiceCommand('Astri, no hello', 'astro'), '', 'a command for the other twin changes nothing');
   assert.strictEqual(_test.voiceCommand('Astro, louder', 'astro'), '', 'Astro does not take commands by "Astro"');
   assert.strictEqual(_test.voiceCommand('louder', 'astro'), '', 'no name, no command');
+  for (const said of ['Nap time.', 'naptime', 'Okay, nap time!', "It's nap time, you two.", 'Nap time, nap time.'])
+    for (const twin of ['astro', 'astri']) assert.strictEqual(_test.voiceCommand(said, twin), 'sleep', said);
+  for (const said of ['Do you like nap time?', 'What happens at nap time', 'I missed my nap time yesterday', 'go to sleep'])
+    assert.strictEqual(_test.voiceCommand(said, 'astri'), '', said);
+  assert.strictEqual(_test.voiceCommand('nap time', 'ted'), '', 'only the twins take commands');
+  assert.strictEqual(_test.voiceCommand('Astri, I like the blue one. Nap time!', 'astro'), 'sleep', 'her words in the same clip as the other twin talking');
+  assert.strictEqual(_test.voiceCommand('Astri likes bows. Teddy, nap time.', 'astro'), 'sleep');
+  assert.strictEqual(_test.voiceCommand('Astri, nap time.', 'astro'), '', 'her sister is the one being told');
+  assert.strictEqual(_test.voiceCommand('Nap time? I love bows.', 'astri'), '', 'a question is not an order');
   assert.strictEqual(_test.voiceCommand('Astri, Teddy says louder', 'astri'), '', 'a name for the other twin is not a command for this one');
   assert.strictEqual(_test.voiceCommand('Teddy, louder', 'astri'), '', 'Teddy\'s command does nothing to Astri');
   assert.strictEqual(_test.voiceCommand('Teddy, tell me a story', 'astro'), '', 'an ordinary sentence is not a command');

@@ -51,10 +51,20 @@ const COMMANDS = [
   ['volume_up', /\blouder\b|\bvolume up\b|\bturn (?:it |the volume )?up\b|\bspeak up\b/i],
   ['volume_down', /\bquieter\b|\bsofter\b|\bvolume down\b|\bturn (?:it |the volume )?down\b|\bquiet down\b/i],
 ];
+/* 2026-12-01, Dr. O: "nap time without names should work", and with names it had not been working either. Plain "nap time" as its own sentence, with a few
+   words around it at most, puts to sleep whichever twin hears it. Each sentence is looked at by itself, because one clip can hold the other twin's talk as well
+   as hers. A question or a longer sentence that only mentions nap time stays ordinary talk, and every other command still needs the name. */
+const BARE_NAP = /^\W*(?:(?:ok|okay|alright|all right|now|hey|it'?s|it is|time for|twins|kids|babies|guys|everybody)\W+)*(?:nap[\s-]*time\W*)+(?:(?:now|you two|twins|kids|babies|guys|everybody|please)\W*)*$/i;
 const voiceCommand = (heard, robot) => {
   const mine = COMMAND_NAMES[robot];
   const text = String(heard || '');
-  if (!mine || !mine.test(text) || OTHER_TWIN[robot].test(text)) return '';
+  if (!mine) return '';
+  for (const one of text.split(/(?<=[.!?])\s+/)) {
+    if (/\?\s*$/.test(one)) continue;
+    if (BARE_NAP.test(one)) return 'sleep';
+    if (mine.test(one) && !OTHER_TWIN[robot].test(one) && /\bnap[\s-]*time\b/i.test(one)) return 'sleep';
+  }
+  if (!mine.test(text) || OTHER_TWIN[robot].test(text)) return '';
   for (const [what, re] of COMMANDS) if (re.test(text)) return what;
   return '';
 };
