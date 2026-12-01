@@ -233,6 +233,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   for (const said of ['Do you like nap time?', 'What happens at nap time', 'I missed my nap time yesterday', 'go to sleep'])
     assert.strictEqual(_test.voiceCommand(said, 'astri'), '', said);
   assert.strictEqual(_test.voiceCommand('nap time', 'ted'), '', 'only the twins take commands');
+  for (const said of ['Wake up.', 'wake up', 'Okay, wake up, you two!', 'Wakey, wakey!', 'Teddy and Astri, wake up.'])
+    for (const twin of ['astro', 'astri']) assert.strictEqual(_test.voiceCommand(said, twin), 'wake', said);
+  for (const said of ['Did you wake up?', 'I did not want to wake up early today'])
+    assert.strictEqual(_test.voiceCommand(said, 'astri'), '', said);
+  assert.strictEqual(_test.voiceCommand('Wake up.', 'ted'), '');
   assert.strictEqual(_test.voiceCommand('Astri, I like the blue one. Nap time!', 'astro'), 'sleep', 'her words in the same clip as the other twin talking');
   assert.strictEqual(_test.voiceCommand('Astri likes bows. Teddy, nap time.', 'astro'), 'sleep');
   assert.strictEqual(_test.voiceCommand('Astri, nap time.', 'astro'), '', 'her sister is the one being told');

@@ -55,12 +55,16 @@ const COMMANDS = [
    words around it at most, puts to sleep whichever twin hears it. Each sentence is looked at by itself, because one clip can hold the other twin's talk as well
    as hers. A question or a longer sentence that only mentions nap time stays ordinary talk, and every other command still needs the name. */
 const BARE_NAP = /^\W*(?:(?:ok|okay|alright|all right|now|hey|it'?s|it is|time for|twins|kids|babies|guys|everybody)\W+)*(?:nap[\s-]*time\W*)+(?:(?:now|you two|twins|kids|babies|guys|everybody|please)\W*)*$/i;
+/* 2026-12-01, Dr. O: "Wake the kids please", after "Teddy, wake up" did not wake them. Plain "wake up" works the same way as plain "nap time", and one sentence
+   naming both twins wakes both. */
+const BARE_WAKE = /^\W*(?:(?:ok|okay|alright|all right|now|hey|good morning|twins|kids|babies|guys|everybody)\W+)*(?:(?:wake[\s-]*up|wakey\W+wakey)\W*)+(?:(?:now|you two|twins|kids|babies|guys|everybody|please|sleepy ?heads?)\W*)*$/i;
 const voiceCommand = (heard, robot) => {
   const mine = COMMAND_NAMES[robot];
   const text = String(heard || '');
   if (!mine) return '';
   for (const one of text.split(/(?<=[.!?])\s+/)) {
     if (/\?\s*$/.test(one)) continue;
+    if (BARE_WAKE.test(one) || (mine.test(one) && /\bwake[\s-]*up\b/i.test(one))) return 'wake';
     if (BARE_NAP.test(one)) return 'sleep';
     if (mine.test(one) && !OTHER_TWIN[robot].test(one) && /\bnap[\s-]*time\b/i.test(one)) return 'sleep';
   }
