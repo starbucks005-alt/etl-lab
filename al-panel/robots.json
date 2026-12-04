@@ -150,8 +150,8 @@
     },
     {
       "id": "astro",
-      "head": {"pitch_down": 15, "_note": "Dr. O, 2026-11-20: \"his voice is high\" on his round board, lowered 6 percent. Dr. O, 2026-11-29: asked for a lower, softer voice, lowered to 15 percent, then to 25 the same evening because 15 sounded no different. Back to 15 the same evening: at 25 he sounded like a man. He also talks a little slower at this number. Change the number to lower it more or less (30 at most)."},
-      "setup": {"eyes": "led-ring", "mode": "children-friend", "voice": "elevenlabs", "voice_id": "kqf3165btzkiiwqxmo1q"},
+      "head": {"pitch_down": 0, "_note": "2026-12-04: new voice from Dr. O (setup.voice_id), so the lowering made for the old one is off (it was 15). The history of the old voice follows. Dr. O, 2026-11-20:\"his voice is high\" on his round board, lowered 6 percent. Dr. O, 2026-11-29: asked for a lower, softer voice, lowered to 15 percent, then to 25 the same evening because 15 sounded no different. Back to 15 the same evening: at 25 he sounded like a man. He also talks a little slower at this number. Change the number to lower it more or less (30 at most)."},
+      "setup": {"eyes": "led-ring", "mode": "children-friend", "voice": "elevenlabs", "voice_id": "DCpsQSfIhPoxBuax9yTK"},
       "tailscale": "astro.tailcaab0e.ts.net",
       "pronouns": "he",
       "name": "Astro",

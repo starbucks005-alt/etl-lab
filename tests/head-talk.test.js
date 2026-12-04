@@ -107,8 +107,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   // every robot has a seat
   for (const r of require('../al-panel/robots.json').robots) assert.ok(_test.SEATS[r.id], 'a seat for ' + r.id);
 
-  // Astro's voice is lowered (Dr. O, 2026-11-20: "his voice is high"; lower again 2026-11-29); Astri's is not touched
-  assert.strictEqual(_test.pitchFor('astro'), 15);
+  // Astro's new voice (Dr. O, 2026-12-04) is not lowered; the old one was. The setting still works when a robot has one.
+  assert.strictEqual(_test.pitchFor('astro'), 0);
+  assert.strictEqual(_test.pitchFor('x', [{ id: 'x', head: { pitch_down: 15 } }]), 15);
+  assert.strictEqual(_test.voiceFor('astro'), 'DCpsQSfIhPoxBuax9yTK');
   assert.strictEqual(_test.pitchFor('astri'), 0);
   const tone = Buffer.alloc(2000); for (let i = 0; i < 1000; i++) tone.writeInt16LE(Math.round(8000 * Math.sin(i / 5)), i * 2);
   const low = _test.lower(tone, 6);
