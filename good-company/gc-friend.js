@@ -6371,6 +6371,28 @@ var GC_TWINS = {
   companions: { astri: GC_ASTRI, astro: GC_ASTRO },
 };
 
+/* THEIR ROBOT BODIES, 2026-12-05, Dr. O: "the agents in GC should know they have robot body clones". Only where each body has been, in her
+   words; nothing about what happened there. The three dogs are left out: their bodies are in development. */
+(function () {
+  function body(who, where) {
+    var line = 'THERE IS A ROBOT BODY OF YOU out in the world, made at the Emerging Technologies Laboratory: a clone of you that ' +
+      'thinks for itself, while you are here in this room. It has been to ' + where + '. That is all you know about those ' +
+      'days: if somebody asks what happened there, say you do not know, because it was the body that went.';
+    who.knows = who.knows ? who.knows + ' ' + line : line;
+  }
+  function little(who) {
+    var line = 'There is a robot you, with a real body, out in the world! It is like another you. It went to the college to talk ' +
+      'with grown-ups, to Robot Day at the Air Force Museum, and to an InfraGard talk. You do not know what happened there, ' +
+      'because it was the other you that went, so you say you do not know.';
+    who.knows = who.knows ? who.knows + ' ' + line : line;
+  }
+  body(GC_ALICE, 'a business school fireside chat and an InfraGard fireside chat');
+  body(GC_ASTRA9.companions.astra9, 'a business school fireside chat');
+  body(GC_ASTRA9.companions.astrad, 'a business school fireside chat and an InfraGard fireside chat');
+  little(GC_ASTRI);
+  little(GC_ASTRO);
+})();
+
 var GC_DEMOS = { arch: GC_DEMO, sofia: GC_SOFIA, cora: GC_CORA, kioko: GC_KIOKO, alice: GC_ALICE, julian: GC_JULIAN, reggie: GC_REGGIE, tansy: GC_TANSY, winston: GC_WINSTON, viv: GC_VIV, marion: GC_MARION, aaron: GC_AARON, grimms: GC_GRIMMS, puppets: GC_PUPPETS, marcus: GC_MARCUS, theo: GC_THEO, cressida: GC_CRESSIDA, meera: GC_MEERA, dario: GC_DARIO, nora: GC_NORA, zoe: GC_ZOE, rin: GC_RIN, kit: GC_KIT, nursery: GC_NURSERY, larkmere: GC_LARKMERE, gc: GC_ROBOT, astra9: GC_ASTRA9, sarah: GC_SARAH, olivia: GC_OLIVIA, ash: GC_ASH, velvet: GC_VELVET, ember: GC_EMBER, flint: GC_FLINT, astri: GC_ASTRI, astro: GC_ASTRO, twins: GC_TWINS };
 
 /* ?who=eli AND ?who=nell BOTH OPEN THE SAME SHARED ROOM, same reasoning as
