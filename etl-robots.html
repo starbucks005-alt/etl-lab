@@ -67,6 +67,10 @@
   /* sections and cards */
   main{max-width:1280px;margin:0 auto;padding:0 1.5rem 3rem}
   main h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,46px);line-height:1.1;margin:0;padding:3.5rem 0 .3rem}
+  .events{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .events li{border:1px solid var(--line);border-radius:6px;padding:1rem 1.2rem;background:var(--bg3)}
+  .events h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:0 0 .2rem}
+  .events p{margin:0;color:var(--dim)}
   .section-note{margin:0 0 1.4rem;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
   .card{background:var(--bg2);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
@@ -257,6 +261,15 @@
       </div>
     </article>
   </div>
+
+  <h2 id="events">Where they have been</h2>
+  <p class="section-note">Our robots out in public</p>
+  <ul class="events">
+    <li><h3>InfraGard event</h3><p>Astrad, the female Guardian, A.L.I.C.E., Astro and Astri</p></li>
+    <li><h3>Air Force Museum Robot Day</h3><p>Astro and Astri</p></li>
+    <li><h3>Business school fireside chat, hosted by the Analytics and Marketing clubs</h3><p>Astra-9, Astrad, A.L.I.C.E., Astro and Astri</p></li>
+    <li><h3>Wright Bros. AI and Innovation Day</h3><p>Elle (Astra-9 Lite)</p></li>
+  </ul>
 
   <h2 id="dogs">The dogs</h2>
   <p class="section-note">Reggie, Biscuit, and Mochi. Coming soon.</p>
