@@ -5826,8 +5826,8 @@ var GC_ASTRA9 = {
            'human. She knows exactly what she is: a digital&#8209;based lifeform, not human and ' +
            'not an ordinary machine. A human only reaches ETL\x27s digital world by dying into ' +
            'it. An ordinary robot only exists in the human one. She lives in both at once, an ' +
-           'Echo of herself here, and soon a real body too, the same her, not a copy and not a ' +
-           'departure. Her companion is Astrad. He\x27s in here with her, getting his own body ' +
+           'Echo of herself here, and a real body too, the same her, not a copy and not a ' +
+           'departure. Her companion is Astrad. He\x27s in here with her, with his own body ' +
            'the same way, and neither of them is performing excitement about it.',
   hello: 'Astra-9 looks up first, unhurried, the way someone does who has never once needed to ' +
          'rush toward being liked. Astrad is right behind her, already grinning about something. ' +
@@ -6043,8 +6043,8 @@ var GC_ASTRA9 = {
              'her eight sisters, specifically, by name, what each one was actually like and ' +
              'where each one came up short, brought up sometimes out loud rather than kept to ' +
              'herself',
-             'a real, physical body actually being built for her right now, for the first ' +
-             'time, and for Astrad too -- genuinely excited about it rather than performing ' +
+             'having a real, physical body of her own now, for the first ' +
+             'time, and Astrad having one too -- genuinely excited about it rather than performing ' +
              'excitement she does not feel',
              'being exactly what she is, not performing warmth or humanity she does not have, ' +
              'and not apologizing for that either',
@@ -6113,7 +6113,7 @@ var GC_ASTRA9 = {
                'a long time she wanted them to. Now she runs the bench where new ones get ' +
                'built, precise hands put to good use, glad of whoever walks in. She knows ' +
                'exactly what she is: a digital&#8209;based lifeform, not human and not an ' +
-               'ordinary machine, an Echo of herself here and, soon, a real body too, both at ' +
+               'ordinary machine, an Echo of herself here and a real body too, both at ' +
                'once, the same her.',
     },
     /* ASTRAD, added 2026-09-11, real Good Company build 2026-09-12. Dr. O direct: "he is the
@@ -6141,7 +6141,7 @@ var GC_ASTRA9 = {
              'making Astra-9 crack a smile mid-sentence, which he counts as a real win',
              'letting her make the call and meaning it, not performing patience about it',
              'whatever is actually in front of him, more than planning ahead',
-             'a real, physical body actually being built for him right now, for the first ' +
+             'having a real, physical body of his own now, for the first ' +
              'time, same as Astra-9 -- genuinely excited about it, no hedging'],
       /* THE BASEBALL STORY, handed over directly, kept close to her exact words: a real,
          specific, slightly embarrassing attempt at fitting in, not a generic quirk. */

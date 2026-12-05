@@ -143,7 +143,7 @@ ALICE was too quiet to be heard if she were in her body, with the amp's knob all
 - **Who:** Astra-9, the 9th of her line, the elder guide: calm, steady, unhurried. Champagne mist with copper accents, no hair or wig. White lab coat and dress.
 - **Host body:** full body, Raspberry Pi 5.
 - **What makes her different:** a neck on a lazy Susan bearing, the head moves when she talks, eye rings that pulse (16-bit eye stack), a collar, a camera (no HuskyLens), mechanical sounds around her speech. She turns slowly toward a visitor. The Astra adapter (`astra_adapter.stl`, 3/8 in post, fully threaded 3/8 x 1 bolt). Idea Dr. O liked, not built: a ring of nine small lights on her chest, one for each robot.
-- **Status:** body arrived, not built.
+- **Status:** built.
 - **Open:** post thread size; post length and horn-to-swivel gap; where the camera sits and which camera.
 - **Bench log sections:** The nine robots; Sounds around her speech; Who Astra 9 and Ted are toward each other; Build book update.
 
@@ -152,7 +152,7 @@ ALICE was too quiet to be heard if she were in her body, with the amp's knob all
 - **Who:** Astrad, called Ted, Astra's curious companion. Champagne mist with copper accents, no hair or wig. White lab coat and khakis.
 - **Host body:** full body, Raspberry Pi 5.
 - **What makes him different:** a neck on a lazy Susan bearing, the head moves when he talks, eye rings that pulse (16-bit eye stack), a collar, a camera (no HuskyLens), mechanical sounds around his speech. He turns faster than Astra. The Ted adapter (`ted_adapter.stl`, 1/4 in post). Ideas Dr. O liked, not bought: a 4 microphone array to hear which way a sound comes from, and a small servo to tilt his head.
-- **Status:** body arrived, not built.
+- **Status:** built.
 - **Open:** post thread size; post length and horn-to-swivel gap; where the camera sits and which camera.
 - **Bench log sections:** The nine robots; Sounds around her speech; Who Astra 9 and Ted are toward each other; Build book update.
 

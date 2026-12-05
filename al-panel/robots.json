@@ -91,7 +91,7 @@
       "hostname": "astra",
       "last_seen_address": "192.168.0.207",
       "kind": "full body",
-      "status": "body arrived, not built",
+      "status": "built",
       "hide": ["modeCard", "voiceCard", "nameCard", "personaCard", "guardianCard", "petCard", "calCard", "houseCard"],
       "hide_selectors": ".hero,.demo,.tab,.sub,#starters,#sistersRow",
       "theme_light": "--bg:#ece5d8;--panel:#f8f4ec;--line:#ddd2bf;--line2:#c6b79d;--ink:#1a140c;--text:#3e3426;--mute:#6b5d48;--accent:#9a4a22;--accent-bg:#f1dccb;--status:#6b3a1c;--status-bg:#eadfcb;--note:#6b3a1c;--note-bg:#eadfcb;--muted-dot:#8c7c62;--night:#14100b;--field:#ffffff;--on-status:#ffffff;--on-accent:#ffffff;",
