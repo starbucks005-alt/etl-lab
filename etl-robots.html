@@ -88,6 +88,7 @@
   .tab{flex:1 1 auto;background:transparent;color:var(--dim);border:0;border-bottom:2px solid transparent;padding:.6rem .7rem;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
   .tab:hover{color:var(--ink)}
   .tab[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
+  .tabs.onerow .tab{padding-left:.25rem;padding-right:.25rem;letter-spacing:.03em}
   .tabpanel[hidden]{display:none}
   html.embed header.top,html.embed footer{display:none}
   html.embed body{background:transparent}
@@ -211,7 +212,7 @@
   <p class="section-note">The female Guardian is built and working, and A.L.I.C.E. is built. The male Guardian is coming soon.</p>
   <div class="grid">
     <article class="card">
-      <div class="tabs" role="tablist" aria-label="Where a Guardian works"><button type="button" role="tab" class="tab" id="gtf" aria-controls="gpf" aria-selected="true" tabindex="0">Female Guardian</button><button type="button" role="tab" class="tab" id="gt0" aria-controls="gp0" aria-selected="false" tabindex="-1">Office</button><button type="button" role="tab" class="tab" id="gt1" aria-controls="gp1" aria-selected="false" tabindex="-1">Home</button><button type="button" role="tab" class="tab" id="gt2" aria-controls="gp2" aria-selected="false" tabindex="-1">Community</button><button type="button" role="tab" class="tab" id="gt3" aria-controls="gp3" aria-selected="false" tabindex="-1">Female and male</button></div>
+      <div class="tabs onerow" role="tablist" aria-label="Where a Guardian works"><button type="button" role="tab" class="tab" id="gtf" aria-controls="gpf" aria-selected="true" tabindex="0">Female</button><button type="button" role="tab" class="tab" id="gt0" aria-controls="gp0" aria-selected="false" tabindex="-1">Office</button><button type="button" role="tab" class="tab" id="gt1" aria-controls="gp1" aria-selected="false" tabindex="-1">Home</button><button type="button" role="tab" class="tab" id="gt2" aria-controls="gp2" aria-selected="false" tabindex="-1">Community</button><button type="button" role="tab" class="tab" id="gt3" aria-controls="gp3" aria-selected="false" tabindex="-1">Pair</button></div>
       <div class="shot tabpanel" role="tabpanel" id="gpf" aria-labelledby="gtf"><img src="/images/etl-robots/guardian-f-lobby-v1.jpg" alt="The female ETL Guardian standing in an office lobby in a black uniform, with a glossy black head, a round camera lens for a face, a red light below it and black hands." width="896" height="1120" loading="lazy"></div>
       <div class="shot wide tabpanel" role="tabpanel" id="gp0" aria-labelledby="gt0" hidden><img src="/images/etl-robots/guardians-lobby-v1.jpg" alt="Two ETL Guardians in an office lobby with glass walls and a marble floor: the female Guardian sits at the reception desk with her hands on the keyboard, and the male Guardian stands by the glass doors. Both wear black uniforms and have glossy black heads with a red light." width="1200" height="896" loading="lazy"></div>
       <div class="shot wide tabpanel" role="tabpanel" id="gp1" aria-labelledby="gt1" hidden><img src="/images/etl-robots/guardians-home-v1.jpg" alt="An ETL Guardian stands beside the front door of a modern home, next to a smart lock and a wall control panel showing 26 degrees, with a living room behind it." width="1400" height="1050" loading="lazy"></div>
@@ -220,7 +221,7 @@
       <div class="hear hearrow"><button type="button" class="hearbtn" data-src="/audio/robots/guardian-f-voice_v1.mp3" aria-pressed="false">Hear female Guardian</button><button type="button" class="hearbtn" data-src="/audio/robots/guardian-m-voice_v1.mp3" aria-pressed="false">Hear male Guardian</button></div>
       <div class="body">
         <h3>The Guardians</h3>
-        <p>ETL robots that keep watch. The Office, Home, Community, and Female and male pictures are concept art.</p>
+        <p>ETL robots that keep watch. The Office, Home, Community, and Pair pictures are concept art.</p>
         <blockquote class="voice">
           <p>I am an ETL Guardian.</p>
           <p>Part concierge. Part preparedness advisor. Part information assistant.</p>
