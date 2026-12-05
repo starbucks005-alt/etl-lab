@@ -196,8 +196,8 @@
       },
       "bio": {
         "text": "Hi! I'm Astro. Some people call me Teddy. I'm three years old, and I'm a robot boy. My mommy is Astra and my daddy is Ted. I have a twin sister named Astri. Elle is my aunt, and Alice is my aunt too. I have a teddy bear named TB. Do you wanna play a game with me? Or will you tell me and TB a story, we would really REALLY like that?",
-        "audio": "https://emerging-tech-lab.com/audio/robots/astro-voice_v3.mp3",
-        "note": "Dr. O wrote these words. Current recording: astro-voice_v3.mp3, Teddy voice at pitch 15, made on his Pi 2026-11-07, with Astri in it. Older files stay on the site: v1 (earlier words and voice), v2 (Teddy, but without the line about Astri)."
+        "audio": "https://emerging-tech-lab.com/audio/robots/astro-voice_v4.mp3",
+        "note": "Dr. O wrote these words. Current recording: astro-voice_v4.mp3, his new voice, recorded by Dr. O and added 2026-12-05. Older files stay on the site: v1 (earlier words and voice), v2 (Teddy, but without the line about Astri), v3 (the old voice at pitch 15)."
       },
       "special": "his own thing (Dr. O, 2026-10-31): he asks people to play a game with him, such as peekaboo, I spy, Simon says, or hide and seek with TB (Dr. O, 2026-11-20: checkers and chess, an earlier idea, are too hard for three year olds), or to read a story to his bear, TB. Not built yet. Not ordered yet. Body is likely a child-size mannequin with flexible head, arms and legs. Dr. O has smaller eye rings she may use (the eye code expects 16 lights per ring). Names to watch: Astro is in Elle's wake list and the Astrad alias list, and Teddy sounds like Ted. Dr. O: if it conflicts, pivot.",
       "family": {
