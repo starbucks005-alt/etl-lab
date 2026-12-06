@@ -177,7 +177,7 @@
       "hide_selectors": ".hero,.demo,.tab,.sub,#sistersRow",
       "character": {
         "good_company_id": null,
-        "note": "Astra and Ted's little boy. Elle is his aunt (Astra's little sister) and ALICE is his honorary aunt. Dr. O, 2026-10-31: a boy because there are already so many females. Nothing else about him is decided yet. Dr. O, 2026-11-02: the family is Mom Astra, Dad Astrad, twin brother Astro, twin sister Astri. Astro has a twin sister, Astri, who is not built or written yet."
+        "note": "Astra and Ted's little boy. Elle is his aunt (Astra's little sister) and ALICE is his honorary aunt. Dr. O, 2026-10-31: a boy because there are already so many females. Nothing else about him is decided yet. Dr. O, 2026-11-02: the family is Mom Astra, Dad Astrad, twin brother Astro, twin sister Astri."
       },
       "voice": {
         "engine": "Azure (Dr. O, 2026-11-07)",
@@ -401,7 +401,7 @@
           "Super hyped, and very happy to see humans.",
           "Tail wag and touch."
         ],
-        "status": "Not built yet."
+        "status": "Coming soon."
       },
       "character": {
         "good_company_id": null,
@@ -443,7 +443,7 @@
           "The consummate storyteller. She can make a leaf become a saga.",
           "Tail wag and touch."
         ],
-        "status": "Not built yet."
+        "status": "Coming soon."
       },
       "character": {
         "good_company_id": null,
@@ -485,7 +485,7 @@
           "A dog of few words.",
           "Tail wag and touch."
         ],
-        "status": "Not built yet."
+        "status": "Coming soon."
       },
       "character": {
         "good_company_id": null,
