@@ -45,7 +45,7 @@
       "hostname": "ALICE",
       "last_seen_address": "192.168.0.139",
       "kind": "full body, posable mannequin",
-      "status": "built",
+      "status": "built and working",
       "hide": [
         "modeCard",
         "eyesCard",
@@ -91,7 +91,7 @@
       "hostname": "astra",
       "last_seen_address": "192.168.0.207",
       "kind": "full body",
-      "status": "built",
+      "status": "built and working",
       "hide": ["modeCard", "voiceCard", "nameCard", "personaCard", "guardianCard", "petCard", "calCard", "houseCard"],
       "hide_selectors": ".hero,.demo,.tab,.sub,#starters,#sistersRow",
       "theme_light": "--bg:#ece5d8;--panel:#f8f4ec;--line:#ddd2bf;--line2:#c6b79d;--ink:#1a140c;--text:#3e3426;--mute:#6b5d48;--accent:#9a4a22;--accent-bg:#f1dccb;--status:#6b3a1c;--status-bg:#eadfcb;--note:#6b3a1c;--note-bg:#eadfcb;--muted-dot:#8c7c62;--night:#14100b;--field:#ffffff;--on-status:#ffffff;--on-accent:#ffffff;",
@@ -122,7 +122,7 @@
       "hostname": "astrad",
       "last_seen_address": "192.168.0.250",
       "kind": "full body",
-      "status": "built",
+      "status": "built and working",
       "pronouns": "he",
       "hide": ["modeCard", "voiceCard", "nameCard", "personaCard", "guardianCard", "petCard", "calCard", "houseCard"],
       "hide_selectors": ".hero,.demo,.tab,.sub,#starters,#sistersRow",
@@ -159,7 +159,7 @@
       "hostname": null,
       "last_seen_address": null,
       "kind": "child (little boy)",
-      "status": "planned",
+      "status": "built and working",
       "hide": [
         "modeCard",
         "voiceCard",
@@ -215,7 +215,7 @@
       "hostname": null,
       "last_seen_address": null,
       "kind": "child (little girl), Astro's twin",
-      "status": "planned",
+      "status": "built and working",
       "hide": [
         "modeCard",
         "eyesCard",
@@ -238,7 +238,7 @@
           "Her mommy is Astra and her daddy is Astrad.",
           "She likes dolls and games, and she asks everyone she meets to play."
         ],
-        "status": "Talking now. Her neck is still being built."
+        "status": "Built and working."
       },
       "look": "champagne gold, with aged leather and copper over the access panels (leather straps fastened with copper buttons), green eyes, pink cheeks, a black collar with a small pink bow, a lavender dress with a white collar and ETL on the chest, bare feet, a baby doll held by the hand (from Dr. O's concept picture)",
       "picture": {
