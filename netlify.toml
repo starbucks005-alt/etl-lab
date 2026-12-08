@@ -880,3 +880,9 @@
   for = "/etl-robots-store.html"
   [headers.values]
     Cache-Control = "no-store"
+
+# The daily pitch-video list for the rental page (Dr. O, 2026-12-08). She edits one filename a day, so the browser must never keep a saved copy.
+[[headers]]
+  for = "/videos/rent/pitches.json"
+  [headers.values]
+    Cache-Control = "no-store"

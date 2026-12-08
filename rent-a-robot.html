@@ -5,234 +5,248 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rent a Robot | ETL Robots | Emerging Technologies Laboratory</title>
 <link rel="icon" type="image/png" href="/favicon_etl_512.png">
-<meta name="description" content="Bring the ETL robots to your party, family visit, playdate, or celebration. Roboteers set up, run the visit, and pack up.">
+<meta name="description" content="Bespoke embodied AI for private engagements. Galas, keynotes, milestone celebrations, and private estates, directed on site by the Emerging Technologies Laboratory.">
 <link rel="canonical" href="https://emerging-tech-lab.com/rent-a-robot">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Emerging Technologies Laboratory">
 <meta property="og:title" content="Rent a Robot | ETL Robots">
-<meta property="og:description" content="Meet them in your own living room. The ETL robots come to your home, party, or event.">
+<meta property="og:description" content="Bespoke embodied AI for private engagements.">
 <meta property="og:url" content="https://emerging-tech-lab.com/rent-a-robot">
-<meta property="og:image" content="https://emerging-tech-lab.com/images/rent/rent-party-v1.jpg">
+<meta property="og:image" content="https://emerging-tech-lab.com/images/rent/rent-lineup-v3.webp">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,300&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#050505">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0A0A0A">
 <style>
-  :root{--bg:#050505;--bg2:#0a0e13;--bg3:#101820;--blue:#2fa4ff;--blue-soft:rgba(47,164,255,.35);--gold:#d9b660;--ink:#f2f4f7;--dim:#a9b3be;--line:rgba(255,255,255,.12);--mono:'IBM Plex Mono',ui-monospace,monospace;--serif:'Spectral',Georgia,serif;--sans:'Public Sans',system-ui,sans-serif}
+  :root{--bg:#0A0A0A;--panel:#111111;--panel2:#161616;--gold:#C5A059;--gold-hi:#D4AF37;--ivory:#F4EFE4;--dim:#B9B2A3;--faint:#7d7769;--line:rgba(197,160,89,.28);--serif:'Cormorant Garamond','Playfair Display',Georgia,serif;--sans:'Inter','Plus Jakarta Sans',system-ui,sans-serif}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:70px}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
-  a{color:var(--blue)}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--ivory);font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.65}
+  a{color:var(--gold)}
   img{max-width:100%;display:block}
-  :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+  :focus-visible{outline:1px solid var(--gold-hi);outline-offset:3px}
+  .label{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;letter-spacing:.005em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 1.6rem}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);border:0;margin:0}
 
-  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:.6rem 1.2rem;background:rgba(5,5,5,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
-  .brand .mark{font-family:var(--serif);font-size:26px;letter-spacing:.04em}
-  .brand .word{font-size:12px;line-height:1.25;color:var(--dim);border-left:1px solid var(--line);padding-left:10px}
-  .top nav{display:flex;align-items:center;gap:1.1rem;white-space:nowrap}
-  .top nav a{color:var(--dim);text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-  .top nav a:hover{color:var(--ink)}
-  .top nav a.cta{color:var(--bg);background:var(--gold);padding:.4rem .9rem;border-radius:3px;font-weight:600}
+  .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.6rem;background:rgba(10,10,10,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:.9rem;text-decoration:none;color:var(--ivory)}
+  .brand .mark{font-family:var(--serif);font-size:28px;letter-spacing:.14em}
+  .brand .word{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);border-left:1px solid var(--line);padding-left:.9rem;line-height:1.5}
+  .top nav{display:flex;align-items:center;gap:1.8rem}
+  .top nav a{color:var(--dim);text-decoration:none;font-size:11px;letter-spacing:.26em;text-transform:uppercase}
+  .top nav a:hover{color:var(--ivory)}
+  .btn{display:inline-block;cursor:pointer;font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--gold);border:1px solid var(--gold);padding:1rem 2.1rem;transition:background .3s,box-shadow .3s}
+  .btn:hover{background:var(--gold-hi);box-shadow:0 0 34px rgba(212,175,55,.28)}
+  .btn.ghost{background:transparent;color:var(--gold)}
+  .btn.ghost:hover{background:rgba(197,160,89,.1);box-shadow:none}
+  .top .btn{padding:.65rem 1.3rem}
+  .top nav a.btn{color:var(--bg)}
+  .top nav a.btn:hover{color:var(--bg)}
 
-  .hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2rem;padding:3rem 2rem;max-width:1280px;margin:0 auto;background:radial-gradient(ellipse at 72% 50%,rgba(47,164,255,.18),transparent 65%)}
-  .hero-text{max-width:560px;justify-self:center}
-  .eyebrow{margin:0 0 .6rem;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,84px);line-height:1;margin:0 0 1rem;letter-spacing:-.01em}
-  .lede{font-size:19px;margin:0 0 .8rem}
-  .sub{font-size:15px;color:var(--dim);margin:0 0 .8rem}
-  .btn{display:inline-block;padding:.75rem 1.4rem;border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;transition:border-color .25s,box-shadow .25s,transform .25s}
-  .btn:hover{border-color:var(--blue);box-shadow:0 0 22px var(--blue-soft);transform:translateY(-2px)}
-  .btn.primary{background:var(--blue);border-color:var(--blue);color:#02111f;font-weight:600}
-  .hero-media{border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 0 60px rgba(47,164,255,.12)}
-  .hero-media img{width:100%;height:auto}
+  .hero{position:relative;min-height:min(92vh,880px);display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--line)}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+  .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.25) 0%,rgba(10,10,10,.1) 30%,rgba(10,10,10,.82) 78%,#0A0A0A 100%),linear-gradient(90deg,rgba(10,10,10,.62) 0%,rgba(10,10,10,0) 60%)}
+  .hero-copy{position:relative;z-index:2;width:100%;padding:0 0 4.2rem}
+  .hero h1{font-size:clamp(40px,6.4vw,92px);line-height:1.02;max-width:15ch;margin:1rem 0 1.2rem;font-weight:500}
+  .hero h1 em{color:var(--gold);font-style:italic}
+  .hero p.lead{max-width:46ch;font-size:17px;color:var(--ivory);margin:0 0 2rem;font-weight:300}
 
-  .wrap{max-width:1180px;margin:0 auto;padding:0 1.4rem}
-  .lineup{padding-top:1rem;padding-bottom:1rem}
-  .lineup figure{margin:0 auto;max-width:980px}
-  .lineup img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
-  .lineup figcaption{margin-top:.6rem;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-  .scenes{padding:2rem 0 1rem}
-  .scene{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;margin:0 0 3rem}
-  .scene:nth-child(even){grid-template-columns:1fr 1.15fr}
-  .scene:nth-child(even) .pic{order:2}
-  .pic{border:1px solid var(--line);border-radius:6px;overflow:hidden}
-  .pic img{width:100%;height:auto}
-  .scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,38px);margin:0 0 .4rem}
-  .scene p{margin:0;color:var(--dim);font-size:17px}
+  section.block{padding:5.5rem 0}
+  .head{max-width:60ch;margin:0 0 3rem}
+  .head h2{font-size:clamp(32px,4.4vw,56px);line-height:1.08;margin:.8rem 0 .9rem}
+  .head p{color:var(--dim);margin:0;font-size:16px}
 
-  .meet{padding-top:1rem;padding-bottom:3rem}
-  .meet h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 .4rem}
-  .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem;margin-top:1.2rem}
-  .vids figure{margin:0}
-  .vids video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:6px}
-  .vids figcaption{margin-top:.5rem;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-  .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3rem 0}
-  .band h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 1rem}
-  .steps{margin:0;padding-left:1.2rem;font-size:17px}
-  .steps li{margin:.4rem 0}
-  .price-box{border:1px solid var(--gold);border-radius:6px;padding:1.2rem 1.4rem;margin:1.4rem 0 0;background:rgba(217,182,96,.06)}
-  .price-box .big{font-family:var(--serif);font-size:32px;margin:0 0 .3rem}
-  .price-box p{margin:.3rem 0;color:var(--dim);font-size:15px}
+  .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:1.4rem}
+  .card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .3s,box-shadow .3s}
+  .card.on{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold-hi),0 0 40px rgba(212,175,55,.14)}
+  /* A bare video frame: no poster, no image behind or over it. A missing file stays black on purpose. */
+  .card video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;border-bottom:1px solid var(--line)}
+  .ctl{display:flex;gap:.5rem;padding:.7rem .9rem 0}
+  .ctl button{flex:1;font:inherit;font-size:10px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--ivory);background:transparent;border:1px solid var(--line);padding:.55rem .4rem;cursor:pointer}
+  .ctl button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .ctl button:disabled{opacity:.35;cursor:default}
+  .cap{padding:.8rem .9rem 1rem;display:flex;flex-direction:column;gap:.15rem;flex:1}
+  .cap h3{font-size:27px;line-height:1.1}
+  .cap .spec{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+  .cap .soon{font-size:12px;color:var(--faint);margin:.3rem 0 0;min-height:1.2em}
+  .pick{margin:.9rem 0 0;font:inherit;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;color:var(--gold);background:transparent;border:1px solid var(--gold);padding:.85rem 1rem;transition:background .25s,color .25s}
+  .pick:hover{background:rgba(197,160,89,.12)}
+  .pick[aria-pressed="true"]{background:var(--gold);color:var(--bg)}
 
-  .form-band{padding:3rem 0}
-  .form-band h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 .4rem}
-  form{max-width:620px;display:grid;gap:1rem;margin-top:1.4rem}
-  label{display:grid;gap:.3rem;font-size:14px;color:var(--dim)}
-  input,select,textarea{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:3px;padding:.65rem .75rem}
-  textarea{min-height:110px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .exp{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .col{padding:2.4rem 2.2rem 2.6rem;border-left:1px solid var(--line)}
+  .col:first-child{border-left:0;padding-left:0}
+  .col .num{font-family:var(--serif);font-size:44px;line-height:1;color:var(--gold);font-style:italic}
+  .col h3{font-size:30px;line-height:1.12;margin:1rem 0 .8rem}
+  .col p{margin:0;color:var(--dim);font-size:15px}
+
+  .standard{display:grid;grid-template-columns:minmax(260px,.8fr) 1.4fr;gap:4rem;align-items:center}
+  .portrait{position:relative;aspect-ratio:4/5;border:1px solid var(--line);overflow:hidden}
+  .portrait img{width:100%;height:100%;object-fit:cover;object-position:24% 28%;filter:saturate(.92)}
+  .standard h2{font-size:clamp(32px,4.2vw,54px);line-height:1.08;margin:.8rem 0 1.2rem}
+  .standard p{color:var(--dim);margin:0 0 1rem;max-width:56ch}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:2rem 0}
+  .pillars div{border-top:1px solid var(--gold);padding-top:.8rem;font-size:13px;letter-spacing:.04em;color:var(--ivory)}
+  .sign{margin-top:1.6rem}
+  .sign strong{display:block;font-family:var(--serif);font-weight:500;font-size:26px;color:var(--ivory)}
+  .sign span{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+
+  .concierge{background:var(--panel);border-top:1px solid var(--line)}
+  .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:4rem}
+  .formgrid h2{font-size:clamp(32px,4.2vw,54px);line-height:1.08;margin:.8rem 0 1.2rem}
+  .baseline{border:1px solid var(--line);border-left:2px solid var(--gold);padding:1.2rem 1.4rem;margin-top:1.8rem;background:rgba(197,160,89,.04)}
+  .baseline .rate{font-family:var(--serif);font-size:28px;line-height:1.15;margin:.2rem 0 .5rem}
+  .baseline p{margin:.25rem 0;color:var(--dim);font-size:14px}
+  form{display:grid;gap:1.1rem;align-content:start}
+  label{display:grid;gap:.4rem;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  input,textarea{font:inherit;font-size:16px;font-weight:300;letter-spacing:0;text-transform:none;color:var(--ivory);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:.7rem .1rem;border-radius:0}
+  input:focus,textarea:focus{outline:0;border-bottom-color:var(--gold-hi)}
+  textarea{min-height:120px;border:1px solid var(--line);padding:.8rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+  .chosen{border:1px solid var(--line);padding:.9rem 1rem;min-height:3.4rem}
+  .chosen .none{color:var(--faint);font-size:14px;margin:0}
+  .chip{display:inline-block;margin:.2rem .4rem .2rem 0;padding:.35rem .8rem;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;background:transparent;font-family:var(--sans)}
+  .chip:hover{background:rgba(197,160,89,.12)}
   .bot{position:absolute;left:-9999px}
-  .send{justify-self:start;cursor:pointer;font:inherit;font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:var(--blue);color:#02111f;border:1px solid var(--blue);border-radius:3px;padding:.75rem 1.6rem}
-  .send:disabled{opacity:.6;cursor:default}
-  .fine{font-size:13px;color:var(--dim);margin:0}
-  .msg{display:none;margin:0;padding:.7rem .9rem;border-radius:3px;font-size:15px}
+  .fine{font-size:12px;color:var(--faint);margin:0}
+  .msg{display:none;margin:0;padding:.8rem 1rem;font-size:14px}
   .msg.on{display:block}
-  #ok{background:rgba(47,164,255,.12);border:1px solid var(--blue-soft)}
-  #err{background:rgba(217,100,96,.12);border:1px solid rgba(217,100,96,.5)}
+  #ok{border:1px solid var(--gold);color:var(--ivory)}
+  #err{border:1px solid #b5655d;color:#e6b4ae}
+  .send{justify-self:start}
+  .send:disabled{opacity:.55;cursor:default}
 
-  footer{padding:1.5rem 1.5rem 2rem;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center}
-  footer a{color:var(--dim)}
-  @media (max-width:860px){.hero,.scene,.scene:nth-child(even){grid-template-columns:1fr}.scene:nth-child(even) .pic{order:0}.hero{padding:2rem 1.2rem}.top .word{display:none}.row{grid-template-columns:1fr}.vids{grid-template-columns:1fr}}
-  @media (max-width:520px){.top nav a:not(.cta){display:none}.top{padding:.6rem .9rem}}
+  footer{padding:2rem 1.6rem 2.6rem;border-top:1px solid var(--line);color:var(--faint);font-size:12px;letter-spacing:.14em;text-align:center}
+  footer a{color:var(--dim);text-decoration:none}
+
+  @media (max-width:980px){.cols{grid-template-columns:1fr}.col{border-left:0;border-top:1px solid var(--line);padding:2rem 0}.col:first-child{border-top:0}.standard,.formgrid{grid-template-columns:1fr;gap:2.4rem}.portrait{max-width:420px}}
+  @media (max-width:640px){.top{padding:.7rem 1rem}.top .word,.top nav a:not(.btn){display:none}.wrap{padding:0 1.1rem}section.block{padding:3.8rem 0}.hero-copy{padding-bottom:2.6rem}.pillars,.two{grid-template-columns:1fr}.roster{grid-template-columns:1fr 1fr;gap:.8rem}.cap h3{font-size:22px}.cap .spec{font-size:9px;letter-spacing:.2em}.pick{font-size:10px;letter-spacing:.18em;padding:.75rem .5rem}.ctl button{font-size:9px;letter-spacing:.16em}}
+  @media (max-width:420px){.roster{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="mark">ETL</span><span class="word">Emerging<br>Technologies Laboratory</span></a>
   <nav aria-label="Rent a robot">
-    <a href="/etl-robots">ETL Robots</a>
-    <a class="cta" href="#request">Rent a robot</a>
+    <a href="#meet">The Robots</a>
+    <a href="#experiences">Experiences</a>
+    <a href="#standard">Direction</a>
+    <a class="btn" href="#request">Rent a robot</a>
   </nav>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="hero-text">
-      <p class="eyebrow">ETL Robots</p>
-      <h1>Rent a robot</h1>
-      <p class="lede">Meet them in your own living room.</p>
-      <p class="sub">Bring a robot to your gathering. The ETL robots come to your home, party, or event, and everybody gets to meet them.</p>
-      <p class="sub">They dress for the room. Tell us the venue and the look, from casual to formal, and they arrive dressed to match.</p>
-      <p><a class="btn primary" href="#request">Rent a robot</a></p>
-    </div>
-    <div class="hero-media"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="Astro and Astri on a table at a holiday party while guests talk with two other robots in a lobby."></div>
-  </section>
-
-  <section class="wrap lineup" aria-label="The robots">
-    <figure>
-      <img src="/images/rent/rent-lineup-v3.webp" width="2000" height="1125" alt="Dr. Oroszi stands in a brick workshop with seven robots in ETL Robots shirts: Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Elle on a stool." loading="lazy">
-      <figcaption>Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Elle</figcaption>
-    </figure>
-  </section>
-
-  <section class="wrap scenes" aria-label="Ways to bring them">
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="A holiday party in a hotel lobby with robots among the guests." loading="lazy"></div>
-      <div><h2>Parties</h2><p>Your party, with a guest nobody forgets.</p></div>
-    </article>
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-grandparents-v1.jpg" width="1200" height="896" alt="Three older women having tea in a living room with Astro and Astri on the couch." loading="lazy"></div>
-      <div><h2>Time with the grandparents</h2><p>A visit they will talk about for weeks.</p></div>
-    </article>
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-playdate-v1.jpg" width="1200" height="896" alt="Two children sitting on a carpet talking with Astro and Astri, surrounded by books and tea toys." loading="lazy"></div>
-      <div><h2>Playdates</h2><p>Books, tea sets, and two new friends on the carpet.</p></div>
-    </article>
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-family-v1.jpg" width="1376" height="768" alt="A family birthday gathering with Astro and Astri sitting among the children." loading="lazy"></div>
-      <div><h2>Family celebrations</h2><p>Birthdays, holidays, and anything worth a photo.</p></div>
-    </article>
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-tea-v1.jpg" width="1280" height="720" alt="Three girls and the pink twin having a tea party at a small table in a backyard." loading="lazy"></div>
-      <div><h2>Tea parties</h2><p>They always come to the table.</p></div>
-    </article>
-    <article class="scene">
-      <div class="pic"><img src="/images/rent/rent-kids-birthday-v1.jpg" width="1280" height="720" alt="Children in party hats clapping around a robot in a party hat at a birthday party." loading="lazy"></div>
-      <div><h2>Kids' birthdays</h2><p>Add them to the guest list.</p></div>
-    </article>
-  </section>
-
-  <!-- VIDEO SLOTS (Dr. O, 2026-12-08). Each frame is a bare <video>: no poster, no image behind or over it,
-       so if a file is missing the frame stays black, which is how she can tell. The label sits BELOW the frame.
-       To fill a slot, save the finished file at the path in its <source> line. A new take gets a new filename
-       (astro-party-v2.mp4) and the src is changed to match. -->
-  <section class="wrap meet" aria-label="Meet the real ones">
-    <p class="eyebrow">The real ones</p>
-    <h2>Meet them</h2>
-    <p class="sub">Each robot tells you about coming to your party.</p>
-    <div class="vids">
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/guardian-f-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Guardian-F</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/alice-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>A.L.I.C.E.</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astrad-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Astrad (Ted)</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astra-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Astra</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astri-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Astri</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astro-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Astro</figcaption>
-      </figure>
-      <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/elle-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Elle</figcaption>
-      </figure>
+  <section class="hero" aria-label="ETL Robots">
+    <img src="/images/rent/rent-lineup-v3.webp" width="2000" height="1125" alt="Dr. Oroszi stands in a brick workshop with seven robots in ETL Robots shirts: Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Astra-9 Lite, called Elle, on a stool.">
+    <div class="wrap hero-copy">
+      <span class="label">ETL Robots &nbsp;&middot;&nbsp; Private Engagements</span>
+      <h1>Bespoke <em>Embodied AI</em> for Private Engagements</h1>
+      <p class="lead">Seven robots, each with a voice and a story of their own, dressed for your venue and directed on site by the laboratory that built them.</p>
+      <a class="btn" href="#request">Rent a robot</a> &nbsp; <a class="btn ghost" href="#meet">Meet them</a>
     </div>
   </section>
 
-  <section class="band">
+  <section class="block" id="meet">
     <div class="wrap">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li>Tell us the occasion, the date, and where it is.</li>
-        <li>Dr. Oroszi confirms the date and the details with you.</li>
-        <li>The roboteers arrive, set up, run the visit, and pack up.</li>
-      </ol>
-      <div class="price-box">
-        <p class="big"><span class="js-rate">Price on request</span></p>
-        <p id="priceLine">Roboteers are included. They set up, run the visit, and pack up.</p>
-        <p id="priceFine">Setup and breakdown time is not billed. Travel is added for events outside <span class="js-home">Dayton</span>, quoted when you request the rental.</p>
-        <noscript><p>Please email drterryoroszi@emerging-tech-lab.com for the price.</p></noscript>
+      <div class="head">
+        <span class="label">Meet Them</span>
+        <h2>Each one asks to come to your event</h2>
+        <p>A fresh pitch from every robot. Watch them, then select the ones you want for your date.</p>
       </div>
-      <p class="sub" style="margin-top:1.2rem">They are robots, and they say so if you ask. An adult should always be present when children are with them.</p>
+
+      <!-- PITCH VIDEOS (Dr. O, 2026-12-08). Each frame is a bare <video>: no poster, no image behind or over it, so a missing file
+           stays black, which is how she can tell. The Play and Sound buttons sit BELOW the frame, never over it.
+           To put up a new pitch: upload the vertical video to /videos/rent/ with a NEW filename (for example astro-2026-12-09.mp4),
+           then change that robot's one line in /videos/rent/pitches.json to the new filename. A blank line leaves the frame black. -->
+      <div class="roster" id="roster"></div>
     </div>
   </section>
 
-  <section class="form-band" id="request">
+  <section class="block exp" id="experiences">
     <div class="wrap">
-      <p class="eyebrow">The ETL robots</p>
-      <h2>Rent a robot</h2>
-      <p class="sub">Tell us the date and the place. Dr. Oroszi confirms your rental by email.</p>
+      <div class="head">
+        <span class="label">Experiences</span>
+        <h2>Three ways to bring them in</h2>
+      </div>
+      <div class="cols">
+        <article class="col">
+          <span class="num">I</span>
+          <h3>Private Galas &amp; VIP Receptions</h3>
+          <p>Interactive conversationalists who greet arrivals, work the room, and give your guests something to talk about all evening.</p>
+        </article>
+        <article class="col">
+          <span class="num">II</span>
+          <h3>Executive Keynotes &amp; Brand Activations</h3>
+          <p>Co-panelists and futuristic brand ambassadors, with bespoke scripted appearances built around your message.</p>
+        </article>
+        <article class="col">
+          <span class="num">III</span>
+          <h3>Milestone Celebrations &amp; Private Family Estates</h3>
+          <p>Curated, unforgettable appearances for milestone birthdays, weddings, and private gatherings.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="standard">
+    <div class="wrap standard">
+      <div class="portrait"><img src="/images/rent/rent-lineup-v3.webp" width="2000" height="1125" alt="Dr. Terry Oroszi in her roboteer apron." loading="lazy"></div>
+      <div>
+        <span class="label">The Creator Standard</span>
+        <h2>Directed on site, from first fitting to final bow</h2>
+        <p>Every booking includes on-site, white-glove direction, live calibration, and custom pre-event programming. The robots arrive dressed for your venue, from casual to formal, set up and run by ETL roboteers, and shaped around your event before the doors open.</p>
+        <div class="pillars">
+          <div>On-site white-glove direction</div>
+          <div>Live calibration</div>
+          <div>Custom pre-event programming</div>
+        </div>
+        <div class="sign"><strong>Dr. Terry Oroszi, Ed.D.</strong><span>Principal Investigator, Emerging Technologies Laboratory</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block concierge" id="request">
+    <div class="wrap formgrid">
+      <div>
+        <span class="label">Concierge</span>
+        <h2>Request Private Allocation</h2>
+        <p style="color:var(--dim);max-width:46ch">Select your robots above, tell us about the evening, and Dr. Oroszi confirms the date and the details with you.</p>
+        <div class="baseline">
+          <span class="label">Baseline</span>
+          <p class="rate"><span class="js-rate">Price on request</span></p>
+          <p>Roboteers are included. They set up, run the visit, and pack up.</p>
+          <p>Setup and breakdown time is not billed. Travel is added for events outside <span class="js-home">Dayton</span>, quoted when you request your allocation.</p>
+          <noscript><p>Please email drterryoroszi@emerging-tech-lab.com for the price.</p></noscript>
+        </div>
+        <p class="fine" style="margin-top:1.4rem">They are robots, and they say so if you ask. An adult should always be present when children are with them.</p>
+      </div>
 
       <form name="robot-store-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="rentForm">
         <input type="hidden" name="form-name" value="robot-store-contact">
         <input type="hidden" name="interest" value="Rental request">
         <input type="hidden" name="message" id="rentMessage" value="">
         <p class="bot"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <label>Your name <input type="text" name="name" required autocomplete="name"></label>
-        <label>Your email <input type="email" name="email" required autocomplete="email"></label>
-        <label>Which robots? <select id="fRobot"><option>Guardian-F</option><option>A.L.I.C.E.</option><option>Astrad (Ted)</option><option>Astra</option><option>Astri</option><option>Astro</option><option>Elle</option><option>More than one</option><option>Not sure yet</option></select></label>
-        <label>What is the occasion? <input type="text" id="fOccasion" required placeholder="A birthday, a family visit, a party"></label>
-        <div class="row">
-          <label>Date <input type="text" id="fDate" required placeholder="Month and day, or a range"></label>
+        <div>
+          <label>Your robots</label>
+          <div class="chosen" id="chosen" aria-live="polite"><p class="none">None selected yet. Choose them above with Select for Event.</p></div>
+        </div>
+        <div class="two">
+          <label>Your name <input type="text" name="name" required autocomplete="name"></label>
+          <label>Your email <input type="email" name="email" required autocomplete="email"></label>
+        </div>
+        <div class="two">
+          <label>Event date <input type="text" id="fDate" required placeholder="Month and day, or a range"></label>
           <label>Hours <input type="number" id="fHours" min="2" value="2" required></label>
         </div>
-        <label>City and state <input type="text" id="fPlace" required autocomplete="address-level2"></label>
-        <label>Venue and dress code (optional) <input type="text" id="fDress" placeholder="A backyard barbecue, a black-tie dinner"></label>
-        <label>Anything else we should know? <textarea id="fNotes"></textarea></label>
-        <button class="send" type="submit" id="rentSend">Rent a robot</button>
+        <div class="two">
+          <label>Venue location <input type="text" id="fPlace" required autocomplete="address-level2" placeholder="City and state"></label>
+          <label>Estimated guest count <input type="number" id="fGuests" min="1" inputmode="numeric" required></label>
+        </div>
+        <label>Venue look and dress code (optional) <input type="text" id="fDress" placeholder="A garden terrace, black tie"></label>
+        <label>Bespoke programming requests <textarea id="fNotes" placeholder="Who is attending, what the evening is for, and anything you want them to say or do"></textarea></label>
+        <button class="btn send" type="submit" id="rentSend">Rent a robot</button>
         <p class="fine">Your email is used to answer you and nothing else.</p>
         <p class="msg" id="ok">Thank you. Dr. Oroszi will confirm your rental by email.</p>
         <p class="msg" id="err"></p>
@@ -242,8 +256,7 @@
 </main>
 
 <footer>
-  Emerging Technologies Laboratory
-  <br><a href="/etl-robots">&larr; Back to the ETL Robots</a>
+  EMERGING TECHNOLOGIES LABORATORY &nbsp;&middot;&nbsp; <a href="/etl-robots">&larr; Back to the ETL Robots</a>
 </footer>
 
 <script>
@@ -252,34 +265,104 @@
      Change a number in this one block and the whole page follows. */
   var RENT = { rate: 200, minHours: 2, home: 'Dayton' };
 
-  var money = '$' + RENT.rate + ' per robot, per hour';
-  document.querySelectorAll('.js-rate').forEach(function(n){ n.textContent = money + ', ' + RENT.minHours + '-hour minimum'; });
+  /* The seven robots. id is the key used in videos/rent/pitches.json. */
+  var ROBOTS = [
+    { id: 'guardian-f',   name: 'Guardian-F',         spec: 'Concierge and Greeter' },
+    { id: 'alice',        name: 'A.L.I.C.E.',         spec: 'Conversationalist' },
+    { id: 'astrad',       name: 'Astrad (Ted)',       spec: 'Host and Companion' },
+    { id: 'astra-9',      name: 'Astra-9',            spec: 'Event and Front Desk' },
+    { id: 'astra-9-lite', name: 'Astra-9 Lite (Elle)', spec: 'Tabletop Companion' },
+    { id: 'astri',        name: 'Astri',              spec: "Children's Friend" },
+    { id: 'astro',        name: 'Astro',              spec: "Children's Friend" }
+  ];
+
+  var money = '$' + RENT.rate + ' per robot, per hour, ' + RENT.minHours + '-hour minimum';
+  document.querySelectorAll('.js-rate').forEach(function(n){ n.textContent = money; });
   document.querySelectorAll('.js-home').forEach(function(n){ n.textContent = RENT.home; });
-  var hrs = document.getElementById('fHours');
-  hrs.min = RENT.minHours; hrs.value = RENT.minHours;
+  var hrs = document.getElementById('fHours'); hrs.min = RENT.minHours; hrs.value = RENT.minHours;
+
+  var roster = document.getElementById('roster'), chosen = document.getElementById('chosen'), picked = [];
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  ROBOTS.forEach(function(r){
+    var card = el('article', 'card'); card.id = 'card-' + r.id;
+    var v = document.createElement('video');
+    v.setAttribute('preload', 'none'); v.setAttribute('playsinline', ''); v.muted = true; v.loop = true;
+    v.setAttribute('width', '720'); v.setAttribute('height', '1280');
+    v.setAttribute('aria-label', r.name + ' pitches coming to your event');
+    var ctl = el('div', 'ctl'), play = el('button', null, 'Play'), snd = el('button', null, 'Sound off');
+    play.type = 'button'; snd.type = 'button'; play.disabled = true; snd.disabled = true;
+    var cap = el('div', 'cap'), h = el('h3', null, r.name), s = el('span', 'spec', r.spec), soon = el('p', 'soon', 'Pitch video coming');
+    var pick = el('button', 'pick', 'Select for Event'); pick.type = 'button'; pick.setAttribute('aria-pressed', 'false');
+    ctl.appendChild(play); ctl.appendChild(snd); cap.appendChild(h); cap.appendChild(s); cap.appendChild(soon); cap.appendChild(pick);
+    card.appendChild(v); card.appendChild(ctl); card.appendChild(cap); roster.appendChild(card);
+
+    play.addEventListener('click', function(){
+      if (v.paused) {
+        document.querySelectorAll('.card video').forEach(function(o){ if (o !== v) { o.pause(); } });
+        v.play(); } else { v.pause(); }
+    });
+    v.addEventListener('play',  function(){ play.textContent = 'Pause'; });
+    v.addEventListener('pause', function(){ play.textContent = 'Play'; });
+    snd.addEventListener('click', function(){ v.muted = !v.muted; snd.textContent = v.muted ? 'Sound off' : 'Sound on'; });
+    pick.addEventListener('click', function(){ toggle(r.id); });
+    r.video = v; r.playBtn = play; r.sndBtn = snd; r.soonEl = soon; r.pick = pick; r.card = card;
+  });
+
+  function toggle(id){
+    var i = picked.indexOf(id);
+    if (i >= 0) picked.splice(i, 1); else picked.push(id);
+    ROBOTS.forEach(function(r){
+      var on = picked.indexOf(r.id) >= 0;
+      r.pick.setAttribute('aria-pressed', on ? 'true' : 'false');
+      r.pick.textContent = on ? 'Selected' : 'Select for Event';
+      r.card.classList.toggle('on', on);
+    });
+    chosen.textContent = '';
+    if (!picked.length) { chosen.appendChild(el('p', 'none', 'None selected yet. Choose them above with Select for Event.')); return; }
+    picked.forEach(function(pid){
+      var r = ROBOTS.filter(function(x){ return x.id === pid; })[0];
+      var chip = el('button', 'chip', r.name + '  ×'); chip.type = 'button';
+      chip.setAttribute('aria-label', 'Remove ' + r.name); chip.addEventListener('click', function(){ toggle(pid); });
+      chosen.appendChild(chip);
+    });
+  }
+
+  /* Today's pitch videos. A blank or missing entry leaves that frame black. */
+  fetch('/videos/rent/pitches.json', { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .catch(function(){ return {}; })
+    .then(function(map){
+      ROBOTS.forEach(function(r){
+        var file = String((map && map[r.id]) || '').trim();
+        if (!/^[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(file)) return;
+        r.video.addEventListener('loadedmetadata', function(){ r.playBtn.disabled = false; r.sndBtn.disabled = false; r.soonEl.textContent = ''; });
+        r.video.src = '/videos/rent/' + file; r.video.load();
+      });
+    });
 
   var f = document.getElementById('rentForm'), btn = document.getElementById('rentSend'),
       ok = document.getElementById('ok'), er = document.getElementById('err');
   function val(id){ return (document.getElementById(id).value || '').trim(); }
+  function names(){ return picked.map(function(pid){ return ROBOTS.filter(function(x){ return x.id === pid; })[0].name; }).join(', '); }
   f.addEventListener('submit', function(e){
     e.preventDefault(); er.classList.remove('on'); ok.classList.remove('on');
-    if (parseInt(hrs.value, 10) < RENT.minHours) {
-      er.textContent = 'The minimum is ' + RENT.minHours + ' hours.'; er.classList.add('on'); return;
-    }
+    if (!picked.length) { er.textContent = 'Please choose at least one robot above with Select for Event.'; er.classList.add('on'); document.getElementById('meet').scrollIntoView(); return; }
+    if (parseInt(hrs.value, 10) < RENT.minHours) { er.textContent = 'The minimum is ' + RENT.minHours + ' hours.'; er.classList.add('on'); return; }
     document.getElementById('rentMessage').value =
       'RENTAL REQUEST\n' +
-      'Robots: ' + val('fRobot') + '\n' +
-      'Occasion: ' + val('fOccasion') + '\n' +
-      'Date: ' + val('fDate') + '\n' +
+      'Robots: ' + names() + '\n' +
+      'Event date: ' + val('fDate') + '\n' +
       'Hours: ' + val('fHours') + '\n' +
-      'City and state: ' + val('fPlace') + '\n' +
-      'Venue and dress code: ' + (val('fDress') || 'not given') + '\n' +
-      'Notes: ' + (val('fNotes') || 'none');
+      'Venue location: ' + val('fPlace') + '\n' +
+      'Estimated guest count: ' + val('fGuests') + '\n' +
+      'Venue look and dress code: ' + (val('fDress') || 'not given') + '\n' +
+      'Bespoke programming requests: ' + (val('fNotes') || 'none');
     btn.disabled = true; btn.textContent = 'Sending...';
     /* Goes to Netlify Forms only. The email comes from a notification set in the Netlify dashboard (Forms, Form notifications). */
     var d = new URLSearchParams(new FormData(f));
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() })
-      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); f.reset(); hrs.value = RENT.minHours; ok.classList.add('on'); btn.textContent = 'Sent'; })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); f.reset(); hrs.value = RENT.minHours; picked.slice().forEach(toggle); ok.classList.add('on'); btn.textContent = 'Sent'; })
       .catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Rent a robot'; });
   });
 })();
