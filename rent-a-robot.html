@@ -48,7 +48,7 @@
 
   .wrap{max-width:1180px;margin:0 auto;padding:0 1.4rem}
   .lineup{padding-top:1rem;padding-bottom:1rem}
-  .lineup figure{margin:0 auto;max-width:640px}
+  .lineup figure{margin:0 auto;max-width:980px}
   .lineup img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
   .lineup figcaption{margin-top:.6rem;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
   .scenes{padding:2rem 0 1rem}
@@ -120,7 +120,7 @@
 
   <section class="wrap lineup" aria-label="The robots">
     <figure>
-      <img src="/images/rent/rent-lineup-v1.jpg" width="1541" height="1665" alt="Seven robots standing together in ETL Robots shirts: Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Elle on a stool." loading="lazy">
+      <img src="/images/rent/rent-lineup-v2.webp" width="2000" height="1125" alt="Dr. Oroszi stands in a brick workshop with seven robots in ETL Robots shirts: Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Elle on a stool." loading="lazy">
       <figcaption>Guardian-F, A.L.I.C.E., Astrad, Astra, Astri, Astro, and Elle</figcaption>
     </figure>
   </section>
@@ -276,10 +276,18 @@
       'Venue and dress code: ' + (val('fDress') || 'not given') + '\n' +
       'Notes: ' + (val('fNotes') || 'none');
     btn.disabled = true; btn.textContent = 'Sending...';
+    /* Two sends. Netlify Forms keeps the entry; the function emails Dr. O. The request counts as sent if EITHER one lands. */
     var d = new URLSearchParams(new FormData(f));
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() })
-      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); f.reset(); hrs.value = RENT.minHours; ok.classList.add('on'); btn.textContent = 'Sent'; })
-      .catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Rent a robot'; });
+    var keep = fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() })
+      .then(function(r){ return r.ok; }, function(){ return false; });
+    var mail = fetch('/.netlify/functions/rent-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        name: f.elements['name'].value, email: f.elements['email'].value, robot: val('fRobot'), occasion: val('fOccasion'), date: val('fDate'),
+        hours: val('fHours'), place: val('fPlace'), dress: val('fDress'), notes: val('fNotes'), website: f.elements['bot-field'].value }) })
+      .then(function(r){ return r.ok; }, function(){ return false; });
+    Promise.all([keep, mail]).then(function(res){
+      if (!res[0] && !res[1]) throw new Error('both failed');
+      f.reset(); hrs.value = RENT.minHours; ok.classList.add('on'); btn.textContent = 'Sent';
+    }).catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Rent a robot'; });
   });
 })();
 </script>
