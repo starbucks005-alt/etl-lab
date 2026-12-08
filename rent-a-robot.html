@@ -245,7 +245,7 @@
         </div>
         <label>Venue look and dress code (optional) <input type="text" id="fDress" placeholder="A garden terrace, black tie"></label>
         <label>Bespoke programming requests <textarea id="fNotes" placeholder="Who is attending, what the evening is for, and anything you want them to say or do"></textarea></label>
-        <button class="btn send" type="submit" id="rentSend">Rent a robot</button>
+        <button class="btn send" type="submit" id="rentSend">Inquire for Your Event</button>
         <p class="fine">Your email is used to answer you and nothing else.</p>
         <p class="msg" id="ok">Thank you. Dr. Oroszi will confirm your rental by email.</p>
         <p class="msg" id="err"></p>
@@ -369,7 +369,7 @@
     Promise.all([keep, mail]).then(function(res){
       if (!res[0] && !res[1]) throw new Error('both failed');
       f.reset(); hrs.value = RENT.minHours; picked.slice().forEach(toggle); ok.classList.add('on'); btn.textContent = 'Sent';
-    }).catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Rent a robot'; });
+    }).catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Inquire for Your Event'; });
   });
 })();
 </script>
