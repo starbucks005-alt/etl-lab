@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rent a Robot | ETL Robots | Emerging Technologies Laboratory</title>
 <link rel="icon" type="image/png" href="/favicon_etl_512.png">
-<meta name="description" content="Bring Astro and Astri to your party, family visit, playdate, or celebration. Roboteers set up, run the visit, and pack up.">
+<meta name="description" content="Bring the ETL robots to your party, family visit, playdate, or celebration. Roboteers set up, run the visit, and pack up.">
 <link rel="canonical" href="https://emerging-tech-lab.com/rent-a-robot">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Emerging Technologies Laboratory">
 <meta property="og:title" content="Rent a Robot | ETL Robots">
-<meta property="og:description" content="Meet them in your own living room. Astro and Astri come to your home, party, or event.">
+<meta property="og:description" content="Meet them in your own living room. The ETL robots come to your home, party, or event.">
 <meta property="og:url" content="https://emerging-tech-lab.com/rent-a-robot">
 <meta property="og:image" content="https://emerging-tech-lab.com/images/rent/rent-party-v1.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -62,7 +62,7 @@
 
   .meet{padding-top:1rem;padding-bottom:3rem}
   .meet h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 .4rem}
-  .vids{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.2rem}
+  .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem;margin-top:1.2rem}
   .vids figure{margin:0}
   .vids video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:6px}
   .vids figcaption{margin-top:.5rem;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
@@ -111,7 +111,8 @@
       <p class="eyebrow">ETL Robots</p>
       <h1>Rent a robot</h1>
       <p class="lede">Meet them in your own living room.</p>
-      <p class="sub">Bring a robot to your gathering. Astro and Astri come to your home, party, or event, and everybody gets to meet them.</p>
+      <p class="sub">Bring a robot to your gathering. The ETL robots come to your home, party, or event, and everybody gets to meet them.</p>
+      <p class="sub">They dress for the room. Tell us the venue and the look, from casual to formal, and they arrive dressed to match.</p>
       <p><a class="btn primary" href="#request">Rent a robot</a></p>
     </div>
     <div class="hero-media"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="Astro and Astri on a table at a holiday party while guests talk with two other robots in a lobby."></div>
@@ -158,15 +159,35 @@
   <section class="wrap meet" aria-label="Meet the real ones">
     <p class="eyebrow">The real ones</p>
     <h2>Meet them</h2>
-    <p class="sub">Astro and Astri tell you about coming to your party.</p>
+    <p class="sub">Each robot tells you about coming to your party.</p>
     <div class="vids">
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/guardian-f-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Guardian-F</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/alice-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>A.L.I.C.E.</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astrad-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Astrad (Ted)</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astra-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Astra</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astri-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Astri</figcaption>
+      </figure>
       <figure>
         <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astro-party-v1.mp4" type="video/mp4"></video>
         <figcaption>Astro</figcaption>
       </figure>
       <figure>
-        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astri-party-v1.mp4" type="video/mp4"></video>
-        <figcaption>Astri</figcaption>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/elle-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Elle</figcaption>
       </figure>
     </div>
   </section>
@@ -191,7 +212,7 @@
 
   <section class="form-band" id="request">
     <div class="wrap">
-      <p class="eyebrow">Astro and Astri</p>
+      <p class="eyebrow">The ETL robots</p>
       <h2>Rent a robot</h2>
       <p class="sub">Tell us the date and the place. Dr. Oroszi confirms your rental by email.</p>
 
@@ -202,13 +223,14 @@
         <p class="bot"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <label>Your name <input type="text" name="name" required autocomplete="name"></label>
         <label>Your email <input type="email" name="email" required autocomplete="email"></label>
-        <label>Which robots? <select id="fRobot"><option>Astro and Astri</option><option>A different robot</option><option>Not sure yet</option></select></label>
+        <label>Which robots? <select id="fRobot"><option>Guardian-F</option><option>A.L.I.C.E.</option><option>Astrad (Ted)</option><option>Astra</option><option>Astri</option><option>Astro</option><option>Elle</option><option>More than one</option><option>Not sure yet</option></select></label>
         <label>What is the occasion? <input type="text" id="fOccasion" required placeholder="A birthday, a family visit, a party"></label>
         <div class="row">
           <label>Date <input type="text" id="fDate" required placeholder="Month and day, or a range"></label>
           <label>Hours <input type="number" id="fHours" min="2" value="2" required></label>
         </div>
         <label>City and state <input type="text" id="fPlace" required autocomplete="address-level2"></label>
+        <label>Venue and dress code (optional) <input type="text" id="fDress" placeholder="A backyard barbecue, a black-tie dinner"></label>
         <label>Anything else we should know? <textarea id="fNotes"></textarea></label>
         <button class="send" type="submit" id="rentSend">Rent a robot</button>
         <p class="fine">Your email is used to answer you and nothing else.</p>
@@ -251,6 +273,7 @@
       'Date: ' + val('fDate') + '\n' +
       'Hours: ' + val('fHours') + '\n' +
       'City and state: ' + val('fPlace') + '\n' +
+      'Venue and dress code: ' + (val('fDress') || 'not given') + '\n' +
       'Notes: ' + (val('fNotes') || 'none');
     btn.disabled = true; btn.textContent = 'Sending...';
     var d = new URLSearchParams(new FormData(f));
