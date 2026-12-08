@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent a Robot | ETL Robots | Emerging Technologies Laboratory</title>
+<link rel="icon" type="image/png" href="/favicon_etl_512.png">
+<meta name="description" content="Bring Astro and Astri to your party, family visit, playdate, or celebration. Roboteers set up, run the visit, and pack up.">
+<link rel="canonical" href="https://emerging-tech-lab.com/rent-a-robot">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Emerging Technologies Laboratory">
+<meta property="og:title" content="Rent a Robot | ETL Robots">
+<meta property="og:description" content="Meet them in your own living room. Astro and Astri come to your home, party, or event.">
+<meta property="og:url" content="https://emerging-tech-lab.com/rent-a-robot">
+<meta property="og:image" content="https://emerging-tech-lab.com/images/rent/rent-party-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,300&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#050505">
+<style>
+  :root{--bg:#050505;--bg2:#0a0e13;--bg3:#101820;--blue:#2fa4ff;--blue-soft:rgba(47,164,255,.35);--gold:#d9b660;--ink:#f2f4f7;--dim:#a9b3be;--line:rgba(255,255,255,.12);--mono:'IBM Plex Mono',ui-monospace,monospace;--serif:'Spectral',Georgia,serif;--sans:'Public Sans',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  a{color:var(--blue)}
+  img{max-width:100%;display:block}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:.6rem 1.2rem;background:rgba(5,5,5,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+  .brand .mark{font-family:var(--serif);font-size:26px;letter-spacing:.04em}
+  .brand .word{font-size:12px;line-height:1.25;color:var(--dim);border-left:1px solid var(--line);padding-left:10px}
+  .top nav{display:flex;align-items:center;gap:1.1rem;white-space:nowrap}
+  .top nav a{color:var(--dim);text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  .top nav a:hover{color:var(--ink)}
+  .top nav a.cta{color:var(--bg);background:var(--gold);padding:.4rem .9rem;border-radius:3px;font-weight:600}
+
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2rem;padding:3rem 2rem;max-width:1280px;margin:0 auto;background:radial-gradient(ellipse at 72% 50%,rgba(47,164,255,.18),transparent 65%)}
+  .hero-text{max-width:560px;justify-self:center}
+  .eyebrow{margin:0 0 .6rem;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,84px);line-height:1;margin:0 0 1rem;letter-spacing:-.01em}
+  .lede{font-size:19px;margin:0 0 .8rem}
+  .sub{font-size:15px;color:var(--dim);margin:0 0 .8rem}
+  .btn{display:inline-block;padding:.75rem 1.4rem;border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;transition:border-color .25s,box-shadow .25s,transform .25s}
+  .btn:hover{border-color:var(--blue);box-shadow:0 0 22px var(--blue-soft);transform:translateY(-2px)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#02111f;font-weight:600}
+  .hero-media{border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 0 60px rgba(47,164,255,.12)}
+  .hero-media img{width:100%;height:auto}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 1.4rem}
+  .scenes{padding:2rem 0 1rem}
+  .scene{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;margin:0 0 3rem}
+  .scene:nth-child(even){grid-template-columns:1fr 1.15fr}
+  .scene:nth-child(even) .pic{order:2}
+  .pic{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .pic img{width:100%;height:auto}
+  .scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,38px);margin:0 0 .4rem}
+  .scene p{margin:0;color:var(--dim);font-size:17px}
+
+  .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3rem 0}
+  .band h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 1rem}
+  .steps{margin:0;padding-left:1.2rem;font-size:17px}
+  .steps li{margin:.4rem 0}
+  .price-box{border:1px solid var(--gold);border-radius:6px;padding:1.2rem 1.4rem;margin:1.4rem 0 0;background:rgba(217,182,96,.06)}
+  .price-box .big{font-family:var(--serif);font-size:32px;margin:0 0 .3rem}
+  .price-box p{margin:.3rem 0;color:var(--dim);font-size:15px}
+
+  .form-band{padding:3rem 0}
+  .form-band h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 .4rem}
+  form{max-width:620px;display:grid;gap:1rem;margin-top:1.4rem}
+  label{display:grid;gap:.3rem;font-size:14px;color:var(--dim)}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:3px;padding:.65rem .75rem}
+  textarea{min-height:110px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .bot{position:absolute;left:-9999px}
+  .send{justify-self:start;cursor:pointer;font:inherit;font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;background:var(--blue);color:#02111f;border:1px solid var(--blue);border-radius:3px;padding:.75rem 1.6rem}
+  .send:disabled{opacity:.6;cursor:default}
+  .fine{font-size:13px;color:var(--dim);margin:0}
+  .msg{display:none;margin:0;padding:.7rem .9rem;border-radius:3px;font-size:15px}
+  .msg.on{display:block}
+  #ok{background:rgba(47,164,255,.12);border:1px solid var(--blue-soft)}
+  #err{background:rgba(217,100,96,.12);border:1px solid rgba(217,100,96,.5)}
+
+  footer{padding:1.5rem 1.5rem 2rem;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center}
+  footer a{color:var(--dim)}
+  @media (max-width:860px){.hero,.scene,.scene:nth-child(even){grid-template-columns:1fr}.scene:nth-child(even) .pic{order:0}.hero{padding:2rem 1.2rem}.top .word{display:none}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">ETL</span><span class="word">Emerging<br>Technologies Laboratory</span></a>
+  <nav aria-label="Rent a robot">
+    <a href="/etl-robots">ETL Robots</a>
+    <a class="cta" href="#request">Request a rental</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">ETL Robots</p>
+      <h1>Rent a robot</h1>
+      <p class="lede">Meet them in your own living room.</p>
+      <p class="sub">Bring a robot to your gathering. Astro and Astri come to your home, party, or event, and everybody gets to meet them.</p>
+      <p><a class="btn primary" href="#request">Tell us you are interested</a></p>
+    </div>
+    <div class="hero-media"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="Astro and Astri on a table at a holiday party while guests talk with two other robots in a lobby."></div>
+  </section>
+
+  <section class="wrap scenes" aria-label="Ways to bring them">
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="A holiday party in a hotel lobby with robots among the guests." loading="lazy"></div>
+      <div><h2>Parties</h2><p>Your party, with a guest nobody forgets.</p></div>
+    </article>
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-grandparents-v1.jpg" width="1200" height="896" alt="Three older women having tea in a living room with Astro and Astri on the couch." loading="lazy"></div>
+      <div><h2>Time with the grandparents</h2><p>A visit they will talk about for weeks.</p></div>
+    </article>
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-playdate-v1.jpg" width="1200" height="896" alt="Two children sitting on a carpet talking with Astro and Astri, surrounded by books and tea toys." loading="lazy"></div>
+      <div><h2>Playdates</h2><p>Books, tea sets, and two new friends on the carpet.</p></div>
+    </article>
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-family-v1.jpg" width="1376" height="768" alt="A family birthday gathering with Astro and Astri sitting among the children." loading="lazy"></div>
+      <div><h2>Family celebrations</h2><p>Birthdays, holidays, and anything worth a photo.</p></div>
+    </article>
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-tea-v1.jpg" width="1280" height="720" alt="Three girls and the pink twin having a tea party at a small table in a backyard." loading="lazy"></div>
+      <div><h2>Tea parties</h2><p>They always come to the table.</p></div>
+    </article>
+    <article class="scene">
+      <div class="pic"><img src="/images/rent/rent-kids-birthday-v1.jpg" width="1280" height="720" alt="Children in party hats clapping around a robot in a party hat at a birthday party." loading="lazy"></div>
+      <div><h2>Kids' birthdays</h2><p>Add them to the guest list.</p></div>
+    </article>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>Tell us the occasion, the date, and where it is.</li>
+        <li>Dr. Oroszi reads your request and writes back about availability.</li>
+        <li>You agree on the details together.</li>
+      </ol>
+      <div class="price-box">
+        <p class="big"><span class="js-rate">Price on request</span></p>
+        <p id="priceLine">Roboteers are included. They set up, run the visit, and pack up.</p>
+        <p id="priceFine">Setup and breakdown time is not billed. Travel is added for events outside <span class="js-home">Dayton</span>, quoted when you request the rental.</p>
+        <noscript><p>Please email drterryoroszi@emerging-tech-lab.com for the price.</p></noscript>
+      </div>
+      <p class="sub" style="margin-top:1.2rem">They are robots, and they say so if you ask. An adult should always be present when children are with them.</p>
+    </div>
+  </section>
+
+  <section class="form-band" id="request">
+    <div class="wrap">
+      <p class="eyebrow">Request a rental</p>
+      <h2>Tell us you are interested</h2>
+      <p class="sub">Send a request and Dr. Oroszi will write back. Nothing is booked until you hear from her.</p>
+
+      <form name="robot-store-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="rentForm">
+        <input type="hidden" name="form-name" value="robot-store-contact">
+        <input type="hidden" name="interest" value="Rental interest">
+        <input type="hidden" name="message" id="rentMessage" value="">
+        <p class="bot"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <label>Your name <input type="text" name="name" required autocomplete="name"></label>
+        <label>Your email <input type="email" name="email" required autocomplete="email"></label>
+        <label>Which robots? <select id="fRobot"><option>Astro and Astri</option><option>A different robot</option><option>Not sure yet</option></select></label>
+        <label>What is the occasion? <input type="text" id="fOccasion" required placeholder="A birthday, a family visit, a party"></label>
+        <div class="row">
+          <label>Date <input type="text" id="fDate" required placeholder="Month and day, or a range"></label>
+          <label>Hours <input type="number" id="fHours" min="2" value="2" required></label>
+        </div>
+        <label>City and state <input type="text" id="fPlace" required autocomplete="address-level2"></label>
+        <label>Anything else we should know? <textarea id="fNotes"></textarea></label>
+        <button class="send" type="submit" id="rentSend">Send request</button>
+        <p class="fine">Your email is used to answer you and nothing else.</p>
+        <p class="msg" id="ok">Thank you. Your request has been sent, and Dr. Oroszi will write back.</p>
+        <p class="msg" id="err"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Emerging Technologies Laboratory
+  <br><a href="/etl-robots">&larr; Back to the ETL Robots</a>
+</footer>
+
+<script>
+(function(){
+  /* The rate, the minimum, and the home city live here and nowhere else.
+     Change a number in this one block and the whole page follows. */
+  var RENT = { rate: 200, minHours: 2, home: 'Dayton' };
+
+  var money = '$' + RENT.rate + ' per robot, per hour';
+  document.querySelectorAll('.js-rate').forEach(function(n){ n.textContent = money + ', ' + RENT.minHours + '-hour minimum'; });
+  document.querySelectorAll('.js-home').forEach(function(n){ n.textContent = RENT.home; });
+  var hrs = document.getElementById('fHours');
+  hrs.min = RENT.minHours; hrs.value = RENT.minHours;
+
+  var f = document.getElementById('rentForm'), btn = document.getElementById('rentSend'),
+      ok = document.getElementById('ok'), er = document.getElementById('err');
+  function val(id){ return (document.getElementById(id).value || '').trim(); }
+  f.addEventListener('submit', function(e){
+    e.preventDefault(); er.classList.remove('on'); ok.classList.remove('on');
+    if (parseInt(hrs.value, 10) < RENT.minHours) {
+      er.textContent = 'The minimum is ' + RENT.minHours + ' hours.'; er.classList.add('on'); return;
+    }
+    document.getElementById('rentMessage').value =
+      'RENTAL INTEREST\n' +
+      'Robots: ' + val('fRobot') + '\n' +
+      'Occasion: ' + val('fOccasion') + '\n' +
+      'Date: ' + val('fDate') + '\n' +
+      'Hours: ' + val('fHours') + '\n' +
+      'City and state: ' + val('fPlace') + '\n' +
+      'Notes: ' + (val('fNotes') || 'none');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    var d = new URLSearchParams(new FormData(f));
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); f.reset(); hrs.value = RENT.minHours; ok.classList.add('on'); btn.textContent = 'Sent'; })
+      .catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Send request'; });
+  });
+})();
+</script>
+</body>
+</html>
