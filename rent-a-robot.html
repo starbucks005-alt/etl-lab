@@ -56,6 +56,12 @@
   .scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,38px);margin:0 0 .4rem}
   .scene p{margin:0;color:var(--dim);font-size:17px}
 
+  .meet{padding-top:1rem;padding-bottom:3rem}
+  .meet h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 .4rem}
+  .vids{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.2rem}
+  .vids figure{margin:0}
+  .vids video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:6px}
+  .vids figcaption{margin-top:.5rem;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
   .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3rem 0}
   .band h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);margin:0 0 1rem}
   .steps{margin:0;padding-left:1.2rem;font-size:17px}
@@ -82,7 +88,8 @@
 
   footer{padding:1.5rem 1.5rem 2rem;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center}
   footer a{color:var(--dim)}
-  @media (max-width:860px){.hero,.scene,.scene:nth-child(even){grid-template-columns:1fr}.scene:nth-child(even) .pic{order:0}.hero{padding:2rem 1.2rem}.top .word{display:none}.row{grid-template-columns:1fr}}
+  @media (max-width:860px){.hero,.scene,.scene:nth-child(even){grid-template-columns:1fr}.scene:nth-child(even) .pic{order:0}.hero{padding:2rem 1.2rem}.top .word{display:none}.row{grid-template-columns:1fr}.vids{grid-template-columns:1fr}}
+  @media (max-width:520px){.top nav a:not(.cta){display:none}.top{padding:.6rem .9rem}}
 </style>
 </head>
 <body>
@@ -90,7 +97,7 @@
   <a class="brand" href="/"><span class="mark">ETL</span><span class="word">Emerging<br>Technologies Laboratory</span></a>
   <nav aria-label="Rent a robot">
     <a href="/etl-robots">ETL Robots</a>
-    <a class="cta" href="#request">Request a rental</a>
+    <a class="cta" href="#request">Rent a robot</a>
   </nav>
 </header>
 
@@ -101,7 +108,7 @@
       <h1>Rent a robot</h1>
       <p class="lede">Meet them in your own living room.</p>
       <p class="sub">Bring a robot to your gathering. Astro and Astri come to your home, party, or event, and everybody gets to meet them.</p>
-      <p><a class="btn primary" href="#request">Tell us you are interested</a></p>
+      <p><a class="btn primary" href="#request">Rent a robot</a></p>
     </div>
     <div class="hero-media"><img src="/images/rent/rent-party-v1.jpg" width="1376" height="768" alt="Astro and Astri on a table at a holiday party while guests talk with two other robots in a lobby."></div>
   </section>
@@ -133,13 +140,33 @@
     </article>
   </section>
 
+  <!-- VIDEO SLOTS (Dr. O, 2026-12-08). Each frame is a bare <video>: no poster, no image behind or over it,
+       so if a file is missing the frame stays black, which is how she can tell. The label sits BELOW the frame.
+       To fill a slot, save the finished file at the path in its <source> line. A new take gets a new filename
+       (astro-party-v2.mp4) and the src is changed to match. -->
+  <section class="wrap meet" aria-label="Meet the real ones">
+    <p class="eyebrow">The real ones</p>
+    <h2>Meet them</h2>
+    <p class="sub">Astro and Astri tell you about coming to your party.</p>
+    <div class="vids">
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astro-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Astro</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720"><source src="/videos/rent/astri-party-v1.mp4" type="video/mp4"></video>
+        <figcaption>Astri</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="band">
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps">
         <li>Tell us the occasion, the date, and where it is.</li>
-        <li>Dr. Oroszi reads your request and writes back about availability.</li>
-        <li>You agree on the details together.</li>
+        <li>Dr. Oroszi confirms the date and the details with you.</li>
+        <li>The roboteers arrive, set up, run the visit, and pack up.</li>
       </ol>
       <div class="price-box">
         <p class="big"><span class="js-rate">Price on request</span></p>
@@ -153,13 +180,13 @@
 
   <section class="form-band" id="request">
     <div class="wrap">
-      <p class="eyebrow">Request a rental</p>
-      <h2>Tell us you are interested</h2>
-      <p class="sub">Send a request and Dr. Oroszi will write back. Nothing is booked until you hear from her.</p>
+      <p class="eyebrow">Astro and Astri</p>
+      <h2>Rent a robot</h2>
+      <p class="sub">Tell us the date and the place. Dr. Oroszi confirms your rental by email.</p>
 
       <form name="robot-store-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="rentForm">
         <input type="hidden" name="form-name" value="robot-store-contact">
-        <input type="hidden" name="interest" value="Rental interest">
+        <input type="hidden" name="interest" value="Rental request">
         <input type="hidden" name="message" id="rentMessage" value="">
         <p class="bot"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <label>Your name <input type="text" name="name" required autocomplete="name"></label>
@@ -172,9 +199,9 @@
         </div>
         <label>City and state <input type="text" id="fPlace" required autocomplete="address-level2"></label>
         <label>Anything else we should know? <textarea id="fNotes"></textarea></label>
-        <button class="send" type="submit" id="rentSend">Send request</button>
+        <button class="send" type="submit" id="rentSend">Rent a robot</button>
         <p class="fine">Your email is used to answer you and nothing else.</p>
-        <p class="msg" id="ok">Thank you. Your request has been sent, and Dr. Oroszi will write back.</p>
+        <p class="msg" id="ok">Thank you. Dr. Oroszi will confirm your rental by email.</p>
         <p class="msg" id="err"></p>
       </form>
     </div>
@@ -207,7 +234,7 @@
       er.textContent = 'The minimum is ' + RENT.minHours + ' hours.'; er.classList.add('on'); return;
     }
     document.getElementById('rentMessage').value =
-      'RENTAL INTEREST\n' +
+      'RENTAL REQUEST\n' +
       'Robots: ' + val('fRobot') + '\n' +
       'Occasion: ' + val('fOccasion') + '\n' +
       'Date: ' + val('fDate') + '\n' +
@@ -218,7 +245,7 @@
     var d = new URLSearchParams(new FormData(f));
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: d.toString() })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); f.reset(); hrs.value = RENT.minHours; ok.classList.add('on'); btn.textContent = 'Sent'; })
-      .catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Send request'; });
+      .catch(function(){ er.textContent = 'The request did not send. Please email drterryoroszi@emerging-tech-lab.com.'; er.classList.add('on'); btn.disabled = false; btn.textContent = 'Rent a robot'; });
   });
 })();
 </script>
