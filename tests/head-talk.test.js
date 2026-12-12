@@ -298,10 +298,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(_test.systemPrompt(bearEntry).includes('Private family notes, for you only: TEST FAMILY NOTE'), 'the private setting reaches the bear');
   assert.ok(!_test.systemPrompt(real.astri).includes('TEST FAMILY NOTE'), 'no other robot gets the family notes');
   delete process.env.CHRISTMAS_BEAR_FAMILY;
-  assert.strictEqual(_test.voiceFor('christmas-bear'), 'Gqe8GJJLg3haJkTwYj2L', 'the bear speaks in the voice Dr. O picked');
+  assert.strictEqual(_test.voiceFor('christmas-bear'), 'VE5rsMNTeE1frCCSXNIC', 'the bear speaks in the voice Dr. O picked');
   const noVoice = await handler(ev(KEY, 32000, 'christmas-bear'), Object.assign(base(), { robots: [] }));
   assert.strictEqual(noVoice.statusCode, 404, 'the bear stays silent if its voice is ever removed');
-  const bearBase = () => Object.assign(base(), { robots: [{ id: 'christmas-bear', setup: { voice: 'elevenlabs', voice_id: 'Gqe8GJJLg3haJkTwYj2L' } }], listen: async () => 'tell us a story about a bear',
+  const bearBase = () => Object.assign(base(), { robots: [{ id: 'christmas-bear', setup: { voice: 'elevenlabs', voice_id: 'VE5rsMNTeE1frCCSXNIC' } }], listen: async () => 'tell us a story about a bear',
     ask: async (s) => { bearBase.sys = s; return 'Once upon a time, a little bear found a snowflake. Want to hear what happens next?'; } });
   const bearOk = await handler(ev(KEY, 32000, 'christmas-bear'), bearBase());
   assert.strictEqual(bearOk.statusCode, 200, 'the bear answers once it has a voice');
