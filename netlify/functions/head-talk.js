@@ -31,6 +31,8 @@ let TWIN_LINES = {};
 try { TWIN_LINES = require('../../al-panel/twins-lines.json'); } catch (_) {}
 let ROBOTS = [];
 try { const r = require('../../al-panel/robots.json'); ROBOTS = Array.isArray(r.robots) ? r.robots : []; } catch (_) {}
+/* 2026-12-12, Dr. O: a Christmas Bear for one evening. Its own file, so no other page or Pi lists it; family details come from a private Netlify setting, never this file. */
+try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object.assign({}, b.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(b.robots) ? b.robots : []); } catch (_) {}
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
@@ -145,8 +147,16 @@ function lower(pcm, percent) {
 }
 
 /* Her written self, word for word from the file her Pi uses, and how a head speaks. */
-function systemPrompt(entry) {
-  return String(entry.prompt || '') + ' ' +
+/* 2026-12-12: the Christmas Bear's family notes ride in on the board's own request (an X-Family header, percent encoded), from a private file on Dr. O's computer, so they never sit in this public repository and need no setting on Netlify. Only an entry marked family_header reads it. */
+const familyFrom = (event, entry) => {
+  if (!entry || !entry.family_header) return '';
+  const h = (event && event.headers) || {};
+  const raw = h['x-family'] || h['X-Family'] || '';
+  try { return decodeURIComponent(String(raw)).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 1500); } catch (_) { return ''; }
+};
+function systemPrompt(entry, extra) {
+  const family = (entry.family_env ? String(process.env[entry.family_env] || '').trim() : '') || String(extra || '').trim();
+  return String(entry.prompt || '') + (family ? ' Private family notes, for you only: ' + family : '') + ' ' +
     'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
     'If what you hear sounds like the end of one person and the start of another, greet the new person. ' +
     'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.' +
@@ -394,7 +404,7 @@ exports.handler = async (event, deps = {}) => {
   const day = now.toISOString().slice(0, 10);
   let used = 0;
   try { used = Number(await store.get(robot + '-day-' + day, { type: 'json' })) || 0; } catch (_) {}
-  if (used >= (deps.dailyTurns || DAILY_TURNS)) return quiet('day_used', '');
+  if (used >= (deps.dailyTurns || entry.daily_turns || DAILY_TURNS)) return quiet('day_used', '');
 
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
@@ -420,7 +430,7 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), messages), 400));
+    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, familyFrom(event, entry)), messages), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
@@ -435,4 +445,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
+exports._test = { familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };

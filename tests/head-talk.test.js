@@ -286,5 +286,40 @@ const gc = require('../netlify/functions/_gc-config.js');
     }
   }
 
+  // the Christmas Bear (2026-12-12): its own file, no family details in the repository, those come from a private setting, silent until a voice is set
+  const bearFile = require('../al-panel/christmas-bear.json');
+  const bearText = JSON.stringify(bearFile);
+  assert.ok(!/Charlotte|Owen|Abigail|Rosy|Cupcake/i.test(bearText), 'no family details in the repository');
+  assert.ok(!/[\u2014\u2011]/.test(bearText) && !/plainly/i.test(bearText) && !/David/.test(bearText));
+  const bearEntry = bearFile.personas['christmas-bear'];
+  delete process.env.CHRISTMAS_BEAR_FAMILY;
+  assert.ok(!/Private family notes/.test(_test.systemPrompt(bearEntry)), 'no setting, no family notes');
+  process.env.CHRISTMAS_BEAR_FAMILY = 'TEST FAMILY NOTE';
+  assert.ok(_test.systemPrompt(bearEntry).includes('Private family notes, for you only: TEST FAMILY NOTE'), 'the private setting reaches the bear');
+  assert.ok(!_test.systemPrompt(real.astri).includes('TEST FAMILY NOTE'), 'no other robot gets the family notes');
+  delete process.env.CHRISTMAS_BEAR_FAMILY;
+  assert.strictEqual(_test.voiceFor('christmas-bear'), 'Gqe8GJJLg3haJkTwYj2L', 'the bear speaks in the voice Dr. O picked');
+  const noVoice = await handler(ev(KEY, 32000, 'christmas-bear'), Object.assign(base(), { robots: [] }));
+  assert.strictEqual(noVoice.statusCode, 404, 'the bear stays silent if its voice is ever removed');
+  const bearBase = () => Object.assign(base(), { robots: [{ id: 'christmas-bear', setup: { voice: 'elevenlabs', voice_id: 'Gqe8GJJLg3haJkTwYj2L' } }], listen: async () => 'tell us a story about a bear',
+    ask: async (s) => { bearBase.sys = s; return 'Once upon a time, a little bear found a snowflake. Want to hear what happens next?'; } });
+  const bearOk = await handler(ev(KEY, 32000, 'christmas-bear'), bearBase());
+  assert.strictEqual(bearOk.statusCode, 200, 'the bear answers once it has a voice');
+  assert.ok(bearBase.sys.startsWith(bearEntry.prompt));
+  assert.ok(!/Private family notes/.test(bearBase.sys), 'no family header, no family notes');
+  const withFamily = Object.assign(ev(KEY, 32000, 'christmas-bear'), { headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST FAMILY NOTE, caf\u00e9\nline two') } });
+  store._m.delete('christmas-bear-day-' + t.toISOString().slice(0, 10));
+  const gotFamily = await handler(withFamily, bearBase());
+  assert.strictEqual(gotFamily.statusCode, 200);
+  assert.ok(bearBase.sys.includes('Private family notes, for you only: TEST FAMILY NOTE, caf\u00e9 line two'), 'the board\'s family header reaches the bear');
+  const astriFamily = await handler(Object.assign(ev(KEY, 32000, 'astri'), { headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST FAMILY NOTE') } }), base());
+  assert.ok(!base.sys.includes('TEST FAMILY NOTE'), 'no other robot reads the header');
+  assert.strictEqual(_test.familyFrom({ headers: { 'x-family': '%E0%A4%A' } }, bearEntry), '', 'a broken header is ignored');
+  assert.strictEqual(_test.familyFrom({ headers: { 'x-family': 'x'.repeat(5000) } }, bearEntry).length, 1500, 'the header is capped');
+  store._m.set('christmas-bear-day-' + t.toISOString().slice(0, 10), bearEntry.daily_turns);
+  const capped = await handler(ev(KEY, 32000, 'christmas-bear'), bearBase());
+  assert.strictEqual(capped.statusCode, 204, 'the bear has its own daily limit');
+  assert.strictEqual(capped.headers['X-Why'], 'day_used');
+
   console.log('head-talk: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
