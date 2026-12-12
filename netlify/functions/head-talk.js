@@ -91,6 +91,14 @@ async function defaultDirector(body) {
   try { return JSON.parse(r.body); } catch (_) { return null; }
 }
 
+// An answer that is too long is cut back to its last full sentence, so a story never stops in the middle of a word. Short answers pass through untouched.
+function endAtSentence(text, max) {
+  const t = String(text || '');
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const at = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), /[.!?]$/.test(cut) ? cut.length - 1 : -1);
+  return at > max * 0.4 ? cut.slice(0, at + 1) : cut;
+}
 function str(v, max) { return typeof v === 'string' ? v.replace(/[\u2013\u2014]/g, ',').trim().slice(0, max) : ''; }
 
 /* 2026-11-29, Dr. O: "astri is calling her bow a bough". The words a voice is handed are respelled where it reads them wrong; what the board prints, and what
@@ -430,7 +438,7 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, familyFrom(event, entry)), messages), entry.max_chars || 400));
+    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, familyFrom(event, entry)), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
@@ -445,4 +453,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
+exports._test = { endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };

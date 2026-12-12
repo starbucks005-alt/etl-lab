@@ -321,5 +321,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(capped.statusCode, 204, 'the bear has its own daily limit');
   assert.strictEqual(capped.headers['X-Why'], 'day_used');
 
-  console.log('head-talk: all checks passed');
+  // 2026-12-12: a story that runs long stops at its last full sentence, never in the middle of a word
+{
+  const e = _test.endAtSentence;
+  assert.strictEqual(e('Hi there. I am a bear. I like honey and sta', 30), 'Hi there. I am a bear.');
+  assert.strictEqual(e('Short one.', 30), 'Short one.');
+}
+console.log('head-talk: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
