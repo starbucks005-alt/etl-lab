@@ -41,7 +41,9 @@ const quiet = (why, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cach
 // the board picks the file, so a story costs no voice and no answer. Anything else goes on to the normal answer.
 const STORY_ASK = /\b(story|stories|tale|tales)\b/i;
 const SONG_ASK = /\b(song|songs|sing|singing|music|lullaby)\b/i;
-function mediaCommand(heard) { return STORY_ASK.test(heard) ? 'story' : SONG_ASK.test(heard) ? 'song' : ''; }
+const LOUDER_ASK = /\b(louder|turn it up|turn up|speak up|too quiet|too soft|can'?t hear)\b/i;
+const QUIETER_ASK = /\b(quieter|softer|turn it down|turn down|too loud|not so loud|shh+)\b/i;
+function mediaCommand(heard) { return LOUDER_ASK.test(heard) ? 'volume_up' : QUIETER_ASK.test(heard) ? 'volume_down' : STORY_ASK.test(heard) ? 'story' : SONG_ASK.test(heard) ? 'song' : ''; }
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
@@ -138,7 +140,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.6 };   // 2026-12-12: the bear distorted when loud, so it leaves room
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75 };   // 2026-12-12: about as loud as the stories on its card
 function soften(pcm, robot) {
   const g = SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
