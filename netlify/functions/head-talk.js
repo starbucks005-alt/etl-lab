@@ -37,6 +37,11 @@ try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
 const quiet = (why, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': why, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
+// 2026-12-12, Dr. O: a robot with "card_media": true plays its stories and songs from its own SD card. The website only notices the ask and tells the board;
+// the board picks the file, so a story costs no voice and no answer. Anything else goes on to the normal answer.
+const STORY_ASK = /\b(story|stories|tale|tales)\b/i;
+const SONG_ASK = /\b(song|songs|sing|singing|music|lullaby)\b/i;
+function mediaCommand(heard) { return STORY_ASK.test(heard) ? 'story' : SONG_ASK.test(heard) ? 'song' : ''; }
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
@@ -133,7 +138,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5 };
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.6 };   // 2026-12-12: the bear distorted when loud, so it leaves room
 function soften(pcm, robot) {
   const g = SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
@@ -421,6 +426,8 @@ exports.handler = async (event, deps = {}) => {
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
     if (command) return doIt(command, heard);
+    const media = entry.card_media ? mediaCommand(heard) : '';
+    if (media) return doIt(media, heard);
     if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
     const from = await whoSaidIt(heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env));
     const speaker = from.id;
@@ -453,4 +460,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
+exports._test = { mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
