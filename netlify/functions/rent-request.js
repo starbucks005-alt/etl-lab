@@ -26,7 +26,7 @@ exports.handler = async function (event, _ctx, deps = {}) {
   try { b = JSON.parse(event.body || '{}'); } catch (_) { return json(400, { error: 'bad_json' }); }
   if (b.website) return json(200, { ok: true, emailed: false });
 
-  const name = clean(b.name, 120), email = clean(b.email, 254).toLowerCase();
+  const name = clean(b.name, 120) || (b.kind === 'notify' ? 'Notify list' : ''), email = clean(b.email, 254).toLowerCase();
   if (!name) return json(400, { error: 'Please tell us your name.' });
   if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) return json(400, { error: 'That does not look like an email address.' });
 
@@ -34,13 +34,35 @@ exports.handler = async function (event, _ctx, deps = {}) {
         hours = clean(b.hours, 10), place = clean(b.place, 160), dress = clean(b.dress, 200),
         notes = String(b.notes == null ? '' : b.notes).trim().slice(0, 3000);
 
-  const rows = [['Name', name], ['Email', email], ['Robots', robot], ['Date', date], ['Hours', hours], ['Guest count', guests],
-                ['Venue location', place], ['Venue and dress code', dress || 'not given'], ['Programming requests', notes || 'none']];
-  const html = '<p><b>Rental request</b> from the Rent a Robot page.</p>' +
+  /* kind (added 2026-12-14 with the Almost Human building, /etl-robots-store): the same email route now also carries a
+     Custom Build request, a Notify Me When Ready sign-up and a Showroom inquiry, because Netlify Forms alone emails
+     nobody. No kind, or 'rental', is the rental request exactly as before. */
+  const kind = ['custom', 'notify', 'contact'].includes(b.kind) ? b.kind : 'rental';
+  const long = (v) => String(v == null ? '' : v).trim().slice(0, 3000);
+  let rows, title, subject;
+  if (kind === 'custom') {
+    const item = clean(b.item, 300), friend = clean(b.friend, 120), voice = clean(b.voice, 200), photos = clean(b.photos, 4);
+    rows = [['Name', name], ['Email', email], ['Wants', robot], ['Item or robot', item || 'not given'], ['Its name', friend || 'not given'],
+            ['Voice', voice || 'not given'], ['Who is it', long(b.who) || 'not given'], ['Anything else', notes || 'none'],
+            ['Photos', photos && photos !== '0' ? photos + ' attached in Netlify Forms (custom-build)' : 'none']];
+    title = 'Custom Build request'; subject = 'Custom Build request: ' + (item || robot || name);
+  } else if (kind === 'notify') {
+    const interest = clean(b.interest, 200);
+    rows = [['Email', email], ['Wants to hear when ready', interest]];
+    title = 'Notify Me When Ready'; subject = 'Notify when ready: ' + (interest || 'an item');
+  } else if (kind === 'contact') {
+    const interest = clean(b.interest, 200);
+    rows = [['Name', name], ['Email', email], ['Interested in', interest], ['Message', notes || 'none']];
+    title = 'Showroom inquiry'; subject = 'Showroom inquiry: ' + (interest || 'Almost Human');
+  } else {
+    rows = [['Name', name], ['Email', email], ['Robots', robot], ['Date', date], ['Hours', hours], ['Guest count', guests],
+            ['Venue location', place], ['Venue and dress code', dress || 'not given'], ['Programming requests', notes || 'none']];
+    title = 'Rental request'; subject = 'Rental request: ' + (robot || 'robot') + (date ? ', ' + date : '') + (place ? ', ' + place : '');
+  }
+  const html = '<p><b>' + esc(title) + '</b> from Almost Human, the ETL Robots building.</p>' +
     '<table cellpadding="4" style="border-collapse:collapse;font-family:system-ui,sans-serif;font-size:15px">' +
     rows.map(([k, v]) => '<tr><td style="color:#666;vertical-align:top;padding-right:12px">' + esc(k) + '</td><td>' + esc(v).replace(/\n/g, '<br>') + '</td></tr>').join('') +
     '</table><p style="color:#777;font-size:12px">Reply to this email to answer them. The same entry is also kept in Netlify Forms.</p>';
-  const subject = 'Rental request: ' + (robot || 'robot') + (date ? ', ' + date : '') + (place ? ', ' + place : '');
 
   const env = deps.env || process.env, f = deps.fetchFn || fetch, key = env.RESEND_API_KEY;
   if (!key) return json(502, { ok: false, emailed: false, reason: 'no_resend_key' });

@@ -256,6 +256,45 @@
     "data/vikram-sethi-company.json"
   ]
 
+# ─── Almost Human, the ETL Robots building (Dr. O, 2026-12-14) ──────────
+# Three pages became one six-floor building at /etl-robots-store. The old addresses send people to their floor.
+# force = true because etl-robots.html and rent-a-robot.html are still on disk (tools/record-robot-bios.js reads
+# etl-robots.html), and without force the old file would be served instead of the redirect.
+[[redirects]]
+  from = "/etl-robots"
+  to = "/etl-robots-store#cast"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/etl-robots.html"
+  to = "/etl-robots-store#cast"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rent-a-robot"
+  to = "/etl-robots-store#events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/rent-a-robot.html"
+  to = "/etl-robots-store#events"
+  status = 301
+  force = true
+
+# Short addresses for the Workshop floor, for cards and posts.
+[[redirects]]
+  from = "/bring-yours-to-life"
+  to = "/etl-robots-store#workshop"
+  status = 301
+
+[[redirects]]
+  from = "/custom-build"
+  to = "/etl-robots-store#workshop"
+  status = 301
+
 # ─── Notes and drafts are not for the public ─────────────────────────────
 # Dr. O, 2026-10-24: "block or hide the md files." Every .md file in the repository (build notes, costs, handoffs, drafts)
 # returns "not found" on the website. They stay in the repository. force = true so this wins over a static file.
