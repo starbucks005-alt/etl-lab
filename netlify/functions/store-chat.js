@@ -95,10 +95,12 @@ exports.handler = async (event, context, deps) => {
   if (!message) return json(400, { error: 'message required' });
   const vid = String(body.vid || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'anon';
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  /* The site's key is ETL_API_KEY. ANTHROPIC_API_KEY is not set in production, which is why this chat never answered.
+     Same order as box-talk.js. */
+  const apiKey = process.env.ETL_API_KEY || process.env.GOOD_COMPANY_API_KEY || process.env.ANTHROPIC_API_KEY;
   /* 2026-12-14: the two setup failures used to share one message and logged nothing, so the live chat failed for a
      week and nobody could tell why. Each now says which one it is, in the reply and in the function log. */
-  if (!apiKey && !(deps && deps.client)) { console.error('store-chat: ANTHROPIC_API_KEY is not set'); return json(500, { error: 'chat is not set up (key)' }); }
+  if (!apiKey && !(deps && deps.client)) { console.error('store-chat: no ETL_API_KEY, GOOD_COMPANY_API_KEY or ANTHROPIC_API_KEY'); return json(500, { error: 'chat is not set up (key)' }); }
 
   const h = event.headers || {};
   const ip = String(h['x-nf-client-connection-ip'] || h['x-forwarded-for'] || 'noip').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'noip';
