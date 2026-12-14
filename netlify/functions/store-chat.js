@@ -96,7 +96,9 @@ exports.handler = async (event, context, deps) => {
   const vid = String(body.vid || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'anon';
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey && !(deps && deps.client)) return json(500, { error: 'chat is not set up' });
+  /* 2026-12-14: the two setup failures used to share one message and logged nothing, so the live chat failed for a
+     week and nobody could tell why. Each now says which one it is, in the reply and in the function log. */
+  if (!apiKey && !(deps && deps.client)) { console.error('store-chat: ANTHROPIC_API_KEY is not set'); return json(500, { error: 'chat is not set up (key)' }); }
 
   const h = event.headers || {};
   const ip = String(h['x-nf-client-connection-ip'] || h['x-forwarded-for'] || 'noip').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'noip';
@@ -105,8 +107,10 @@ exports.handler = async (event, context, deps) => {
   let store;
   if (deps && deps.store) store = deps.store;
   else {
-    try { connectLambda(event); store = getStore('store_chat_caps'); }
-    catch (e) { return json(500, { error: 'chat is not set up' }); }
+    /* Same pattern as robot-checkin.js, which works: a failed connectLambda is not fatal, getStore is tried anyway. */
+    try { connectLambda(event); } catch (e) { console.error('store-chat: connectLambda failed:', e && e.message); }
+    try { store = getStore('store_chat_caps'); }
+    catch (e) { console.error('store-chat: getStore failed:', e && e.message); return json(500, { error: 'chat is not set up (limits)' }); }
   }
   const okTotal = await bump(store, day + ':all', LIMIT_TOTAL);
   const okAddr = okTotal && await bump(store, day + ':ip:' + ip, LIMIT_ADDRESS);
