@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Almost Human · ETL Robots</title>
-<meta name="description" content="Almost Human, the ETL Robots building. Meet the robots, rent them for your event, buy one for your home or business, or bring your own keepsake to life. Designed and built by Dr. Terry Oroszi in the Emerging Technologies Laboratory.">
+<title>Almost Human Shop · ETL Robots</title>
+<meta name="description" content="The Almost Human Shop, the ETL Robots building. Meet the robots, rent them for your event, buy one for your home or business, or bring your own keepsake to life. Designed and built by Dr. Terry Oroszi in the Emerging Technologies Laboratory.">
 <link rel="canonical" href="https://emerging-tech-lab.com/etl-robots-store">
-<meta property="og:title" content="Almost Human · ETL Robots">
-<meta property="og:description" content="A building of robots with lives of their own. Rent one for your event, buy one for home, or bring yours to life.">
+<meta property="og:title" content="Almost Human Shop · ETL Robots">
+<meta property="og:description" content="The Almost Human Shop: a building of robots with lives of their own. Rent one for your event, buy one for home, or bring yours to life.">
 <meta property="og:image" content="https://emerging-tech-lab.com/images/rent/rent-lineup-v3.webp">
 <meta name="theme-color" content="#0E2923">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barh) + 8px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barreal, var(--barh)) + 8px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--em);color:var(--on-em);font:300 16.5px/1.65 var(--sans);overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
@@ -67,6 +67,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .pill.soon{color:var(--brass)}
 .cream .pill.built{color:#2f6b4f}
 .cream .pill.soon{color:#8a6a2c}
+.pill.building{color:#e0b86a}
+.cream .pill.building{color:#a4561c}
+/* Watch their progress: dated build photos, newest first. A new photo gets a new filename (_v2, _v3). */
+.progress{border-top:1px solid var(--line-dk);padding-top:10px}
+.progress summary{cursor:pointer;font:500 11px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#8a6a2c;list-style:none}
+.progress summary::-webkit-details-marker{display:none}
+.progress summary::before{content:"+ ";}
+.progress[open] summary::before{content:"\2212  ";}
+.progress ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}
+.progress figure{margin:0}
+.progress img{width:100%;height:auto;display:block;border:1px solid var(--line-dk)}
+.progress figcaption{font:400 14px/1.45 var(--sans);color:#3b4440;margin-top:6px}
+.progress figcaption b{font-weight:600;color:var(--ink);margin-right:6px}
 
 /* ===== The building's top bar ===== */
 .bar{position:sticky;top:0;z-index:40;background:rgba(10,31,26,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
@@ -75,6 +88,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .mark span{border-left:1px solid var(--line);padding-left:14px}
 .mark b{font:400 22px/1 var(--serif);letter-spacing:.06em;color:var(--cream)}
 .mark span{font:500 10.5px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--brass)}
+/* "Almost Human Shop" is longer than the old name: on a phone, ETL Robots drops under it instead of running into it. */
+@media (max-width:640px){.mark{flex-wrap:wrap;row-gap:6px;white-space:normal}.mark b{font-size:20px;white-space:nowrap}.mark span{flex-basis:100%;border-left:0;padding-left:0}}
 .bar nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-left:auto;align-items:center}
 .bar nav a{font:500 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:var(--on-em-dim);padding:10px 0;border-bottom:1px solid transparent}
 .bar nav a:hover{color:var(--cream)}
@@ -436,7 +451,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
 
 <header class="bar">
   <div class="wrap">
-    <a class="mark" href="#lobby" data-floor="lobby"><b>Almost Human</b><span>ETL Robots</span></a>
+    <a class="mark" href="#lobby" data-floor="lobby"><b>Almost Human Shop</b><span>ETL Robots</span></a>
     <nav aria-label="Floors">
       <a href="#lobby" data-floor="lobby">Lobby</a>
       <a href="#showroom" data-floor="showroom">Showroom</a>
@@ -458,10 +473,10 @@ footer.foot a{color:var(--brass);text-decoration:none}
     <div class="lobby">
       <div>
         <p class="eyebrow">The ETL Robots building</p>
-        <h1>Almost <em>Human</em></h1>
+        <h1>Almost <em>Human</em> Shop</h1>
         <div class="greet" id="greeting">
           <p class="who">Elle, at the front desk</p>
-          <p>Welcome to Almost Human. I'm Elle, I keep the front desk.</p>
+          <p>Welcome to the Almost Human Shop. I'm Astra Lite, Elle to my friends, and I keep the front desk.</p>
           <p>Everything here was designed and built by Dr. Terry Oroszi in the Emerging Technologies Laboratory. Each of our full-size robots lives one permanent life of their own, while I'm the tabletop demo unit that lets Good Company and My Echo personalities step in to speak with you.</p>
           <p>And if you ask any of us whether we're human, we'll tell you no. Where can I send the elevator for you?</p>
           <div class="hearrow"><button type="button" class="hear" data-src="/audio/robots/elle-voice_v1.mp3" aria-pressed="false">Hear Elle</button><small>Elle introduces herself.</small></div>
@@ -475,14 +490,14 @@ footer.foot a{color:var(--brass);text-decoration:none}
       </div>
       <div class="desk" aria-hidden="false">
         <figure class="elle" style="margin:0"><img src="/images/etl-robots/astra9-lite-front-v2.jpg" width="479" height="768" alt="Elle, Astra-9 Lite: a champagne gold head and bust with copper panel lines, at the front desk." fetchpriority="high"></figure>
-        <div class="counter"><p class="sign" style="margin:0">Reception<b>Almost Human</b></p></div>
+        <div class="counter"><p class="sign" style="margin:0">Reception<b>Almost Human Shop</b></p></div>
       </div>
     </div>
 
     <div class="directory">
       <nav class="plaque" aria-label="Building directory">
         <h3>Directory</h3>
-        <p class="sub">Almost Human &middot; ETL Robots</p>
+        <p class="sub">Almost Human Shop &middot; ETL Robots</p>
         <ol>
           <li><a href="#penthouse" data-floor="penthouse"><i>P</i><span><b>The Penthouse</b><small>Good Company and My Echo, in Elle's lounge</small></span></a></li>
           <li><a href="#cast" data-floor="cast"><i>5</i><span><b>The Cast</b><small>Meet the residents, hear their voices</small></span></a></li>
@@ -510,7 +525,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
     <div class="head">
       <p class="eyebrow">For your home or business</p>
       <h2>Two wings, one rule: we tell you what is ready</h2>
-      <p>Wing A holds what is built and working today. Wing B is the workbench: what is being made now. Ask about anything, and Dr. Oroszi answers you herself.</p>
+      <p>Wing A holds what is built and working today. The Lab holds what is being built now and coming soon. Ask about anything, and Dr. Oroszi answers you herself.</p>
     </div>
 
     <div class="wing">
@@ -542,9 +557,9 @@ footer.foot a{color:var(--brass);text-decoration:none}
       </div>
     </div>
 
-    <div class="wing">
-      <p class="eyebrow">Wing B</p>
-      <h3>On the Workbench</h3>
+    <div class="wing" id="lab">
+      <p class="eyebrow">The Lab</p>
+      <h3>Being Built and Coming Soon</h3>
       <p class="note">Upcoming releases. The pictures are concept art. Leave your email on any of them and you hear the day it is ready, and nothing else.</p>
       <div class="cabinet" aria-label="Upcoming releases">
         <div class="shelf">
@@ -589,7 +604,13 @@ footer.foot a{color:var(--brass);text-decoration:none}
             <div class="body">
               <h4>The Robot Dogs</h4>
               <p>Reggie, Biscuit and Mochi. Each one talks with people, wags when you pet them or say their name, and settles down to sleep when nobody is around. Get all three and they talk to each other.</p>
-              <div class="meta"><span class="pill soon">Coming soon</span></div>
+              <div class="meta"><span class="pill building">Being built</span></div>
+              <details class="progress" id="dogs-progress">
+                <summary>Watch their progress</summary>
+                <ol>
+                  <li><figure><img src="/images/almost-human/dogs-build-printer-v1.jpg" width="1497" height="845" alt="A robot dog's head in Dr. Oroszi's 3D printer: tan with black markings, brown eyes and a black nose, printed in color." loading="lazy"><figcaption><b>December 14</b>A head comes off the printer, in color.</figcaption></figure></li>
+                </ol>
+              </details>
               <div class="meta"><button type="button" class="btn small ghost" data-notify="The Robot Dogs">Notify Me When Ready</button> <a class="btn small ghost" href="#dogs" data-floor="cast">Meet the dogs</a></div>
             </div>
           </article>
@@ -1040,14 +1061,14 @@ footer.foot a{color:var(--brass);text-decoration:none}
 
     <div class="family" id="dogs">
       <h3>The Dogs</h3>
-      <p class="note">Reggie, Biscuit and Mochi. Get all three and they talk to each other. Their story collection: <a href="/story-library" style="color:var(--brass-lt)">The Adventures of Reggie, Biscuit and Mochi</a>.</p>
+      <p class="note">Reggie, Biscuit and Mochi. Get all three and they talk to each other. Their story collection: <a href="/story-library" style="color:var(--brass-lt)">The Adventures of Reggie, Biscuit and Mochi</a>. They are being built now: <a href="#dogs-progress" data-floor="showroom" style="color:var(--brass-lt)">watch their progress in The Lab</a>.</p>
       <div class="gallery">
         <article class="frame" id="cast-reggie">
           <div class="gilt"><div class="canvas"><img src="/images/etl-robots/reggie-bot-v3.jpg" alt="Reggie, a black and tan robot dog with one ear up." loading="lazy"><span class="tag">Concept art</span></div></div>
           <div class="card">
             <h4>Reggie</h4><p class="role">The people whisperer</p>
             <blockquote><p>Oh! OH. You're here. Hi. HI. Okay, okay, okay. I DID NOT FALL. I strategically descended.</p></blockquote>
-            <div class="row"><span class="pill soon">Coming soon</span><button type="button" class="hear" data-src="/audio/robots/reggie-voice_v1.mp3" aria-pressed="false">Hear him</button></div>
+            <div class="row"><span class="pill building">Being built</span><button type="button" class="hear" data-src="/audio/robots/reggie-voice_v1.mp3" aria-pressed="false">Hear him</button></div>
             <div class="acts"><button type="button" class="brass" data-notify-cast="Reggie">Notify Me When Ready</button><a class="brass" href="#start" data-floor="workshop">Commission a Custom Build</a></div>
           </div>
         </article>
@@ -1056,7 +1077,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
           <div class="card">
             <h4>Biscuit</h4><p class="role">The storyteller</p>
             <blockquote><p>Come on in, sweet pea. I'm Biscuit. And then, the leaf. I mean, it was just a leaf... but really, when is a leaf just a leaf?</p></blockquote>
-            <div class="row"><span class="pill soon">Coming soon</span><button type="button" class="hear" data-src="/audio/robots/biscuit-voice_v1.mp3" aria-pressed="false">Hear her</button></div>
+            <div class="row"><span class="pill building">Being built</span><button type="button" class="hear" data-src="/audio/robots/biscuit-voice_v1.mp3" aria-pressed="false">Hear her</button></div>
             <div class="acts"><button type="button" class="brass" data-notify-cast="Biscuit">Notify Me When Ready</button><a class="brass" href="#start" data-floor="workshop">Commission a Custom Build</a></div>
           </div>
         </article>
@@ -1065,7 +1086,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
           <div class="card">
             <h4>Mochi</h4><p class="role">A dog of few words</p>
             <blockquote><p>I'm Mochi. Why talk when you can eat, chase a ball, and hang out with friends? Trash can. Pizza crust. Good day.</p></blockquote>
-            <div class="row"><span class="pill soon">Coming soon</span><button type="button" class="hear" data-src="/audio/robots/mochi-voice_v1.mp3" aria-pressed="false">Hear him</button></div>
+            <div class="row"><span class="pill building">Being built</span><button type="button" class="hear" data-src="/audio/robots/mochi-voice_v1.mp3" aria-pressed="false">Hear him</button></div>
             <div class="acts"><button type="button" class="brass" data-notify-cast="Mochi">Notify Me When Ready</button><a class="brass" href="#start" data-floor="workshop">Commission a Custom Build</a></div>
           </div>
         </article>
@@ -1098,7 +1119,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
 </main>
 
 <footer class="foot">
-  Almost Human &middot; ETL Robots &middot; Emerging Technologies Laboratory
+  Almost Human Shop &middot; ETL Robots &middot; Emerging Technologies Laboratory
   <br><a href="/">&larr; Back to the Emerging Technologies Laboratory</a>
 </footer>
 
@@ -1117,13 +1138,14 @@ footer.foot a{color:var(--brass);text-decoration:none}
 <!-- The front desk chat. Elle answers through store-chat (persona elle), with the same daily limits as before. -->
 <aside class="elle-chat" id="elleChat" aria-label="Ask Elle">
   <div class="e-panel" id="ePanel" role="dialog" aria-label="Ask Elle" hidden>
-    <div class="e-head"><img src="/images/etl-robots/astra9-lite-front-v2.jpg" alt=""><div><b>Elle</b><small>Front desk, Almost Human</small></div><button type="button" class="x" id="eClose" aria-label="Close">&times;</button></div>
+    <div class="e-head"><img src="/images/etl-robots/astra9-lite-front-v2.jpg" alt=""><div><b>Astra Lite (Elle)</b><small>Front desk, Almost Human Shop</small></div><button type="button" class="x" id="eClose" aria-label="Close">&times;</button></div>
     <div class="e-log" id="eLog" aria-live="polite"></div>
     <div class="e-chips" id="eChips">
       <button type="button" data-go="events">Rent for an event</button>
       <button type="button" data-go="showroom">Buy for home or business</button>
       <button type="button" data-go="workshop">A custom build</button>
       <button type="button" data-go="cast">Meet the robots</button>
+      <button type="button" data-go="showroom" data-anchor="lab">The Lab</button>
     </div>
     <form class="e-form" id="eForm"><input id="eInput" type="text" maxlength="500" placeholder="Ask Elle anything about the building" autocomplete="off" aria-label="Your message"><button type="submit" id="eSend">Ask</button></form>
     <p class="e-fine">Elle is an AI character, not a person. Your messages are sent to an AI service to get an answer, and this page does not keep them.</p>
@@ -1159,6 +1181,7 @@ footer.foot a{color:var(--brass);text-decoration:none}
   /* Ride the elevator: the doors close, the floor number shows, the doors open on the new floor. */
   function ride(target,anchor){
     var el=document.getElementById(anchor||target); if(!el) return;
+    if(el.tagName==='DETAILS') el.open=true; /* Watch their progress opens when someone is sent to it. */
     var floor=FLOORS.indexOf(target)>-1?target:null;
     function arrive(){
       /* 'instant', not 'auto': 'auto' follows the page's smooth scrolling and glides the whole way down behind the doors. */
@@ -1174,9 +1197,15 @@ footer.foot a{color:var(--brass);text-decoration:none}
   }
   window.AH_ride=ride;
 
+  /* The header wraps to more lines on a small phone, so the space left for it when the elevator stops is measured,
+     not guessed. --barreal feeds scroll-padding-top; --barh still sets the header's own height. */
+  var barEl=document.querySelector('.bar');
+  function measureBar(){ if(barEl) document.documentElement.style.setProperty('--barreal',barEl.offsetHeight+'px'); }
+  measureBar(); window.addEventListener('resize',measureBar);
+
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-go]');
-    if(b){ e.preventDefault(); ride(b.getAttribute('data-go')); return; }
+    if(b){ e.preventDefault(); ride(b.getAttribute('data-go'),b.getAttribute('data-anchor')||undefined); return; }
     var a=e.target.closest&&e.target.closest('a[data-floor][href^="#"]');
     if(a){ e.preventDefault(); ride(a.getAttribute('data-floor'),a.getAttribute('href').slice(1)); }
   });
@@ -1406,7 +1435,7 @@ var AH_send=function(kind, formEl, payload, opts){
   try{ vid=localStorage.getItem('elleVid')||''; if(!vid){ vid=Math.random().toString(36).slice(2,12)+Date.now().toString(36); localStorage.setItem('elleVid',vid);} }catch(e){ vid=Math.random().toString(36).slice(2,12); }
   function add(role,text){ var d=document.createElement('div'); d.className='e-msg '+(role==='user'?'me':'her'); d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
   function openPanel(){ panel.hidden=false; launch.hidden=true; launch.setAttribute('aria-expanded','true');
-    if(!greeted){ greeted=true; add('assistant',"Hi, I'm Elle, I keep the front desk. Tell me what brings you in, or pick a floor and I'll send the elevator."); }
+    if(!greeted){ greeted=true; add('assistant',"Hi, I'm Astra Lite, Elle to my friends. I keep the front desk at the Almost Human Shop. Tell me what brings you in, or pick a floor and I'll send the elevator."); }
     input.focus(); }
   function closePanel(){ panel.hidden=true; launch.hidden=false; launch.setAttribute('aria-expanded','false'); }
   launch.addEventListener('click',openPanel);
@@ -1414,7 +1443,7 @@ var AH_send=function(kind, formEl, payload, opts){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!panel.hidden) closePanel(); });
   document.getElementById('eChips').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
-    add('user',b.textContent); add('assistant','Going up. The elevator is on its way to '+({events:'Floor 3, the Event Salon',showroom:'Floor 2, the Showroom',workshop:'Floor 4, the Workshop',cast:'Floor 5, the Cast'})[b.getAttribute('data-go')]+'.');
+    add('user',b.textContent); add('assistant','Going up. The elevator is on its way to '+(b.getAttribute('data-anchor')==='lab'?'The Lab on Floor 2, where everything being built and coming soon is kept':({events:'Floor 3, the Event Salon',showroom:'Floor 2, the Showroom',workshop:'Floor 4, the Workshop',cast:'Floor 5, the Cast'})[b.getAttribute('data-go')])+'.');
   });
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(busy) return; var text=input.value.trim(); if(!text) return;

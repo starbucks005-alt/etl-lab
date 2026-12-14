@@ -53,13 +53,13 @@ exports.handler = async function (event, _ctx, deps = {}) {
   } else if (kind === 'contact') {
     const interest = clean(b.interest, 200);
     rows = [['Name', name], ['Email', email], ['Interested in', interest], ['Message', notes || 'none']];
-    title = 'Showroom inquiry'; subject = 'Showroom inquiry: ' + (interest || 'Almost Human');
+    title = 'Showroom inquiry'; subject = 'Showroom inquiry: ' + (interest || 'Almost Human Shop');
   } else {
     rows = [['Name', name], ['Email', email], ['Robots', robot], ['Date', date], ['Hours', hours], ['Guest count', guests],
             ['Venue location', place], ['Venue and dress code', dress || 'not given'], ['Programming requests', notes || 'none']];
     title = 'Rental request'; subject = 'Rental request: ' + (robot || 'robot') + (date ? ', ' + date : '') + (place ? ', ' + place : '');
   }
-  const html = '<p><b>' + esc(title) + '</b> from Almost Human, the ETL Robots building.</p>' +
+  const html = '<p><b>' + esc(title) + '</b> from the Almost Human Shop, the ETL Robots building.</p>' +
     '<table cellpadding="4" style="border-collapse:collapse;font-family:system-ui,sans-serif;font-size:15px">' +
     rows.map(([k, v]) => '<tr><td style="color:#666;vertical-align:top;padding-right:12px">' + esc(k) + '</td><td>' + esc(v).replace(/\n/g, '<br>') + '</td></tr>').join('') +
     '</table><p style="color:#777;font-size:12px">Reply to this email to answer them. The same entry is also kept in Netlify Forms.</p>';
