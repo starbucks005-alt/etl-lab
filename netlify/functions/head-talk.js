@@ -33,6 +33,8 @@ let ROBOTS = [];
 try { const r = require('../../al-panel/robots.json'); ROBOTS = Array.isArray(r.robots) ? r.robots : []; } catch (_) {}
 /* 2026-12-12, Dr. O: a Christmas Bear for one evening. Its own file, so no other page or Pi lists it; family details come from a private Netlify setting, never this file. */
 try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object.assign({}, b.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(b.robots) ? b.robots : []); } catch (_) {}
+/* 2026-12-16, Dr. O: the twins know her family. The notes are a private Netlify setting, never this file. */
+['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_env: 'TWINS_FAMILY_NOTES' }) }); });
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
