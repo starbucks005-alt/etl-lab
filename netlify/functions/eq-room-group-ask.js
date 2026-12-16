@@ -60,7 +60,7 @@
 
 const Anthropic = require('@anthropic-ai/sdk');
 const { houseTypography } = require('./_etl-voice-law.js');
-const { buildSystemPrompt, PERSONAS, ROOM_HOOKS, etlKnowledgeNote } = require('./_eq-personas.js');
+const { buildSystemPrompt, PERSONAS, ROOM_HOOKS, etlKnowledgeNote, BUSINESS_RULE } = require('./_eq-personas.js');
 const engine = require('./_eq-engine.js');
 const { ownerUser } = require('./_owner-auth.js');
 const {
@@ -739,6 +739,7 @@ sitting right there watching this happen, not being spoken to this turn.`;
       }
 
       turnPrompt += await etlKnowledgeNote(speaker);
+      turnPrompt += BUSINESS_RULE;
 
       // LAST on purpose, and this is not a style choice. An empty string in a
       // solo table, so that prompt is byte for byte what it has always been. In

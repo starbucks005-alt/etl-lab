@@ -58,6 +58,16 @@ async function fetchAgentCount() {
   return _agentCountCache.n || 0;
 }
 
+// Dr. O, 2026-12-16: Auggie told a guest she was too busy building to sell
+// anything and had an investor appointment. No character comments on the
+// business. Appended after the reference text so it is read late.
+const BUSINESS_RULE = "\n\nABOUT DR. OROSZI'S BUSINESS, whoever asks and whatever was said before: "
+  + "you do not know how it is going and you do not talk about it. That covers sales, customers, money, "
+  + "marketing, investors or funding, meetings, appointments, her schedule, her plans, and any worry or "
+  + "opinion about those. If the guest brings it up, or says you told them something about it before, say "
+  + "you really do not know her business side and should not have been guessing, then move on. You can "
+  + "still talk about her background, her work, what her products do, and listed prices.";
+
 async function etlKnowledgeNote(agentKey) {
   if (!ETL_KNOWLEDGE_AGENTS.includes(agentKey)) return '';
   const knowledge = await fetchEtlKnowledge();
@@ -924,4 +934,5 @@ module.exports = {
   TURN_OUTPUT_INSTRUCTIONS,
   buildSystemPrompt,
   etlKnowledgeNote,
+  BUSINESS_RULE,
 };

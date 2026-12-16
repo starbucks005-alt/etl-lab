@@ -15,7 +15,7 @@
 
 const Anthropic = require('@anthropic-ai/sdk');
 const { houseTypography } = require('./_etl-voice-law.js');
-const { buildSystemPrompt, etlKnowledgeNote } = require('./_eq-personas.js');
+const { buildSystemPrompt, etlKnowledgeNote, BUSINESS_RULE } = require('./_eq-personas.js');
 const engine = require('./_eq-engine.js');
 const { ownerUser } = require('./_owner-auth.js');
 const { getStore, connectLambda } = require('@netlify/blobs');
@@ -574,6 +574,7 @@ exports.handler = async function (event) {
   };
   const skill = SEARCH_SKILLS[agentKey] || null;
   if (skill) turnPrompt += '\n\n' + skill.line;
+  turnPrompt += BUSINESS_RULE;
   const searchTool = skill ? { type: 'web_search_20250305', name: 'web_search', max_uses: 2 } : null;
   if (searchTool && skill.domains) searchTool.allowed_domains = skill.domains;
   const turnTools = skill ? [searchTool, TURN_TOOL] : [TURN_TOOL];
