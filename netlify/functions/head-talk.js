@@ -33,8 +33,8 @@ let ROBOTS = [];
 try { const r = require('../../al-panel/robots.json'); ROBOTS = Array.isArray(r.robots) ? r.robots : []; } catch (_) {}
 /* 2026-12-12, Dr. O: a Christmas Bear for one evening. Its own file, so no other page or Pi lists it; family details come from a private Netlify setting, never this file. */
 try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object.assign({}, b.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(b.robots) ? b.robots : []); } catch (_) {}
-/* 2026-12-16, Dr. O: the twins know her family. The notes are a private Netlify setting, never this file. */
-['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_env: 'TWINS_FAMILY_NOTES' }) }); });
+/* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
+['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
@@ -170,6 +170,10 @@ const familyFrom = (event, entry) => {
   const h = (event && event.headers) || {};
   const raw = h['x-family'] || h['X-Family'] || '';
   try { return decodeURIComponent(String(raw)).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 1500); } catch (_) { return ''; }
+};
+const familyKept = async (store, entry) => {
+  if (!entry || !entry.family_blob) return '';
+  try { return String((await store.get(entry.family_blob, { type: 'text' })) || '').trim().slice(0, 1500); } catch (_) { return ''; }
 };
 function systemPrompt(entry, extra) {
   const family = (entry.family_env ? String(process.env[entry.family_env] || '').trim() : '') || String(extra || '').trim();
@@ -375,7 +379,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
   try {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
-    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
+    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
     if (!buf || !buf.length) throw new Error('empty_voice');
@@ -449,7 +453,7 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, familyFrom(event, entry)), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
