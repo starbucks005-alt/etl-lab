@@ -940,7 +940,24 @@ function buildOwnerContextBlock(ownerCfg, isJen) {
    on it"), so steering is not enough. This pair guarantees no buyer ever reads
    "Ms. Terry": resolve their address form, then scrub Terry/Oroszi out of every
    outgoing reply for a non-Terry studio. Terry's own studio is left untouched. */
+/* WHO IS TALKING IS DECIDED BY THE SIGN-IN, never by the name the browser sends.
+   Until 2026-12-16 a missing owner_name meant "this is Dr. O", and every signed-in
+   studio was handed her private morning brief. Absence must resolve to buyer.
+   body._buyer is set by the server only; anything the client sent is overwritten. */
+function markBuyer(body, auth) {
+  const { OWNER_EMAIL } = require('./_owner-auth.js');
+  const signedInAsOwner = !!(auth && auth.user) && String(auth.user.email || '').toLowerCase() === OWNER_EMAIL;
+  const name = String((body && body.owner_name) || '');
+  body._buyer = !signedInAsOwner || !(name === '' || name === 'Dr. Terry Oroszi');
+  if (!signedInAsOwner) {
+    if (/oroszi|\bterry\b/i.test(name)) body.owner_name = '';
+    if (/terry/i.test(String(body.owner_address_form || ''))) body.owner_address_form = '';
+  }
+  return body;
+}
+
 function isTerryOwner(body) {
+  if (body && body._buyer) return false;
   const name = (body && body.owner_name) || '';
   return !name || name === 'Dr. Terry Oroszi';
 }
@@ -949,6 +966,7 @@ function ownerAddressForm(body) {
   const explicit = (body && body.owner_address_form) || '';
   if (explicit) return explicit;
   const name = (body && body.owner_name) || '';
+  if (body && body._buyer && !name) return 'boss';
   if (!name || name === 'Dr. Terry Oroszi') return 'Ms. Terry';
   if (/^dr\.?\s/i.test(name))   return 'Dr. ' + name.trim().split(/\s+/).pop();
   if (/^prof\.?\s/i.test(name)) return 'Prof. ' + name.trim().split(/\s+/).pop();
@@ -1148,10 +1166,11 @@ async function markIntrosDone(event, userId, names) {
    recorded for Ms. Terry this morning. Without this, his chat-self has
    no continuity with his brief-self and gets caught flat-footed when she
    references something from the brief. */
-async function loadTodaysBriefTranscript(event) {
+async function loadTodaysBriefTranscript(event, keyPfx) {
   try { connectLambda(event); } catch (_) {}
   try {
-    const meta = await getStore('auggie_briefs_meta').get('latest', { type: 'json' });
+    // '' is Dr. O's own brief. Everyone else reads only their own namespace.
+    const meta = await getStore('auggie_briefs_meta').get(keyPfx + 'latest', { type: 'json' });
     if (!meta || !meta.transcript) return null;
     return {
       transcript: String(meta.transcript).slice(0, 2500),
@@ -1197,6 +1216,7 @@ const rawHandler = async (event) => {
     : null;
   const isJen = personaId === 'jen_lopez';
   const personaName = isJen ? 'Jen' : 'Auggie';
+  markBuyer(body, auth);
   // images: optional array of { mediaType, base64 }. Sent inline to Anthropic
   // as image content blocks. Most common use: Terry pastes a calendar
   // screenshot and asks Auggie to read it.
@@ -1783,7 +1803,7 @@ const rawHandler = async (event) => {
   //       each Specialist exactly once, then marks them as done.
   const userId = (auth.user && auth.user.id) || 'default';
   const [briefData, pendingIntros, paLabel, hiredStaff, paContactsData, paInbox] = await Promise.all([
-    loadTodaysBriefTranscript(event),
+    loadTodaysBriefTranscript(event, body._buyer ? 'u/' + userId + '/' : ''),
     getPendingIntros(event, userId),
     loadPaLabel(event, userId),
     staffNamesFromClient ? Promise.resolve(staffNamesFromClient) : loadHiredStaff(event, userId),
@@ -1821,15 +1841,18 @@ const rawHandler = async (event) => {
   // Inject dynamic owner context (overrides Terry-specific defaults for non-Terry buyers)
   systemPrompt += buildOwnerContextBlock(
     {
-      owner_name: body.owner_name || null,
+      owner_name: body.owner_name || (body._buyer ? 'a studio owner whose name you do not have yet' : null),
       company_name: body.company_name || null,
       owner_context: body.owner_context || null,
       owner_site: body.owner_site || null,
-      owner_address_form: body.owner_address_form || null,
+      owner_address_form: body.owner_address_form || (body._buyer && !body.owner_name ? 'boss' : null),
       owner_honorific: body.owner_honorific || null,
     },
     isJen
   );
+  if (body._buyer) {
+    systemPrompt += '\n\nDR. OROSZI\'S BUSINESS: you know nothing about the sales, workload, schedule, money or plans of Dr. Terry Oroszi or of whoever made this studio. Never comment on them. If asked, say you do not know.';
+  }
   // YOUR TEAM: the specialists the owner has actually hired. The PA reaches
   // them INTERNALLY (dispatches the work, pulls their output) and never
   // tells the owner to email or Slack a teammate. If the owner names a
@@ -1846,9 +1869,10 @@ const rawHandler = async (event) => {
     systemPrompt += '\n\nTITLE OVERRIDE (this owner): your title with her is "' + paLabel.trim() + '". When you state your role or introduce yourself, say you are her ' + paLabel.trim() + ', not "chief of staff". The persona above uses "chief of staff" as a default; this owner configured "' + paLabel.trim() + '", and that wins.';
   }
   if (!isJen && briefData && briefData.transcript) {
-    systemPrompt += '\n\nTODAY\'S MORNING BRIEF YOU RECORDED FOR HER (dateKey ' +
+    const briefIsToday = briefData.dateKey === new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    systemPrompt += '\n\n' + (briefIsToday ? 'TODAY\'S MORNING BRIEF' : 'AN OLDER MORNING BRIEF, NOT FROM TODAY,') + ' YOU RECORDED FOR HER (dateKey ' +
       (briefData.dateKey || 'unknown') + '): "' + briefData.transcript +
-      '". You wrote this for her this morning. If she references anything in it, you remember. Pull threads forward, do not pretend you do not know what she means.';
+      '". You wrote this for her' + (briefIsToday ? ' this morning' : ' on that date, so never present it as current news') + '. If she references anything in it, you remember. Pull threads forward, do not pretend you do not know what she means.';
   }
   if (!isJen && pendingIntros.length > 0) {
     systemPrompt += '\n\nNEW STAFF YOU MUST INTRODUCE TO ' + ownerAddressForm(body).toUpperCase() + ' (do this in your NEXT reply, before addressing their actual question if any, in your voice):\n' +
@@ -2021,6 +2045,9 @@ exports.handler = async (event) => {
   const res = await rawHandler(event);
   let body = {};
   try { body = JSON.parse((event && event.body) || '{}'); } catch (_) {}
+  if (res && res.statusCode === 200) {
+    try { markBuyer(body, await validateRequest(event)); } catch (_) { body._buyer = true; }
+  }
   try {
     if (!isTerryOwner(body) && res && typeof res.body === 'string') {
       const addr = ownerAddressForm(body);
