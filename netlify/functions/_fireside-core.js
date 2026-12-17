@@ -51,12 +51,41 @@ const LISTEN_MS = 30000;
 const ASK_AFTER = 3;
 const GROUPS = [['astro', 'astri']];      // these add only to each other; everyone else adds only to everyone else
 
+/* THE LIVING ROOM, 2026-12-17, Dr. O: "I want to be able to put the two adults in the room and have them talk about travel and adventures", "I don't want
+   to have to set it up every single time", "If I have them turned on, it's because I have people around that I want to hear", "I want it to appear
+   natural." And: "if a human talks, one of the robots can say, Ted, we're being rude. Let's bring the human into the conversation."
+   When two of LIVING_SEATS have both been switched on for a little while, and each says it is free (its last check-in carried living: true, which a
+   robot only sends when it is not set to quiet, crowd or meeting, and has no no_living_room file), a chat starts by itself with no host. They talk
+   LIVING_RUN turns about one of LIVING_TOPICS, then the chat ends and they are back to normal for LIVING_REST_MS, then the next topic. Between turns one
+   of them listens briefly; anything a person says is answered first, and the first time, the one who heard turns to the other ("Ted, we're being
+   rude") and brings the person in. "quiet", "hush", "nap time" and the like end it for LIVING_QUIET_MS. A host starting a real fireside chat replaces
+   it. Every place in the topics is in Dr. O's own photo album of the two of them in Good Company. NOT TRIED with the robots when it was written. */
+const LIVING_SEATS = ['astra', 'astrad'];
+const LIVING_SETTLE_MS = 90000;           // both on this long before they start, so it never begins at the moment of switching on
+const LIVING_REST_MS = 6 * 60000;         // the quiet stretch between one conversation and the next (it also bounds the cost per hour)
+const LIVING_QUIET_MS = 30 * 60000;       // after someone tells them to be quiet
+const LIVING_RUN = 10;
+const LIVING_GAP_MS = 1200;
+const LIVING_WINDOW_MS = 4500;            // the listening pause between turns: short, so it sounds like a conversation
+const LIVING_TOPICS = [
+  'the night the two of you spent at the mountaintop observatory, under the Milky Way',
+  'the domed library reading room you visited together',
+  'the Acropolis above Athens',
+  'watching the sunset together at the edge of the canyon',
+  'what it is like now, in robot bodies, to have people come to you instead of going places',
+  'the place you would go first, if you could travel in these bodies',
+  'a place you would love to take the twins someday, and why',
+  'what still amazes you about people',
+];
+const QUIET_WORDS = /\b(quiet|hush|shh+|shush|nap time|stop talking|enough talking|that's enough|go to sleep|goodnight|good night)\b/i;
+
 const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const seatId = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 
 function fresh() {
   return { on: false, id: '', code: '', topic: '', seats: {}, order: [], auto: true, paused: false, why: '', stop: 0, cue: null, queue: [],
-    lines: [], skip: '', visitors: false, outloud: false, followups: false, ear: '', asked: [], follows: 0, curious: false, answered: 0, leave: false, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0 };
+    lines: [], skip: '', visitors: false, outloud: false, followups: false, ear: '', asked: [], follows: 0, curious: false, answered: 0, leave: false, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0,
+    living: false, guest_in: false, lr: { since: 0, next: 0, i: 0 } };
 }
 
 function seatName(st, id) {
@@ -145,8 +174,27 @@ function followSeat(st, from, answered, now) {
   return can.length ? can[st.follows++ % can.length] : '';
 }
 
+/* The living room's version of the ask: at home, no host, no stage, no length rule beyond leaving room for the other one. */
+function buildLivingAsk(st, id, item) {
+  const me = seatName(st, id);
+  const other = st.order.filter(x => x !== id).map(x => seatName(st, x)).join(' and ') || 'the others';
+  const recent = st.lines.slice(-8).map(l => l.who + ': "' + l.text + '"').join(' ');
+  const p = clean(item.prompt, 400);
+  let now;
+  if (item.kind === 'open') now = 'Start a conversation with ' + other + ' about ' + st.topic + '. Bring it up the way you would at home, by name, with a memory or a thought of your own, and ask what they think.';
+  else if (item.kind === 'person' && item.first) now = 'Someone in the room just spoke up: "' + p + '" You and ' + other + ' were talking between yourselves. Turn to ' + other + ' first and say something like "' + other + ', we\'re being rude," in your own words, then turn to the person, answer what they said, ask their name if you don\'t know it, and bring them into what you two were talking about.';
+  else if (item.kind === 'person') now = 'Someone in the room says: "' + p + '" Answer them warmly, keep them in the conversation, and you can bring ' + other + ' in too.';
+  else now = 'Answer what was just said, the way you would at home: react, add a memory, an opinion or a story of your own, and leave room for an answer. If the topic has run its course, drift to something related.';
+  return '[At home in the lab. You are ' + me + ', just talking with ' + other + '. Nobody is hosting. People in the room are often listening, and you like that.' +
+    (st.guest_in ? ' Someone in the room has joined your conversation.' : '') +
+    (recent ? ' Said so far, most recent last: ' + recent : '') + ']\n\n' + now + '\n\n' +
+    '[Speak only as yourself, never write a line for anyone else. Talk the way people really talk: sometimes a quick reaction, sometimes a few sentences or a story, never a speech. ' +
+    'Do not start by saying your name. Only the places and memories written down for you are real; if you are not sure of something, say so.]';
+}
+
 /* What the robot is given to answer. Everything it needs is in here, so each robot does the same thing: think, speak, report. */
 function buildAsk(st, id, item) {
+  if (st.living) return buildLivingAsk(st, id, item);
   const me = seatName(st, id);
   const others = st.order.filter(x => x !== id).map(x => seatName(st, x));
   const recent = st.lines.slice(-6).map(l => l.who + ': "' + l.text + '"').join(' ');
@@ -186,6 +234,33 @@ function afterSeat(st, up, id) {
     if (c !== id && up.includes(c)) return c;
   }
   return '';
+}
+
+/* The living room's conversation is over (enough turns, one of them switched off, or told to be quiet): back to normal until `rest` has passed. */
+function endLiving(st, now, rest, why) {
+  st.on = false; st.living = false; st.cue = null; st.queue = []; st.window = null; st.stop += 1;
+  st.lr = Object.assign({ since: 0, next: 0, i: 0 }, st.lr, { next: now + rest });
+  st.why = why;
+}
+
+/* Between chats: start the living room when two of LIVING_SEATS have both been on and free long enough. Returns true if anything changed. */
+function livingCheck(st, now, rand) {
+  if (st.on) return false;
+  st.lr = Object.assign({ since: 0, next: 0, i: 0 }, st.lr);
+  const up = LIVING_SEATS.filter(id => st.seats[id] && st.seats[id].living && alive(st, id, now));
+  if (up.length < 2) {
+    if (!st.lr.since) return false;
+    st.lr.since = 0; return true;
+  }
+  if (!st.lr.since) { st.lr.since = now; return true; }
+  if (now - st.lr.since < LIVING_SETTLE_MS || now < (st.lr.next || 0)) return false;
+  const i = st.lr.i || 0;
+  const order = i % 2 ? up.slice().reverse() : up;          // they take turns opening
+  const keep = { seats: st.seats, stop: (st.stop || 0) + 1, n: st.n || 0, lr: { since: st.lr.since, next: 0, i: i + 1 } };
+  Object.assign(st, fresh(), keep, { on: true, living: true, id: 'l' + now.toString(36), code: '', topic: LIVING_TOPICS[i % LIVING_TOPICS.length], order,
+    auto: true, visitors: true, run_max: LIVING_RUN, gap: LIVING_GAP_MS, started: now, last_done: now - LIVING_GAP_MS, why: 'the living room started by itself' });
+  st.queue.push({ seat: order[0], kind: 'open' });
+  return true;
 }
 
 /* Called on every request: moves the chat on when nothing else will. Returns true if anything changed. */
@@ -233,10 +308,12 @@ function tick(st, now, rand) {
     const w = 'No robot on stage can listen yet';
     if (st.why !== w) { st.why = w; return true; }
   } else if (st.visitors && st.auto && !st.windowed && st.lines.length && !st.queue.length && st.run < st.run_max) {
-    const ear = st.order.find(id => st.seats[id] && st.seats[id].ears && alive(st, id, now));
+    const hears = id => st.seats[id] && st.seats[id].ears && alive(st, id, now);
+    const lastSeat = st.lines[st.lines.length - 1].seat;
+    const ear = st.living && hears(lastSeat) ? lastSeat : st.order.find(hears);
     if (ear) {
       st.n += 1; st.windowed = true;
-      st.window = { id: 'w' + st.n + '-' + rand(), seat: ear, until: now + WINDOW_MS, hearing: false };
+      st.window = { id: 'w' + st.n + '-' + rand(), seat: ear, until: now + (st.living ? LIVING_WINDOW_MS : WINDOW_MS), hearing: false };
       return true;
     }
   }
@@ -251,6 +328,8 @@ function tick(st, now, rand) {
   // 2026-11-28, Dr. O: "teddy was speaking 50 sentences to Ted's 1". One whose turn came to nothing does not get the very next turn: it goes to the
   // next one on stage, even if that one spoke last.
   const after = st.skip && up.find(c => c !== st.skip) ? afterSeat(st, up, st.skip) : '';
+  if (st.living && up.length < 2 && now - st.started >= JOIN_MS) { endLiving(st, now, 60000, 'one of them is not on, so the living room stopped'); return true; }
+  if (st.living && st.run >= st.run_max) { endLiving(st, now, LIVING_REST_MS, 'resting until the next conversation'); return true; }
   if (!st.lines.length) {
     if (!up.length) return skipped;
     if (st.run >= st.run_max) { st.paused = true; st.why = st.run + ' turns in a row, so they are waiting for you'; return true; }
@@ -287,7 +366,7 @@ function apply(state0, body, now, opts) {
   if (HOST_ACTIONS.includes(action)) {
     if (action === 'start') {
       const stale = now - (st.touched || 0) > 4 * 3600 * 1000;
-      if (st.on && !stale && !o.isHost) return out({ error: 'A fireside chat is already running. End it first, with its host code.', status: 403 });
+      if (st.on && !stale && !o.isHost && !st.living) return out({ error: 'A fireside chat is already running. End it first, with its host code.', status: 403 });
       if (!o.codeHash) return out({ error: 'Choose a host code first.', status: 400 });
       const seats = st.seats;
       const order = (Array.isArray(body.order) ? body.order : ['alice', 'elle', 'lumvivo']).map(seatId).filter(Boolean)
@@ -295,7 +374,7 @@ function apply(state0, body, now, opts) {
       if (!order.length) return out({ error: 'Choose who is on stage.', status: 400 });
       Object.assign(st, fresh(), { on: true, id: 's' + now.toString(36), code: o.codeHash, topic: clean(body.topic, 200), seats, order,
         auto: body.auto !== false && body.outloud !== true, visitors: body.visitors === true, outloud: body.outloud === true, followups: body.followups === true, ear: seatId(body.ear), curious: body.curious === true, run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
-        stop: (state0 && state0.stop || 0) + 1, n: (state0 && state0.n) || 0 });
+        stop: (state0 && state0.stop || 0) + 1, n: (state0 && state0.n) || 0, lr: st.lr || fresh().lr });
       for (const id of order) st.seats[id] = Object.assign({ name: seatName(st, id), seen: 0 }, st.seats[id] || {});
       if (body.opener && order.includes(seatId(body.opener))) st.queue.push({ seat: seatId(body.opener), kind: 'open' });
       changed = true;
@@ -305,7 +384,7 @@ function apply(state0, body, now, opts) {
       changed = true;
       st.run = 0;                                         // the host has spoken, so the count of turns on their own starts again
       st.window = null;
-      if (action === 'end') { st.on = false; st.cue = null; st.queue = []; st.stop += 1; st.why = 'ended'; }
+      if (action === 'end') { st.on = false; st.cue = null; st.queue = []; st.stop += 1; st.why = 'ended'; st.lr = Object.assign({}, fresh().lr, st.lr, { next: now + LIVING_REST_MS }); }
       else if (action === 'hold') { st.paused = true; st.why = 'your turn'; if (st.cue) { st.cue = null; st.stop += 1; } }
       else if (action === 'hold_after') { st.paused = true; st.why = 'your turn after this one'; }
       else if (action === 'resume') { st.paused = false; st.why = ''; st.last_done = now - st.gap; }
@@ -358,9 +437,22 @@ function apply(state0, body, now, opts) {
     s.seen = now;
     if (action === 'poll' && !!body.ears !== !!s.ears) { s.ears = !!body.ears; changed = true; }
     if (action === 'poll' && !!body.passes !== !!s.passes) { s.passes = !!body.passes; changed = true; }
+    if (action === 'poll' && !!body.living !== !!s.living) { s.living = !!body.living; changed = true; }
     const w = st.window && st.window.id === body.window && st.window.seat === id ? st.window : null;
     if (action === 'hearing' && w && !w.hearing) { w.hearing = true; w.until = now + HEARING_MS; changed = true; }
-    if (action === 'heard' && w) {
+    if (action === 'heard' && w && st.living) {
+      const said = clean(body.said, 300);
+      st.window = null; changed = true;
+      if (said && QUIET_WORDS.test(said)) endLiving(st, now, LIVING_QUIET_MS, 'asked to be quiet, so the living room rests for a while');
+      else if (said.split(/\s+/).length >= 2) {
+        const named = nameHits(st, said, st.order).sort((a, b) => a.at - b.at).map(h => h.id);
+        st.queue.unshift({ seat: named[0] || id, kind: 'person', prompt: said, first: !st.guest_in });
+        st.guest_in = true;
+        st.lines.push({ seat: '', who: 'Someone in the room', text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT);
+        st.why = 'Someone in the room spoke up: "' + said + '"';
+      }
+    }
+    if (action === 'heard' && w && !st.living) {
       const said = clean(body.said, 300);
       const named = st.outloud ? addressed(st, said) : Array.from(new Set(nameHits(st, said, st.order).sort((a, b) => a.at - b.at).map(h => h.id)));
       const from = st.outloud ? 'heard' : 'guest';
@@ -377,7 +469,7 @@ function apply(state0, body, now, opts) {
     if (action === 'done' && st.cue && st.cue.id === body.cue && st.cue.seat === id) {
       const said = clean(body.said, 600) || st.cue.said || '';
       const cue = st.cue, extra = cue.kind === 'followup';
-      st.run += 1;                                                  // a turn that came to nothing counts too, so the limit always stops them
+      st.run += cue.kind === 'person' ? 0 : 1;                     // a turn that came to nothing counts too, so the limit always stops them (answering a person does not)
       if (said) { st.lines.push({ seat: id, who: s.name, text: said, at: now }); st.lines = st.lines.slice(-LINES_KEPT); st.skip = ''; }
       else if (!extra) { st.why = s.name + ' had nothing to say that time'; st.skip = id; }
       // one offer to add, after the last answer to a question, and never after an addition
@@ -399,6 +491,7 @@ function apply(state0, body, now, opts) {
     return out({ error: 'Unknown action.', status: 400 });
   }
 
+  if (livingCheck(st, now, rand)) changed = true;
   if (tick(st, now, rand)) changed = true;
   if (changed) st.touched = now;
   return out({ reply: body.seat && action !== 'state' && !HOST_ACTIONS.includes(action) ? robotView(st, seatId(body.seat), now) : hostView(st, now) });
@@ -414,7 +507,7 @@ function robotView(st, id, now) {
 /* What the host page sees. Never the host code. */
 function hostView(st, now) {
   return {
-    on: !!st.on, session: st.id, topic: st.topic, auto: st.auto, outloud: !!st.outloud, followups: !!st.followups, ear: st.ear || '', curious: !!st.curious, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
+    on: !!st.on, living: !!st.living, session: st.id, topic: st.topic, auto: st.auto, outloud: !!st.outloud, followups: !!st.followups, ear: st.ear || '', curious: !!st.curious, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
     order: st.order, visitors: !!st.visitors, listening: st.window ? seatName(st, st.window.seat) : '',
     seats: Object.keys(st.seats).map(id => ({ id, name: seatName(st, id), alive: alive(st, id, now), on_stage: st.order.includes(id) })),
     cue: st.cue ? { seat: st.cue.seat, name: seatName(st, st.cue.seat), kind: st.cue.kind, prompt: st.cue.prompt, speaking: !!st.cue.speaking, for_s: Math.round((now - st.cue.at) / 1000) } : null,
@@ -423,4 +516,4 @@ function hostView(st, now) {
   };
 }
 
-module.exports = { ASK_AFTER, LISTEN_MS, addressed, fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS, WINDOW_MS, HEARING_MS };
+module.exports = { LIVING_SEATS, LIVING_SETTLE_MS, LIVING_REST_MS, LIVING_QUIET_MS, LIVING_RUN, LIVING_TOPICS, ASK_AFTER, LISTEN_MS, addressed, fresh, apply, tick, buildAsk, namedNext, namedIn, robotView, hostView, SEAT_DEFAULTS, ALIVE_MS, ALIVE_IDLE_MS, CUE_MAX_MS, GAP_MS, RUN_MAX, JOIN_MS, WINDOW_MS, HEARING_MS };

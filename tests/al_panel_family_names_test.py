@@ -57,7 +57,7 @@ class FamilyNames(unittest.TestCase):
         for k in ("astra", "astrad", "astro", "astri"):
             self.assertNotIn("you say you are", P[k]["prompt"])
             self.assertIn("rrect them", P[k]["prompt"])
-        self.assertIn("with contractions", P["astra"]["prompt"])
+        self.assertIn("Use contractions", P["astra"]["prompt"])
         self.assertNotIn("Contractions sparingly", P["astra"]["prompt"])
 
     def test_crowd_mode_at_start(self):

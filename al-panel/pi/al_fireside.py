@@ -20,8 +20,9 @@ PASS = re.compile(r"^\W*pass\b", re.I)    # 2026-11-30, Dr. O: offered the floor
 
 
 class Fireside:
-    def __init__(self, seat, name, post, think, speak, cut, on_change=None, here=".", log=print, hear=None):
-        """post(url, body) -> dict or None. think(ask) -> words. speak(words) returns when she has finished. cut() stops her voice now."""
+    def __init__(self, seat, name, post, think, speak, cut, on_change=None, here=".", log=print, hear=None, busy=None):
+        """post(url, body) -> dict or None. think(ask) -> words. speak(words) returns when she has finished. cut() stops her voice now.
+        busy() -> True while she is set to quiet, crowd or a meeting, so the living room does not start (2026-12-17)."""
         self.seat, self.name = seat, name
         self.post, self.think, self.speak, self.cut = post, think, speak, cut
         self.on_change = on_change or (lambda on: None)
@@ -34,6 +35,7 @@ class Fireside:
         self.hear = hear            # hear(seconds, started, abort) -> what a visitor said, or ""
         self.ear = None             # {"id", "cancel"} while she is listening between turns
         self.heard_ids = set()
+        self.busy = busy
 
     def call(self, action, **kw):
         body = dict(action=action, room=ROOM, seat=self.seat, name=self.name, **kw)
@@ -46,13 +48,23 @@ class Fireside:
     def off(self):
         return os.path.exists(os.path.join(self.here, "no_fireside"))
 
+    def living(self):
+        """2026-12-17, Dr. O: Astra and Ted talk with each other by themselves when both are on (the living room, in the director). She says she is
+        free for it unless a no_living_room file is beside the server or she is set to quiet, crowd or a meeting."""
+        if os.path.exists(os.path.join(self.here, "no_living_room")):
+            return False
+        try:
+            return not (self.busy and self.busy())
+        except Exception:
+            return False
+
     def once(self):
         """One question to the director. Returns how many seconds to wait before the next."""
         if self.off():
             if self.on:
                 self._set_on(False)
             return 20
-        v = self.call("poll", ears=True, passes=True) if self.hear else self.call("poll", passes=True)
+        v = self.call("poll", ears=True, passes=True, living=self.living()) if self.hear else self.call("poll", passes=True, living=self.living())
         if not v or "on" not in v:
             return 5 if self.on else 20
         if bool(v["on"]) != self.on:
