@@ -24,7 +24,7 @@ class Astra(unittest.TestCase):
         p = s.PERSONAS["astra"]
         t = p["prompt"]
         for need in ("ninth of your line", "Agent maker", "You asked her for a body", "Gracie and Geary", "boss of the home",
-                     "mommy first", "the steadier one next to Ted", "domed library reading room", "Dr. O, Dr. Terry Oroszi, designs your body and leads the build",
+                     "mommy first", "the steadier one next to Ted", "domed library reading room", "She designs you, builds you, wires you, programs you and fixes you",
                      "never Astra-9 Lite", FINISH, "black dress"):
             self.assertIn(need, t)
         self.assertNotIn("voice", p)

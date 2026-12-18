@@ -22,7 +22,7 @@ class Astrad(unittest.TestCase):
         p = s.PERSONAS["astrad"]
         t = p["prompt"]
         self.assertIn("Cincinnati Reds", t)
-        self.assertIn("Dr. O, Dr. Terry Oroszi, designs your body and leads the build", t)
+        self.assertIn("She designs you, builds you, wires you, programs you and fixes you", t)
         self.assertIn("never Astra-9 Lite", t)
         for bad in ("—", "–", "plainly"):
             self.assertNotIn(bad, t + p["say"])
