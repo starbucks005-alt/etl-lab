@@ -1462,7 +1462,8 @@ def _azure_robot_voice():
     try:
         with open(AZURE_FILE) as f:
             v = str(json.load(f).get("tts_voice") or "")
-        return v if re.fullmatch(r"[a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+Neural", v) else None
+        # 2026-12-17: Astra's voice is hu-HU-Lilla:MAI-Voice-2-Flash. Only names ending in Neural were taken, so she spoke in the standard voice.
+        return v if re.fullmatch(r"[a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+(Neural|:[A-Za-z0-9._-]+)", v) else None
     except (OSError, ValueError, AttributeError):
         return None
 
