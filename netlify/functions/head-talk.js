@@ -417,7 +417,7 @@ const RADIO_CALL = new RegExp("\\b(?:call|ring|radio|phone|talk to|talk with|spe
 const RADIO_NOT = /\b(?:don['\u2019]?t|do not|not)\s+(?:call|ring|talk|speak)\b/i;
 const RADIO_END = /\bover (?:and|&|an|in) out\b|\bbye\b|\bgood\s?bye\b|\bhang up\b|\b(?:big|old|grandpa|grown[\s-]?up) yoda\b/i;
 async function radioLine(text, voiceId, deps, store) {
-  const id = 'radio-' + require('crypto').createHash('sha256').update(voiceId + '|' + text).digest('hex').slice(0, 24);
+  const id = 'radio-' + require('crypto').createHash('sha256').update([voiceId, deps.voiceModel || '', JSON.stringify(deps.voiceSettings || ''), text].join('|')).digest('hex').slice(0, 24);
   try { const k = await store.get(id, { type: 'arrayBuffer' }); if (k && k.byteLength > 2000) return Buffer.from(k); } catch (_) {}
   const buf = await (deps.speak || elevenPcm)(sayable(text), voiceId, deps);
   if (!buf || !buf.length) throw new Error('empty_voice');
@@ -537,6 +537,7 @@ exports.handler = async (event, deps = {}) => {
   const entry = personas[robot];
   const voiceId = voiceFor(robot, deps.robots || ROBOTS);
   if (!entry || !entry.prompt || !voiceId) return json(404, { error: 'unknown_robot' });
+  if (entry.voice_model) deps = Object.assign({}, deps, { voiceModel: entry.voice_model, voiceSettings: entry.voice_settings });
 
   if (q.line) return await gameLine(event, deps, robot, voiceId, String(q.line));
   if (q.peers) return await peers(event, deps);
@@ -594,17 +595,18 @@ exports.handler = async (event, deps = {}) => {
     if (volume) return doIt(volume, heard);
     if (entry.radio) {
       const r = entry.radio;
+      const babyDeps = Object.assign({}, deps, { voiceSettings: r.voice_settings || deps.voiceSettings });      // big Yoda's slow pace is his alone
       const call = await keptGet(robot + '-radio', deps, store);
       const on = !!(call && call.on && now.getTime() < Number(call.until || 0));
       const stay = (buf) => (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + FORGET_MS;
       if (on && RADIO_END.test(heard)) {
-        const [bye, back] = await Promise.all([radioLine(r.bye_line, r.voice_id, deps, store), radioLine(r.back_line, voiceId, deps, store)]);
+        const [bye, back] = await Promise.all([radioLine(r.bye_line, r.voice_id, babyDeps, store), radioLine(r.back_line, voiceId, deps, store)]);
         await keptSet(robot + '-radio', { on: false }, now, deps, store);
         await rememberSaid(robot, r.bye_line + ' ' + r.back_line, deps, store);
         return sound(Buffer.concat([radioSound.overRadio(bye), radioSound.shut(), back]), heard, r.bye_line + ' ' + r.back_line);
       }
       if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard)) {
-        const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, deps, store)]);
+        const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, babyDeps, store)]);
         const buf = Buffer.concat([calling, radioSound.open(), radioSound.overRadio(hello), radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: [{ role: 'user', text: 'Big Yoda has just called you on the radio.' }, { role: 'assistant', text: r.hello_line }] }, now, deps, store);
         await rememberSaid(robot, r.call_line + ' ' + r.hello_line, deps, store);
@@ -621,7 +623,7 @@ exports.handler = async (event, deps = {}) => {
         const sys = systemPrompt({ prompt: r.prompt }, familyFrom(event, entry)) + ' Most important of all: you are Grogu, the baby, so answer with only two or three tiny bits of one to four words each.';
         const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(sys, messages), r.max_chars), r.max_chars));
         if (!said) return quiet('nothing_left', heard);
-        const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, deps);
+        const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, babyDeps);
         if (!voice || !voice.length) throw new Error('empty_voice');
         const buf = Buffer.concat([radioSound.overRadio(voice), radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: messages.concat([{ role: 'assistant', text: said }]) }, now, deps, store);

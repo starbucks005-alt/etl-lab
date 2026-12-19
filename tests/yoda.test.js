@@ -41,6 +41,21 @@ const gc = require('../netlify/functions/_gc-config.js');
   asked = 0; await turn("Christmas Bear, I'm scared", 'christmas-bear');
   assert.strictEqual(asked, 1, 'every other robot answers as before');
   assert.ok(_test.systemPrompt(entry, 'x').endsWith(entry.reminder), 'his way of talking is the last thing he is told');
+  // his voice is asked for in the model that keeps the accent; every other robot's voice is asked for as before
+  {
+    const bodies = [];
+    const fetchFn = async (u, o) => { bodies.push([String(u), JSON.parse(o.body)]); return { ok: true, arrayBuffer: async () => Buffer.alloc(4000, 3) }; };
+    const real = (robot, heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
+      { env: { ELEVENLABS_API_KEY: 'x' }, fetchFn, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store: { get: async () => null, set: async () => {}, setJSON: async () => {} }, saved: {}, saidStore: { get: async () => null, set: async () => {} },
+        companyStore: { get: async () => null, set: async () => {} }, now: () => new Date('2026-12-20T15:00:00Z'), listen: async () => heard, ask: async () => 'Hmm. Glad, I am.' });
+    assert.strictEqual((await real('yoda', 'hello')).statusCode, 200);
+    assert.strictEqual((await real('yoda', 'call Grogu')).statusCode, 200);
+    assert.strictEqual(bodies.length, 3);
+    for (const [, b] of bodies) { assert.strictEqual(b.model_id, 'eleven_multilingual_v2'); assert.strictEqual(b.voice_settings.style, 0); }
+    for (const [u, b] of bodies) assert.strictEqual(b.voice_settings.speed, u.includes('IkOjqBJm9mcWvJ4XyuaB') ? 0.88 : undefined, 'only big Yoda speaks slowly');
+    bodies.length = 0; await real('christmas-bear', 'Christmas Bear, hello');
+    assert.strictEqual(bodies[0][1].model_id, 'eleven_turbo_v2_5'); assert.strictEqual(bodies[0][1].voice_settings.style, 0.15);
+  }
   // the walkie-talkie
   const radio = entry.radio, BABY = 'S5XhR0926m1xwbALI8U4', BIG = 'IkOjqBJm9mcWvJ4XyuaB';
   const saidOf = (x) => decodeURIComponent(x.headers['X-Said'] || '');

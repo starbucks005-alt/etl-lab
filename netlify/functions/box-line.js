@@ -24,7 +24,8 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
 
 /* The same call _eleven.js makes, asking for raw 16 kHz sound instead of mp3. */
-async function elevenPcm(text, voiceId, { fetchFn = fetch, env = process.env } = {}) {
+/* 2026-12-19, Dr. O: Yoda's voice is not British in ElevenLabs, but was from here. The fast model can bend a made voice's accent, so a caller may name another model and settings. */
+async function elevenPcm(text, voiceId, { fetchFn = fetch, env = process.env, voiceModel, voiceSettings } = {}) {
   /* A voice id like azure:en-GB-Ada:DragonHDLatestNeural (Kit) is spoken by Azure, asked for the same raw 16 kHz sound. The key is in the private record or the environment, as for the website. */
   const azure = azureVoiceName(voiceId);
   if (azure) {
@@ -38,7 +39,7 @@ async function elevenPcm(text, voiceId, { fetchFn = fetch, env = process.env } =
   const r = await fetchFn('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(String(voiceId).trim()) + '?output_format=pcm_16000', {
     method: 'POST',
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'application/octet-stream' },
-    body: JSON.stringify({ text: String(text).slice(0, 600), model_id: MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } }),
+    body: JSON.stringify({ text: String(text).slice(0, 600), model_id: voiceModel || MODEL, voice_settings: voiceSettings || { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } }),
   });
   if (!r.ok) throw new Error('eleven_' + r.status);
   return Buffer.from(await r.arrayBuffer());
