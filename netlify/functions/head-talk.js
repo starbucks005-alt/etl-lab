@@ -595,7 +595,7 @@ exports.handler = async (event, deps = {}) => {
     if (volume) return doIt(volume, heard);
     if (entry.radio) {
       const r = entry.radio;
-      const babyDeps = Object.assign({}, deps, { voiceSettings: r.voice_settings || deps.voiceSettings });      // big Yoda's slow pace is his alone
+      const babyDeps = Object.assign({}, deps, { voiceSettings: r.voice_settings || deps.voiceSettings });      // each has his own voice settings
       const call = await keptGet(robot + '-radio', deps, store);
       const on = !!(call && call.on && now.getTime() < Number(call.until || 0));
       const stay = (buf) => (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + FORGET_MS;
@@ -603,11 +603,11 @@ exports.handler = async (event, deps = {}) => {
         const [bye, back] = await Promise.all([radioLine(r.bye_line, r.voice_id, babyDeps, store), radioLine(r.back_line, voiceId, deps, store)]);
         await keptSet(robot + '-radio', { on: false }, now, deps, store);
         await rememberSaid(robot, r.bye_line + ' ' + r.back_line, deps, store);
-        return sound(Buffer.concat([radioSound.overRadio(bye), radioSound.shut(), back]), heard, r.bye_line + ' ' + r.back_line);
+        return sound(Buffer.concat([bye, radioSound.shut(), back]), heard, r.bye_line + ' ' + r.back_line);
       }
       if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard)) {
         const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, babyDeps, store)]);
-        const buf = Buffer.concat([calling, radioSound.open(), radioSound.overRadio(hello), radioSound.over()]);
+        const buf = Buffer.concat([calling, radioSound.open(), hello, radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: [{ role: 'user', text: 'Big Yoda has just called you on the radio.' }, { role: 'assistant', text: r.hello_line }] }, now, deps, store);
         await rememberSaid(robot, r.call_line + ' ' + r.hello_line, deps, store);
         return sound(buf, heard, r.call_line + ' ' + r.hello_line);
@@ -625,7 +625,7 @@ exports.handler = async (event, deps = {}) => {
         if (!said) return quiet('nothing_left', heard);
         const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, babyDeps);
         if (!voice || !voice.length) throw new Error('empty_voice');
-        const buf = Buffer.concat([radioSound.overRadio(voice), radioSound.over()]);
+        const buf = Buffer.concat([voice, radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: messages.concat([{ role: 'assistant', text: said }]) }, now, deps, store);
         await rememberSaid(robot, said, deps, store);
         try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}

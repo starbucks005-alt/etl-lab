@@ -20,20 +20,8 @@ function beep(ms, hz = 1050, level = 3600) {
   for (let i = 0; i < n; i++) f[i] = Math.sin(2 * Math.PI * hz * i / RATE) * level * Math.min(1, i / edge, (n - 1 - i) / edge);
   return toBuf(f);
 }
-/* a voice heard over a small radio: less deep and less sharp, mixed with the clean voice so every word stays easy to hear */
-function overRadio(pcm) {
-  const n = Math.floor((pcm || '').length / 2), f = new Float64Array(n);
-  const hp = Math.exp(-2 * Math.PI * 350 / RATE), lp = 1 - Math.exp(-2 * Math.PI * 3000 / RATE);
-  let px = 0, h = 0, l = 0;
-  for (let i = 0; i < n; i++) {
-    const x = pcm.readInt16LE(i * 2);
-    h = hp * (h + x - px); px = x;
-    l += lp * (h - l);
-    f[i] = x * 0.4 + 20000 * Math.tanh(l * 1.3 / 20000) * 0.6;
-  }
-  return toBuf(f);
-}
+/* Grogu's own voice is never filtered: Dr. O, 2026-12-19, wants it 100% as she made it. Only the sounds before and after him are the radio. */
 const open = () => Buffer.concat([silence(150), crackle(420), beep(130), silence(160)]);
 const shut = () => Buffer.concat([silence(80), crackle(380), silence(160)]);
 const over = () => Buffer.concat([silence(90), beep(90, 1250, 2400)]);      // the little beep after Baby Yoda speaks: your turn
-module.exports = { crackle, beep, overRadio, open, shut, over, silence };
+module.exports = { crackle, beep, open, shut, over, silence };

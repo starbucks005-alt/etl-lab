@@ -52,7 +52,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     assert.strictEqual((await real('yoda', 'call Grogu')).statusCode, 200);
     assert.strictEqual(bodies.length, 3);
     for (const [, b] of bodies) { assert.strictEqual(b.model_id, 'eleven_multilingual_v2'); assert.strictEqual(b.voice_settings.style, 0); }
-    for (const [u, b] of bodies) assert.strictEqual(b.voice_settings.speed, u.includes('IkOjqBJm9mcWvJ4XyuaB') ? 0.88 : undefined, 'only big Yoda speaks slowly');
+    for (const [, b] of bodies) { assert.strictEqual(b.voice_settings.similarity_boost, 1, 'Dr. O: 100%, no drift'); assert.strictEqual(b.voice_settings.speed, undefined, 'at the pace she made'); }
     bodies.length = 0; await real('christmas-bear', 'Christmas Bear, hello');
     assert.strictEqual(bodies[0][1].model_id, 'eleven_turbo_v2_5'); assert.strictEqual(bodies[0][1].voice_settings.style, 0.15);
   }
@@ -72,6 +72,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(Buffer.from(r.body, 'base64').length % 2 === 0);
   voices = []; r = await call("It's me!");
   assert.strictEqual(saidOf(r), 'Yay! Me hungry!'); assert.deepStrictEqual(voices, [BABY]);
+  assert.ok(Buffer.from(r.body, 'base64').subarray(0, 8000).equals(Buffer.alloc(8000, 7)), 'his voice goes out exactly as it was made');
   assert.ok(rsys.startsWith(radio.prompt) && /TEST PLUSHIE NOTE/.test(rsys) && rsys.endsWith('one to four words each.'));
   assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.some((x) => x.text === radio.hello_line), 'he remembers what he said');
   for (let i = 0; i < 6; i++) { await call('more ' + i); assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.length <= 7); }
@@ -91,9 +92,6 @@ const gc = require('../netlify/functions/_gc-config.js');
   for (const h of ['over and out', 'bye bye', 'bye baby yoda']) assert.ok(_test.RADIO_END.test(h), h);
   const snd = require('../netlify/functions/_radio-sound.js');
   const peak = (b) => { let m = 0; for (let i = 0; i + 1 < b.length; i += 2) m = Math.max(m, Math.abs(b.readInt16LE(i))); return m; };
-  const tone = snd.beep(500, 800, 12000);
   assert.ok(peak(snd.open()) > 1000 && peak(snd.open()) < 6000, 'heard, but never startling');
-  assert.ok(peak(snd.overRadio(tone)) > 7000 && peak(snd.overRadio(tone)) < 16000, 'the voice keeps its loudness');
-  assert.strictEqual(snd.overRadio(tone).length, tone.length);
   console.log('yoda: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
