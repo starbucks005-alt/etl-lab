@@ -56,6 +56,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     bodies.length = 0; await real('christmas-bear', 'Christmas Bear, hello');
     assert.strictEqual(bodies[0][1].model_id, 'eleven_turbo_v2_5'); assert.strictEqual(bodies[0][1].voice_settings.style, 0.15);
   }
+  assert.strictEqual(_test.pitchFor('yoda'), 8, 'Dr. O: a little deeper');
   // the walkie-talkie
   const radio = entry.radio, BABY = 'S5XhR0926m1xwbALI8U4', BIG = 'IkOjqBJm9mcWvJ4XyuaB';
   const saidOf = (x) => decodeURIComponent(x.headers['X-Said'] || '');

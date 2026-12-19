@@ -26,6 +26,6 @@
     }
   },
   "robots": [
-    { "id": "yoda", "setup": { "voice": "elevenlabs", "voice_id": "IkOjqBJm9mcWvJ4XyuaB" } }
+    { "id": "yoda", "setup": { "voice": "elevenlabs", "voice_id": "IkOjqBJm9mcWvJ4XyuaB" }, "head": { "pitch_down": 8 } }
   ]
 }
