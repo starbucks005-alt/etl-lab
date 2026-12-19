@@ -73,7 +73,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(Buffer.from(r.body, 'base64').length % 2 === 0);
   voices = []; r = await call("It's me!");
   assert.strictEqual(saidOf(r), 'Yay! Me hungry!'); assert.deepStrictEqual(voices, [BABY]);
-  assert.ok(Buffer.from(r.body, 'base64').subarray(0, 8000).equals(Buffer.alloc(8000, 7)), 'his voice goes out exactly as it was made');
+  { const b = Buffer.from(r.body, 'base64'); for (let i = 0; i < 8000; i += 2) assert.strictEqual(b.readInt16LE(i), Math.round(0x0707 * 0.75), 'his voice as it was made, only less strong'); }
   assert.ok(rsys.startsWith(radio.prompt) && /TEST PLUSHIE NOTE/.test(rsys) && rsys.endsWith('one to four words each.'));
   assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.some((x) => x.text === radio.hello_line), 'he remembers what he said');
   for (let i = 0; i < 6; i++) { await call('more ' + i); assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.length <= 7); }
@@ -81,7 +81,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await call('louder please')).headers['X-Do'], 'volume_up');
   voices = []; r = await call('Over and out!');
   assert.strictEqual(saidOf(r), radio.bye_line + ' ' + radio.back_line);
-  voices = []; await call('that was fun'); assert.deepStrictEqual(voices, [BIG], 'big Yoda is back'); assert.ok(rsys.startsWith(entry.prompt));
+  voices = []; r = await call('that was fun'); assert.strictEqual(Buffer.from(r.body, 'base64').readInt16LE(4000), Math.round(0x0707 * 0.75), 'big Yoda at the same strength'); assert.deepStrictEqual(voices, [BIG], 'big Yoda is back'); assert.ok(rsys.startsWith(entry.prompt));
   voices = []; await call('talk to baby yoda please'); assert.deepStrictEqual(voices, [], 'the set lines are kept, so a second call makes no voice');
   voices = []; r = await call("I'm scared"); assert.strictEqual(saidOf(r), entry.grown_up_line); assert.deepStrictEqual(voices, [BIG]);
   voices = []; await call('hello'); assert.deepStrictEqual(voices, [BIG], 'and big Yoda stays on');

@@ -195,7 +195,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75 };   // 2026-12-12: about as loud as the stories on its card
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
 function soften(pcm, robot, gain) {
   const g = gain || SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
@@ -637,7 +637,8 @@ exports.handler = async (event, deps = {}) => {
     const playOn = !!(playing && playing.on && now.getTime() < Number(playing.until || 0));
     if (entry.radio) {
       const r = entry.radio;
-      const deep = (buf) => lower(buf, pitchFor(robot, deps.robots || ROBOTS));      // big Yoda only
+      const deep = (buf) => soften(lower(buf, pitchFor(robot, deps.robots || ROBOTS)), robot);      // big Yoda only
+      const small = (buf) => soften(buf, robot);      // Grogu: the same strength as big Yoda, and nothing else changed
       const babyDeps = Object.assign({}, deps, { voiceSettings: r.voice_settings || deps.voiceSettings });      // each has his own voice settings
       const call = await keptGet(robot + '-radio', deps, store);
       const on = !!(call && call.on && now.getTime() < Number(call.until || 0));
@@ -646,11 +647,11 @@ exports.handler = async (event, deps = {}) => {
         const [bye, back] = await Promise.all([radioLine(r.bye_line, r.voice_id, babyDeps, store), radioLine(r.back_line, voiceId, deps, store)]);
         await keptSet(robot + '-radio', { on: false }, now, deps, store);
         await rememberSaid(robot, r.bye_line + ' ' + r.back_line, deps, store);
-        return sound(Buffer.concat([bye, radioSound.shut(), deep(back)]), heard, r.bye_line + ' ' + r.back_line);
+        return sound(Buffer.concat([small(bye), radioSound.shut(), deep(back)]), heard, r.bye_line + ' ' + r.back_line);
       }
       if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard) && !(playOn && BARE_BABY.test(heard))) {
         const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, babyDeps, store)]);
-        const buf = Buffer.concat([deep(calling), radioSound.open(), hello, radioSound.over()]);
+        const buf = Buffer.concat([deep(calling), radioSound.open(), small(hello), radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: [{ role: 'user', text: 'Big Yoda has just called you on the radio.' }, { role: 'assistant', text: r.hello_line }] }, now, deps, store);
         await rememberSaid(robot, r.call_line + ' ' + r.hello_line, deps, store);
         return sound(buf, heard, r.call_line + ' ' + r.hello_line);
@@ -668,7 +669,7 @@ exports.handler = async (event, deps = {}) => {
         if (!said) return quiet('nothing_left', heard);
         const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, babyDeps);
         if (!voice || !voice.length) throw new Error('empty_voice');
-        const buf = Buffer.concat([voice, radioSound.over()]);
+        const buf = Buffer.concat([small(voice), radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: messages.concat([{ role: 'assistant', text: said }]) }, now, deps, store);
         await rememberSaid(robot, said, deps, store);
         try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}
