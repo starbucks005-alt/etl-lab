@@ -412,7 +412,7 @@ function scrubNames(said) {
    character: "Yoda, call Baby Yoda" puts that one on, "over and out" or "bye bye" ends the call, and it ends by itself after FORGET_MS with nobody talking. Only one of them
    answers at a time. The call and its few last words are kept together in the same quick place as quiet company, because Blobs can be a minute behind. The four set lines are
    made once and kept, so a call itself costs nothing more than hearing the words. */
-const BABY = "\\bbaby[\\s-]+(?:yoda|yota|yodas|yodo|yoga|yo da)\\b|\\bgrogu\\b";
+const BABY = "\\bbaby[\\s-]+(?:yoda|yota|yodas|yodo|yoga|yo da)\\b|\\b(?:gro|grow|gra)[\\s-]?(?:gu|goo|go|ku)\\b";
 const RADIO_CALL = new RegExp("\\b(?:call|ring|radio|phone|talk to|talk with|speak to|speak with|say hi to|say hello to)\\b[^.!?]{0,30}(?:" + BABY + ")|^\\W*(?:(?:hi|hello|hey)\\W+)?(?:" + BABY + ")\\W*$|\\b(?:use|get|try|turn on)\\b[^.!?]{0,20}\\b(?:radio|walkie[\\s-]*talkie)\\b", 'i');
 const RADIO_NOT = /\b(?:don['\u2019]?t|do not|not)\s+(?:call|ring|talk|speak)\b/i;
 const RADIO_END = /\bover (?:and|&|an|in) out\b|\bbye\b|\bgood\s?bye\b|\bhang up\b|\b(?:big|old|grandpa|grown[\s-]?up) yoda\b/i;
@@ -618,7 +618,7 @@ exports.handler = async (event, deps = {}) => {
         if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
         const messages = (Array.isArray(call.messages) ? call.messages : []).concat([{ role: 'user', text: heard }]).slice(-7);
         while (messages.length && messages[0].role !== 'user') messages.shift();
-        const sys = systemPrompt({ prompt: r.prompt }, familyFrom(event, entry)) + ' Most important of all: you are the baby, so answer with only two or three tiny bits of one to four words each.';
+        const sys = systemPrompt({ prompt: r.prompt }, familyFrom(event, entry)) + ' Most important of all: you are Grogu, the baby, so answer with only two or three tiny bits of one to four words each.';
         const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(sys, messages), r.max_chars), r.max_chars));
         if (!said) return quiet('nothing_left', heard);
         const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, deps);
