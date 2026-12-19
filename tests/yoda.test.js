@@ -11,7 +11,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
   assert.ok(/WHISPER GAME/.test(entry.prompt) && /never has a secret to keep from grown-ups/.test(entry.prompt));
 
-  assert.ok(!/Charlotte|Owen|Abigail|Ravenclaw|Gryffindor|Tenderheart/i.test(raw), 'no family details in the repository');
+  assert.ok(!/Charlotte|Owen|Abigail|Tenderheart|Wish Bear/i.test(raw), 'no family details in the repository');
 
   const KEY = 'k-1234';
   const m = new Map();
@@ -31,7 +31,8 @@ const gc = require('../netlify/functions/_gc-config.js');
     assert.strictEqual(decodeURIComponent(r.headers['X-Said']), entry.grown_up_line, h);
     assert.strictEqual(asked, n, 'no model decides it');
   }
-  for (const h of ['my plushie is scared of the dark', 'he whispered to me', 'what did he say', "I can't hear him, Yoda", 'shh he is whispering', 'tell me a story', 'he told me he loves me', 'I cut the cake']) {
+  assert.ok(/Harry, Ron and Hermione belonged to it/.test(entry.prompt) && /Luna Lovegood belonged to it/.test(entry.prompt), 'he knows both houses');
+  for (const h of ["Yoda, see Owen's Harry Potter plushie", 'my plushie is scared of the dark', 'he whispered to me', 'what did he say', "I can't hear him, Yoda", 'shh he is whispering', 'tell me a story', 'he told me he loves me', 'I cut the cake']) {
     const n = asked; r = await turn(h);
     assert.strictEqual(r.statusCode, 200, h); assert.strictEqual(asked, n + 1, h);
   }
