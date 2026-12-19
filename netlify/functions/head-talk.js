@@ -234,7 +234,7 @@ function systemPrompt(entry, extra) {
     'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
     'If what you hear sounds like the end of one person and the start of another, greet the new person. ' +
     'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.' +
-    PI_RULES.NAME_NOTE + PI_RULES.HOT_QUESTIONS + PI_RULES.NAME_RULE;
+    PI_RULES.NAME_NOTE + PI_RULES.HOT_QUESTIONS + PI_RULES.NAME_RULE + (entry.reminder ? ' ' + entry.reminder : '');      // what must not be lost goes last
 }
 
 /* 2026-11-20, Dr. O: she said "Astri?" so the twins would talk together, and Astro answered and corrected her. Words said TO another robot by name

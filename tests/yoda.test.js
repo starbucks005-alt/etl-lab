@@ -40,6 +40,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await turn('that is too loud')).headers['X-Do'], 'volume_down');
   asked = 0; await turn("Christmas Bear, I'm scared", 'christmas-bear');
   assert.strictEqual(asked, 1, 'every other robot answers as before');
+  assert.ok(_test.systemPrompt(entry, 'x').endsWith(entry.reminder), 'his way of talking is the last thing he is told');
   // the walkie-talkie
   const radio = entry.radio, BABY = 'S5XhR0926m1xwbALI8U4', BIG = 'IkOjqBJm9mcWvJ4XyuaB';
   const saidOf = (x) => decodeURIComponent(x.headers['X-Said'] || '');
