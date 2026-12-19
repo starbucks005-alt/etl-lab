@@ -85,7 +85,7 @@ const seatId = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '').sli
 function fresh() {
   return { on: false, id: '', code: '', topic: '', seats: {}, order: [], auto: true, paused: false, why: '', stop: 0, cue: null, queue: [],
     lines: [], skip: '', visitors: false, outloud: false, followups: false, ear: '', asked: [], follows: 0, curious: false, answered: 0, leave: false, window: null, windowed: false, run: 0, run_max: RUN_MAX, gap: GAP_MS, started: 0, last_done: 0, touched: 0, n: 0,
-    living: false, guest_in: false, lr: { since: 0, next: 0, i: 0 } };
+    living: false, home: false, guest_in: false, lr: { since: 0, next: 0, i: 0 } };
 }
 
 function seatName(st, id) {
@@ -194,7 +194,7 @@ function buildLivingAsk(st, id, item) {
 
 /* What the robot is given to answer. Everything it needs is in here, so each robot does the same thing: think, speak, report. */
 function buildAsk(st, id, item) {
-  if (st.living) return buildLivingAsk(st, id, item);
+  if (st.living || (st.home && (item.kind === 'open' || item.kind === 'turn'))) return buildLivingAsk(st, id, item);      // home: the twins from their own panel, no stage and no host
   const me = seatName(st, id);
   const others = st.order.filter(x => x !== id).map(x => seatName(st, x));
   const recent = st.lines.slice(-6).map(l => l.who + ': "' + l.text + '"').join(' ');
@@ -329,6 +329,12 @@ function tick(st, now, rand) {
   // next one on stage, even if that one spoke last.
   const after = st.skip && up.find(c => c !== st.skip) ? afterSeat(st, up, st.skip) : '';
   if (st.living && up.length < 2 && now - st.started >= JOIN_MS) { endLiving(st, now, 60000, 'one of them is not on, so the living room stopped'); return true; }
+  // 2026-12-19, Dr. O: the twins' panel starts a chat that ends by itself after its turns, so the twins are back to normal with nobody tapping anything
+  if (st.home && (st.run >= st.run_max || (up.length < 2 && now - st.started >= JOIN_MS))) {
+    st.on = false; st.cue = null; st.queue = []; st.window = null; st.stop += 1;
+    st.why = st.run >= st.run_max ? 'they finished their turns' : 'one of them is not connected, so it stopped';
+    return true;
+  }
   if (st.living && st.run >= st.run_max) { endLiving(st, now, LIVING_REST_MS, 'resting until the next conversation'); return true; }
   if (!st.lines.length) {
     if (!up.length) return skipped;
@@ -372,7 +378,7 @@ function apply(state0, body, now, opts) {
       const order = (Array.isArray(body.order) ? body.order : ['alice', 'elle', 'lumvivo']).map(seatId).filter(Boolean)
         .filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
       if (!order.length) return out({ error: 'Choose who is on stage.', status: 400 });
-      Object.assign(st, fresh(), { on: true, id: 's' + now.toString(36), code: o.codeHash, topic: clean(body.topic, 200), seats, order,
+      Object.assign(st, fresh(), { on: true, home: body.home === true, id: 's' + now.toString(36), code: o.codeHash, topic: clean(body.topic, 200), seats, order,
         auto: body.auto !== false && body.outloud !== true, visitors: body.visitors === true, outloud: body.outloud === true, followups: body.followups === true, ear: seatId(body.ear), curious: body.curious === true, run_max: Math.max(2, Math.min(40, Number(body.run_max) || RUN_MAX)), started: now, last_done: now - GAP_MS,
         stop: (state0 && state0.stop || 0) + 1, n: (state0 && state0.n) || 0, lr: st.lr || fresh().lr });
       for (const id of order) st.seats[id] = Object.assign({ name: seatName(st, id), seen: 0 }, st.seats[id] || {});
@@ -501,13 +507,13 @@ function apply(state0, body, now, opts) {
 function robotView(st, id, now) {
   const mine = st.on && st.cue && st.cue.seat === id ? { id: st.cue.id, ask: st.cue.ask } : null;
   const w = st.on && st.window && st.window.seat === id ? { id: st.window.id, ms: Math.max(0, st.window.until - (now || Date.now())) } : null;
-  return { listen: w, on: !!st.on, session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
+  return { listen: w, on: !!st.on, home: !!st.home, topic: st.home ? st.topic : '', session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
 }
 
 /* What the host page sees. Never the host code. */
 function hostView(st, now) {
   return {
-    on: !!st.on, living: !!st.living, session: st.id, topic: st.topic, auto: st.auto, outloud: !!st.outloud, followups: !!st.followups, ear: st.ear || '', curious: !!st.curious, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
+    on: !!st.on, living: !!st.living, home: !!st.home, session: st.id, topic: st.topic, auto: st.auto, outloud: !!st.outloud, followups: !!st.followups, ear: st.ear || '', curious: !!st.curious, paused: !!st.paused, why: st.why, run: st.run, run_max: st.run_max,
     order: st.order, visitors: !!st.visitors, listening: st.window ? seatName(st, st.window.seat) : '',
     seats: Object.keys(st.seats).map(id => ({ id, name: seatName(st, id), alive: alive(st, id, now), on_stage: st.order.includes(id) })),
     cue: st.cue ? { seat: st.cue.seat, name: seatName(st, st.cue.seat), kind: st.cue.kind, prompt: st.cue.prompt, speaking: !!st.cue.speaking, for_s: Math.round((now - st.cue.at) / 1000) } : null,

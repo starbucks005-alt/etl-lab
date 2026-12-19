@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Twin control</title>
+<!-- Twin control, 2026-12-19, Dr. O: "can we make a panel where we have twin control like quiet company and topic and volume for each?" For her phone.
+     It talks to netlify/functions/twin-panel.js. The access code is the box panel's, kept in this browser only. Nothing here loads a program on a board. -->
+<link rel="icon" type="image/png" href="/favicon_etl_512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+  :root{--bg:#f4f3ee;--panel:#fff;--line:#d8d6cc;--ink:#16202b;--text:#3f4d54;--mute:#5d6873;--accent:#2b6f60;--on:#fff;--bad:#b3261e;--dot:#8b95a0;--astri:#a8487c;--astro:#2c62a8}
+  @media (prefers-color-scheme:dark){:root{--bg:#10161d;--panel:#18212b;--line:#34414f;--ink:#eef2f5;--text:#c4ccd3;--mute:#9aa6b2;--accent:#5fc4ab;--on:#0e1620;--bad:#ff8a80;--dot:#6d7883;--astri:#ef9cc6;--astro:#8fbcf2}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Public Sans',system-ui,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+  h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;color:var(--ink);margin:0;line-height:1.2}
+  h1{font-size:2rem} h2{font-size:1.45rem}
+  p{margin:0} .q{color:var(--mute);font-size:.92rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .pair{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px} .pair .card{margin:0}
+  @media(min-width:620px){.pair{grid-template-columns:1fr 1fr}}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .astri h2{color:var(--astri)} .astro h2{color:var(--astro)}
+  .con{display:flex;align-items:center;gap:7px;font-size:.9rem;color:var(--mute)} .con i{width:10px;height:10px;border-radius:50%;background:var(--dot)} .con.on i{background:#3fae6a}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}
+  button,input,select{font:inherit;color:var(--ink)}
+  button{min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+  button[aria-pressed=true],button.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+  button.stop{background:var(--bad);border-color:var(--bad);color:var(--on);font-weight:700}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  label{display:block;font-weight:600;color:var(--ink);margin:14px 0 4px}
+  .vol{display:flex;justify-content:space-between} .vol output{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0}
+  input[type=text],input[type=password],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:.95rem;text-align:left}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px} .row>*{flex:1 1 150px}
+  #now{font-family:Spectral,Georgia,serif;font-size:1.25rem;color:var(--ink);margin-top:12px}
+  #lines p{padding:8px 0;border-top:1px solid var(--line)} #lines b{color:var(--ink)}
+  #msg{position:sticky;bottom:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg)} #msg:empty{display:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Twin control</h1>
+  <form id="lock" class="card" hidden>
+    <label for="key" style="margin-top:0">Access code</label>
+    <p class="q">The same code as your box panel. This browser keeps it.</p>
+    <input id="key" type="password" autocomplete="current-password" style="margin:8px 0">
+    <button class="go" type="submit" style="width:100%">Open</button>
+  </form>
+
+  <div id="app" hidden>
+    <div class="pair" id="twins"></div>
+    <div class="row"><button type="button" id="bothQuiet">Both: quiet company</button><button type="button" id="bothNormal">Both: talk as usual</button></div>
+
+    <section class="card">
+      <h2>Get them talking</h2>
+      <label for="topic">Topic</label>
+      <input id="topic" type="text" maxlength="200" placeholder="Anything you like">
+      <div class="chips" id="ideas"></div>
+      <div class="row">
+        <button type="button" id="surprise">Surprise me</button>
+        <select id="turns" aria-label="How many turns"><option value="4">4 turns</option><option value="6">6 turns</option><option value="8" selected>8 turns</option><option value="12">12 turns</option><option value="16">16 turns</option></select>
+      </div>
+      <div class="row"><button type="button" class="go" id="start">Start talking</button><button type="button" class="stop" id="stop" hidden>Stop now</button></div>
+      <p id="now" role="status"></p>
+      <div id="lines"></div>
+    </section>
+
+    <section class="card">
+      <h2>When people talk to them</h2>
+      <p class="q" id="topicNow" style="margin:6px 0 12px"></p>
+      <div class="row" style="margin:0"><button type="button" id="useTopic">Use the topic above</button><button type="button" id="clearTopic" hidden>Back to their usual things</button></div>
+    </section>
+  </div>
+  <p id="msg" role="alert"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var key = '', data = null, timer = null, sliding = {}, shown = [], busy = 0;
+  try { key = localStorage.getItem('box_key') || ''; } catch (_) {}
+  var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.',
+    did_not_save: 'That did not save. Try again.', store_unavailable: 'The website could not reach its storage. Try again in a minute.' };
+  function say(t) { $('msg').textContent = t || ''; }
+  function lock(t) { $('app').hidden = true; $('lock').hidden = false; say(t || ''); }
+  function call(body) {
+    return fetch('/.netlify/functions/twin-panel', { method: 'POST', headers: { 'content-type': 'application/json', 'x-sun-key': key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .catch(function () { return { ok: false, status: 0, j: {} }; });
+  }
+  function act(body, done) {
+    say(''); busy++;
+    return call(body).then(function (r) {
+      busy--;
+      if (r.ok) { paint(r.j); if (done) say(done); return true; }
+      if (r.status === 401 || r.status === 403) { lock(WORDS[r.j.error]); return false; }
+      if (data) paint(data); else $('lock').hidden = false;
+      say(r.j.detail || WORDS[r.j.error] || 'The website did not answer. Check the Wi-Fi and try again.');
+      return false;
+    });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+
+  function card(t) {
+    var c = el('section', 'card ' + t.id), h = el('div', 'head'), con = el('span', 'con'), seg = el('div', 'seg');
+    h.appendChild(el('h2', '', t.name)); con.id = t.id + '-con'; con.appendChild(el('i')); con.appendChild(el('span')); h.appendChild(con); c.appendChild(h);
+    [['normal', 'Talk as usual', false], ['quiet', 'Quiet company', true]].forEach(function (m) {
+      var b = el('button', '', m[1]); b.type = 'button'; b.id = t.id + '-' + m[0]; b.setAttribute('aria-label', t.name + ': ' + m[1]);
+      b.addEventListener('click', function () { act({ action: 'quiet', robot: t.id, on: m[2] }); }); seg.appendChild(b);
+    });
+    c.appendChild(seg); var n = el('p', 'q'); n.id = t.id + '-note'; c.appendChild(n);
+    var l = el('label', 'vol'); l.htmlFor = t.id + '-vol'; l.appendChild(el('span', '', 'Volume')); var o = el('output'); o.id = t.id + '-out'; l.appendChild(o); c.appendChild(l);
+    var s = el('input'); s.type = 'range'; s.min = 10; s.max = 100; s.step = 5; s.id = t.id + '-vol';
+    s.addEventListener('input', function () { sliding[t.id] = true; o.textContent = s.value; });
+    s.addEventListener('change', function () {
+      var v = Number(s.value); sliding[t.id] = false;
+      act({ action: 'volume', robot: t.id, volume: v }, t.name + '\u2019s next answer will use the new volume.');
+    });
+    c.appendChild(s); return c;
+  }
+  function ideas() {
+    var fresh = data.ideas.filter(function (i) { return data.used.indexOf(i) < 0; });
+    return fresh.length < 5 ? data.ideas.slice() : fresh;
+  }
+  function paint(d) {
+    data = d; $('lock').hidden = true; $('app').hidden = false;
+    if (!$('twins').children.length) d.twins.forEach(function (t) { $('twins').appendChild(card(t)); });
+    d.twins.forEach(function (t) {
+      var con = $(t.id + '-con'); con.className = 'con' + (t.connected ? ' on' : ''); con.lastChild.textContent = t.connected ? 'Connected' : 'Not connected';
+      $(t.id + '-normal').setAttribute('aria-pressed', String(!t.quiet)); $(t.id + '-quiet').setAttribute('aria-pressed', String(t.quiet));
+      $(t.id + '-note').textContent = t.quiet ? 'Answers only to \u201c' + t.name + '\u201d until ' + clock(t.quiet_until) + '.' : 'Chats with everyone.';
+      if (!sliding[t.id]) { $(t.id + '-vol').value = t.volume; $(t.id + '-out').textContent = t.volume; }
+    });
+    if (!shown.length) {
+      shown = ideas().slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5); $('ideas').textContent = '';
+      shown.forEach(function (i) { var b = el('button', '', i); b.type = 'button'; b.addEventListener('click', function () { $('topic').value = i; }); $('ideas').appendChild(b); });
+    }
+    var c = d.chat, on = !!(c && c.on), ours = on && c.ours;
+    $('start').hidden = ours; $('start').disabled = on && !ours; $('stop').hidden = !ours;
+    $('now').textContent = !c ? 'The chat controls are not answering right now.' : on && !ours ? 'A fireside chat is running. End it on the Fireside chat page first.'
+      : ours ? (c.speaking ? (c.speaking === 'Astro' ? 'Teddy' : c.speaking) + ' has the floor' : c.why || (c.run ? 'Thinking' : 'Getting ready')) + ' (' + c.run + ' of ' + c.turns + ' turns)' : c.ours && c.lines.length ? 'Finished: ' + c.topic : '';
+    $('lines').textContent = '';
+    if (c && c.ours) c.lines.forEach(function (x) { var p = el('p'); p.appendChild(el('b', '', x.who + ': ')); p.appendChild(document.createTextNode(x.text)); $('lines').appendChild(p); });
+    $('topicNow').textContent = d.topic_on ? 'They bring up \u201c' + d.topic + '\u201d until ' + clock(d.topic_until) + ' instead of their usual things.' : 'They bring up their usual things.';
+    $('clearTopic').hidden = !d.topic_on;
+    clearTimeout(timer); timer = setTimeout(tick, on ? 2000 : 8000);
+  }
+  function tick() {
+    clearTimeout(timer);
+    if (document.hidden || busy || !key) { timer = setTimeout(tick, 2000); return; }
+    call({ action: 'state' }).then(function (r) {
+      if (busy) { timer = setTimeout(tick, 2000); return; }
+      if (r.ok) paint(r.j); else if (r.status === 401 || r.status === 403) lock(WORDS[r.j.error]); else timer = setTimeout(tick, 8000);
+    });
+  }
+  $('lock').addEventListener('submit', function (e) {
+    e.preventDefault(); key = $('key').value.trim(); if (!key) return;
+    act({ action: 'state' }).then(function (ok) { if (ok) { try { localStorage.setItem('box_key', key); } catch (_) {} } });
+  });
+  $('bothQuiet').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: true }); });
+  $('bothNormal').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: false }); });
+  $('surprise').addEventListener('click', function () { var f = ideas().filter(function (i) { return i !== $('topic').value; }); $('topic').value = f[Math.floor(Math.random() * f.length)]; });
+  $('start').addEventListener('click', function () {
+    if (!$('topic').value.trim()) { say(WORDS.topic_first); return; }
+    if (!data.twins.every(function (t) { return t.connected; })) { say('Both twins need to be connected. After switching on, that can take about 20 seconds.'); return; }
+    $('start').disabled = true; act({ action: 'start', topic: $('topic').value, turns: Number($('turns').value) });
+  });
+  $('stop').addEventListener('click', function () { act({ action: 'stop' }, 'Stopped. If one is in the middle of a sentence, it finishes first.'); });
+  $('useTopic').addEventListener('click', function () { if (!$('topic').value.trim()) { say(WORDS.topic_first); return; } act({ action: 'topic', topic: $('topic').value }); });
+  $('clearTopic').addEventListener('click', function () { act({ action: 'topic', topic: '' }); });
+  if (key) act({ action: 'state' }); else lock();
+})();
+</script>
+</body>
+</html>

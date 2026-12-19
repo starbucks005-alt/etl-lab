@@ -174,8 +174,8 @@ function pitchFor(robotId, robots = ROBOTS) {
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
 const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75 };   // 2026-12-12: about as loud as the stories on its card
-function soften(pcm, robot) {
-  const g = SOFT[robot];
+function soften(pcm, robot, gain) {
+  const g = gain || SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
   const out = Buffer.from(pcm);
   for (let i = 0; i + 1 < out.length; i += 2) out.writeInt16LE(Math.round(out.readInt16LE(i) * g), i);
@@ -325,8 +325,9 @@ function dbCompanyStore(env) {
     },
   };
 }
-async function companyGet(robot, deps, store) {
-  if (!CALLED[robot]) return null;
+const companyGet = (robot, deps, store) => (CALLED[robot] ? keptGet(robot, deps, store) : Promise.resolve(null));
+const companySet = (robot, value, now, deps, store) => keptSet(robot, value, now, deps, store);
+async function keptGet(robot, deps, store) {
   let a = null, b = null;
   const db = deps.companyStore || dbCompanyStore(deps.env);
   if (db) { try { a = await db.get(robot); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
@@ -334,13 +335,29 @@ async function companyGet(robot, deps, store) {
   try { b = await store.get(robot + '-company', { type: 'json' }); } catch (_) {}
   return b && typeof b === 'object' ? b : null;
 }
-async function companySet(robot, value, now, deps, store) {
+async function keptSet(robot, value, now, deps, store) {
   const v = Object.assign({}, value, { at: now.getTime() });
   try { await store.setJSON(robot + '-company', v); } catch (_) {}
   const db = deps.companyStore || dbCompanyStore(deps.env);
   if (db) { try { await db.set(robot, v); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
   return v;
 }
+
+/* THE TWINS' PANEL, 2026-12-19, Dr. O: "can we make a panel where we have twin control like quiet company and topic and volume for each?" Its settings are kept beside
+   quiet company, under one name for both twins: { volume: { astri, astro }, topic, topic_until, used }. The page is al-panel/twin-control.html, and twin-panel.js writes them.
+   Volume is how loud the website makes a live answer (10 to 100; 50 is the strength they have had since 2026-12-01). The lines on their cards are not changed. */
+const PANEL_ID = 'twins-panel';
+const panelGet = async (robot, deps, store) => (CALLED[robot] ? (await keptGet(PANEL_ID, deps, store)) || {} : {});
+const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
+/* Their written selves name these as what they love most, so every talk drifts to them. With a topic set they are left out, unless the topic is one of them. */
+const FAVORITES = [[/\btea part/i, 'tea parties'], [/\bi[\s-]*spy\b/i, 'I Spy'], [/\bTB\b|\bteddy bear/i, 'the teddy bear TB'], [/\bpeekaboo\b/i, 'peekaboo'], [/\bsimon says\b/i, 'Simon says'], [/\bhide and seek\b/i, 'hide and seek']];
+const topicNote = (topic, chat) => {
+  const t = String(topic || '').trim();
+  if (!t) return '';
+  const out = FAVORITES.filter(([re]) => !re.test(t)).map(([, name]) => name);
+  return ' What is on your mind today is: ' + t + '. ' + (chat ? 'Talk about that, and find something new to say or wonder about it each time.' : 'When it is yours to choose what to talk about, choose that. If someone brings up something else, go along with them.') +
+    ' You talk about your usual things all the time, so today do not bring up ' + out.join(', ') + (chat ? '.' : ', unless the person does.');
+};
 
 /* 2026-11-30, Dr. O: "she keeps misunderstanding TB". Speech to text writes Astro's teddy bear's name as PB or BB. For the twins those are read as TB. */
 const fixHeard = (heard, robot) => (robot === 'astro' || robot === 'astri' ? String(heard || '').replace(/\b(?:PB|BB|P\.B\.|B\.B\.)(?![A-Za-z])(?!\s*(?:and|&|n)\s*J)/g, 'TB') : heard);
@@ -445,14 +462,15 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
   const every = Math.max(1, Number(v.every) || (v.on ? 1 : 20));
   const cue = v.on && v.cue && v.cue.id ? v.cue : null;
   if (!cue) return waiting(!!v.on, every);
+  const panel = await panelGet(robot, deps, store);
   try { if (await store.get('fs-' + cue.id, { type: 'json' })) return waiting(true, 1); } catch (_) {}   // this turn was already answered
 
   try {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
-    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
+    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
-    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
+    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
     try { await store.setJSON('fs-' + cue.id, { said }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
@@ -498,7 +516,7 @@ exports.handler = async (event, deps = {}) => {
   try { used = Number(await store.get(robot + '-day-' + day, { type: 'json' })) || 0; } catch (_) {}
   if (used >= (deps.dailyTurns || entry.daily_turns || DAILY_TURNS)) return quiet('day_used', '');
 
-  let company = await companyGet(robot, deps, store);
+  let [company, panel] = await Promise.all([companyGet(robot, deps, store), panelGet(robot, deps, store)]);
   const checked = company && company.day === day ? Number(company.checked) || 0 : 0;
   const inCompany = !!(company && company.on && now.getTime() < Number(company.until || 0));
   if (inCompany && checked >= (deps.companyDayBytes || COMPANY_DAY_BYTES)) return quiet('company_used', '');
@@ -518,7 +536,7 @@ exports.handler = async (event, deps = {}) => {
         await companySet(id, asked.what === 'on' ? Object.assign(kept, { on: true, until: now.getTime() + COMPANY_MS, open: 0 }) : Object.assign(kept, { on: false }), now, deps, store);
       }
       const line = asked.what === 'on' ? COMPANY_ON_LINE : COMPANY_OFF_LINE;
-      const say = soften(lower(await (deps.speak || elevenPcm)(line, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
+      const say = soften(lower(await (deps.speak || elevenPcm)(line, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
       if (!say || !say.length) throw new Error('empty_voice');
       await rememberSaid(robot, line, deps, store);
       return sound(say, heard, line);
@@ -550,15 +568,17 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : ''), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : ''), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
-    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
+    const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
-    if (called) await companySet(robot, Object.assign({}, company, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
+    // read again: the panel may have changed it while she was thinking
+    const still = called ? await companyGet(robot, deps, store) : null;
+    if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
     return sound(buf, heard, said);
   } catch (e) {
@@ -566,4 +586,6 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand };
+/* for twin-panel.js */
+exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
+exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand };
