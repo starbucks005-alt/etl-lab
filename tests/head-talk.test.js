@@ -301,7 +301,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(_test.voiceFor('christmas-bear'), 'loY1uopAz31XyhAEhNSa', 'the bear speaks in the voice Dr. O picked');
   const noVoice = await handler(ev(KEY, 32000, 'christmas-bear'), Object.assign(base(), { robots: [] }));
   assert.strictEqual(noVoice.statusCode, 404, 'the bear stays silent if its voice is ever removed');
-  const bearBase = () => Object.assign(base(), { robots: [{ id: 'christmas-bear', setup: { voice: 'elevenlabs', voice_id: 'loY1uopAz31XyhAEhNSa' } }], listen: async () => 'what is your name',
+  const bearBase = () => Object.assign(base(), { robots: [{ id: 'christmas-bear', setup: { voice: 'elevenlabs', voice_id: 'loY1uopAz31XyhAEhNSa' } }], listen: async () => 'Christmas Bear, what is your name',
     ask: async (s) => { bearBase.sys = s; return 'Once upon a time, a little bear found a snowflake. Want to hear what happens next?'; } });
   const bearOk = await handler(ev(KEY, 32000, 'christmas-bear'), bearBase());
   assert.strictEqual(bearOk.statusCode, 200, 'the bear answers once it has a voice');
@@ -333,12 +333,19 @@ const gc = require('../netlify/functions/_gc-config.js');
     store._m.delete('christmas-bear-day-' + t.toISOString().slice(0, 10));
     let asked = 0;
     const mediaBase = (said) => Object.assign(bearBase(), { listen: async () => said, ask: async () => { asked++; return 'x.'; } });
-    const st = await handler(ev(KEY, 32000, 'christmas-bear'), mediaBase('tell us a story please'));
+    const st = await handler(ev(KEY, 32000, 'christmas-bear'), mediaBase('Christmas Bear, tell us a story please'));
     assert.strictEqual(st.statusCode, 204);
     assert.strictEqual(st.headers['X-Do'], 'story');
-    assert.strictEqual(decodeURIComponent(st.headers['X-Heard']), 'tell us a story please');
-    const sg = await handler(ev(KEY, 32000, 'christmas-bear'), mediaBase('sing us a song'));
+    assert.strictEqual(decodeURIComponent(st.headers['X-Heard']), 'Christmas Bear, tell us a story please');
+    const sg = await handler(ev(KEY, 32000, 'christmas-bear'), mediaBase('sing us a song, Christmas bear!'));
     assert.strictEqual(sg.headers['X-Do'], 'song');
+    // 2026-12-19, Dr. O: he talks only when someone says Christmas Bear
+    for (const said of ['tell us a story please', 'what is your name', 'louder please', 'merry christmas everyone', 'look at the bear']) {
+      const no = await handler(ev(KEY, 32000, 'christmas-bear'), mediaBase(said));
+      assert.strictEqual(no.headers['X-Why'], 'not_called', said);
+      assert.ok(no.statusCode === 204 && !no.headers['X-Do'], said);
+    }
+    assert.strictEqual(_test.notCalled(real.astri, 'hello there'), false, 'no other robot needs its name');
     assert.strictEqual(asked, 0, 'a story or song asks nothing and speaks nothing');
     const other = await handler(ev(KEY, 32000, 'astri'), Object.assign(base(), { listen: async () => 'tell us a story please', ask: async () => 'ok.' }));
     assert.notStrictEqual(other.headers && other.headers['X-Do'], 'story', 'no other robot plays card stories');

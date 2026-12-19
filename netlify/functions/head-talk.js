@@ -33,6 +33,8 @@ let ROBOTS = [];
 try { const r = require('../../al-panel/robots.json'); ROBOTS = Array.isArray(r.robots) ? r.robots : []; } catch (_) {}
 /* 2026-12-12, Dr. O: a Christmas Bear for one evening. Its own file, so no other page or Pi lists it; family details come from a private Netlify setting, never this file. */
 try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object.assign({}, b.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(b.robots) ? b.robots : []); } catch (_) {}
+/* 2026-12-19, Dr. O: the plush Yoda, who can hear what the children's quiet plushies whisper. His own file, like the bear's, with no family details in it. */
+try { const y = require('../../al-panel/yoda.json'); PERSONAS = Object.assign({}, y.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(y.robots) ? y.robots : []); } catch (_) {}
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
 ['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
 
@@ -46,6 +48,25 @@ const SONG_ASK = /\b(song|songs|sing|singing|music|lullaby)\b/i;
 const LOUDER_ASK = /\b(louder|turn it up|turn up|speak up|too quiet|too soft|can'?t hear)\b/i;
 const QUIETER_ASK = /\b(quieter|softer|turn it down|turn down|too loud|not so loud|shh+)\b/i;
 function mediaCommand(heard) { return LOUDER_ASK.test(heard) ? 'volume_up' : QUIETER_ASK.test(heard) ? 'volume_down' : STORY_ASK.test(heard) ? 'story' : SONG_ASK.test(heard) ? 'song' : ''; }
+/* 2026-12-19: a robot with "voice_volume": true takes louder and quieter by voice, for a board whose buttons are out of reach. "Shh" and "can't hear" are left out, because
+   children say both about a whispering plushie. */
+const volumeCommand = (heard) => (/\b(louder|turn it up|speak up)\b/i.test(heard) ? 'volume_up' : /\b(quieter|turn it down|too loud|not so loud)\b/i.test(heard) ? 'volume_down' : '');
+/* 2026-12-19: a robot with a "grown_up_line" always answers a child who says they are hurt, scared or in trouble with that line. Code decides it, not the model. Only words
+   about the child count, so "my plushie is scared of the dark" is still a game. */
+const NEEDS_GROWN_UP = new RegExp([
+  "\\b(?:i['\u2019]?m|i am|i feel|i got|i was|me)\\s+(?:(?:so|really|very|too|all|a little|a bit|not okay,?)\\s+)*(?:hurt|scared|afraid|frightened|stuck|bleeding|sick|lost|burned|choking)\\b",
+  "\\bi\\s+(?:(?:just|really)\\s+)?(?:hurt|cut|burned|swallowed)\\b(?!\\s+(?:the|a|some)\\s+(?:paper|cake|cookie|snack))",
+  "\\bmy\\s+(?:\\w+\\s+)?(?:head|tummy|stomach|belly|arm|leg|hand|foot|finger|toe|knee|ear|eye|tooth|mouth|throat|nose|back|neck|chest|bottom)\\s+(?:really\\s+)?(?:hurts?|is bleeding|is hurting)\\b",
+  "\\b(?:hurt|hurts|hurting|hit|hits|kicked|bit|pushed|touched|touches|touching)\\s+me\\b",
+  "\\bcan(?:'|\u2019)?t breathe\\b", "\\bcannot breathe\\b",
+].join('|'), 'i');
+/* 2026-12-19, Dr. O: "Christmas Bear can we make his roundboard only talk when we say Christmas bear?" A robot with "only_when_called" in its entry stays quiet, for stories, songs
+   and volume too, unless those words are in what it just heard. */
+const notCalled = (entry, heard) => {
+  if (!entry.only_when_called) return false;
+  const plain = (t) => ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  return ![].concat(entry.only_when_called).some((name) => plain(heard).includes(' ' + plain(name).trim() + ' '));
+};
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
@@ -525,6 +546,7 @@ exports.handler = async (event, deps = {}) => {
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
+    if (notCalled(entry, heard)) return quiet('not_called', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
@@ -542,6 +564,14 @@ exports.handler = async (event, deps = {}) => {
       return sound(say, heard, line);
     }
     if (command) return doIt(command, heard);
+    if (entry.grown_up_line && NEEDS_GROWN_UP.test(heard)) {
+      const help = soften(lower(await (deps.speak || elevenPcm)(entry.grown_up_line, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
+      if (!help || !help.length) throw new Error('empty_voice');
+      await rememberSaid(robot, entry.grown_up_line, deps, store);
+      return sound(help, heard, entry.grown_up_line);
+    }
+    const volume = entry.voice_volume ? volumeCommand(heard) : '';
+    if (volume) return doIt(volume, heard);
     const media = entry.card_media ? mediaCommand(heard) : '';
     if (media) return doIt(media, heard);
     if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
@@ -588,4 +618,4 @@ exports.handler = async (event, deps = {}) => {
 
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
-exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand };
+exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled };
