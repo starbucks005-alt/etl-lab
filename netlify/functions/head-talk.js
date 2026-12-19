@@ -416,6 +416,46 @@ const BABY = "\\bbaby[\\s-]+(?:yoda|yota|yodas|yodo|yoga|yo da)\\b|\\b(?:gro|gro
 const RADIO_CALL = new RegExp("\\b(?:call|ring|radio|phone|talk to|talk with|speak to|speak with|say hi to|say hello to)\\b[^.!?]{0,30}(?:" + BABY + ")|^\\W*(?:(?:hi|hello|hey)\\W+)?(?:" + BABY + ")\\W*$|\\b(?:use|get|try|turn on)\\b[^.!?]{0,20}\\b(?:radio|walkie[\\s-]*talkie)\\b", 'i');
 const RADIO_NOT = /\b(?:don['\u2019]?t|do not|not)\s+(?:call|ring|talk|speak)\b/i;
 const RADIO_END = /\bover (?:and|&|an|in) out\b|\bbye\b|\bgood\s?bye\b|\bhang up\b|\b(?:big|old|grandpa|grown[\s-]?up) yoda\b/i;
+/* STAR WARS TRIVIA, 2026-12-19, Dr. O: "yoda plays star wars trivia". The questions and answers are written in the robot's entry ("trivia"), so he never makes one up. This file
+   picks the question and remembers it; the model only judges the answer kindly and says it in his own way. It starts with [NEXT], [STAY] or [OTHER], which is taken off before
+   he speaks. After one hint he gives the answer and moves on, so nobody gets stuck. */
+const BARE_BABY = new RegExp("^\\W*(?:(?:hi|hello|hey)\\W+)?(?:" + BABY + ")\\W*$", 'i');      // in the game this is an answer, not a call
+const TRIVIA_START = /\btrivia\b|\bstar wars (?:game|quiz|questions?)\b|\bquiz (?:me|us|him|her|daddy|dad)\b/i;
+const TRIVIA_STOP = /\b(?:stop|quit|no more|enough|all done|game over|done playing|end the game|finish(?:ed)? (?:the game|playing)|not? (?:want|wanna)|don['\u2019]?t (?:want|wanna|play))\b/i;
+const TRIVIA_HARD = /\b(?:hard|harder|hardest|tough|tougher|tricky|difficult|expert|grown[\s-]?ups?)\b|\b(?:for|ask|quiz) (?:my )?(?:daddy|dad)\b|\b(?:daddy|dad)(?:['\u2019]?s)? (?:turn|wants)\b/i;
+const TRIVIA_EASY = /\b(?:easy|easier|easiest|kids?|children|my turn|too hard)\b/i;
+const TRIVIA_MS = 300000;
+function triviaLevel(heard, was) { return TRIVIA_EASY.test(heard) ? 'easy' : TRIVIA_HARD.test(heard) ? 'hard' : was; }
+function triviaDraw(deck, level, used, rnd) {
+  const all = (deck[level] || []).map((_, i) => level[0] + i);
+  let left = all.filter((k) => !used.includes(k));
+  if (!left.length) { used = used.filter((k) => !all.includes(k)).concat(used.slice(-1)); left = all.filter((k) => !used.includes(k)); }
+  const key = left[Math.min(left.length - 1, Math.floor(rnd() * left.length))];
+  return { key, used: used.concat([key]) };
+}
+const triviaAt = (deck, key) => (deck[key[0] === 'h' ? 'hard' : 'easy'] || [])[Number(key.slice(1))] || ['', ''];
+/* What this turn of the game is: null when no game is on and none was asked for. */
+function triviaTurn(deck, was, heard, at, rnd) {
+  const on = !!(was && was.on && at < Number(was.until || 0));
+  if (on && TRIVIA_STOP.test(heard)) return { state: { on: false, used: was.used }, note: ' The trivia game is over now. Thank them for playing, say one happy thing, and do not ask another question.' };
+  const start = TRIVIA_START.test(heard) && !TRIVIA_STOP.test(heard);
+  if (!on && !start) return null;
+  const tail = ' Say it in your own turned-around way, in easy words, but keep the question itself clear. At most 35 words in all. No scores, and nobody loses.';
+  const used = (was && was.used) || [];
+  const level = triviaLevel(heard, on ? was.level : 'easy');
+  if (!on || start || level !== was.level) {
+    const d = triviaDraw(deck, level, used, rnd);
+    return { state: { on: true, level, key: d.key, used: d.used, tries: 0 }, note: ' The Star Wars trivia game is on. Say one tiny, happy thing, then ask exactly this question and do not give the answer: "' + triviaAt(deck, d.key)[0] + '"' + tail };
+  }
+  const now = triviaAt(deck, was.key), d = triviaDraw(deck, level, used, rnd), next = triviaAt(deck, d.key);
+  const last = Number(was.tries || 0) >= 1;
+  return { state: Object.assign({}, was), next: { on: true, level, key: d.key, used: d.used, tries: 0 },
+    note: ' The Star Wars trivia game is on. You asked: "' + now[0] + '" The right answer is: ' + now[1] + '. Judge kindly what they just said: speech is often heard wrong, so anything that sounds close, or a short part of the answer, is right. ' +
+      'Begin with one of these tags, exactly. [NEXT] if they are right' + (last ? ' or wrong' : '') + ', if they say they do not know, or if they ask for the answer or a new question: cheer if right, or kindly give the answer if not, then ask exactly this: "' + next[0] + '" ' +
+      (last ? '' : '[STAY] if they are wrong: say it was a good try, give one small hint without the answer, and ask the same question again. ') +
+      '[OTHER] if they are talking about something else: just answer that, and do not ask a question from the game.' + tail };
+}
+
 async function radioLine(text, voiceId, deps, store) {
   const id = 'radio-' + require('crypto').createHash('sha256').update([voiceId, deps.voiceModel || '', JSON.stringify(deps.voiceSettings || ''), text].join('|')).digest('hex').slice(0, 24);
   try { const k = await store.get(id, { type: 'arrayBuffer' }); if (k && k.byteLength > 2000) return Buffer.from(k); } catch (_) {}
@@ -593,6 +633,8 @@ exports.handler = async (event, deps = {}) => {
     }
     const volume = entry.voice_volume ? volumeCommand(heard) : '';
     if (volume) return doIt(volume, heard);
+    const playing = entry.trivia ? await keptGet(robot + '-trivia', deps, store) : null;
+    const playOn = !!(playing && playing.on && now.getTime() < Number(playing.until || 0));
     if (entry.radio) {
       const r = entry.radio;
       const deep = (buf) => lower(buf, pitchFor(robot, deps.robots || ROBOTS));      // big Yoda only
@@ -606,7 +648,7 @@ exports.handler = async (event, deps = {}) => {
         await rememberSaid(robot, r.bye_line + ' ' + r.back_line, deps, store);
         return sound(Buffer.concat([bye, radioSound.shut(), deep(back)]), heard, r.bye_line + ' ' + r.back_line);
       }
-      if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard)) {
+      if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard) && !(playOn && BARE_BABY.test(heard))) {
         const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, babyDeps, store)]);
         const buf = Buffer.concat([deep(calling), radioSound.open(), hello, radioSound.over()]);
         await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: [{ role: 'user', text: 'Big Yoda has just called you on the radio.' }, { role: 'assistant', text: r.hello_line }] }, now, deps, store);
@@ -659,7 +701,10 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : ''), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const game = entry.trivia ? triviaTurn(entry.trivia, playing, heard, now.getTime(), deps.random || Math.random) : null;
+    let tag = '';
+    const untag = (t) => { if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
+    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : ''), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
@@ -667,6 +712,10 @@ exports.handler = async (event, deps = {}) => {
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
+    if (game) {
+      const st = game.next ? (tag === 'NEXT' ? game.next : tag === 'OTHER' ? game.state : Object.assign({}, game.state, { tries: Number(game.state.tries || 0) + 1 })) : game.state;
+      await keptSet(robot + '-trivia', Object.assign({}, st, { until: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + TRIVIA_MS }), now, deps, store);
+    }
     // read again: the panel may have changed it while she was thinking
     const still = called ? await companyGet(robot, deps, store) : null;
     if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
@@ -679,4 +728,4 @@ exports.handler = async (event, deps = {}) => {
 
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
-exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END };
+exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
