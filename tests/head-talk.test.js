@@ -349,5 +349,74 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(e('Hi there. I am a bear. I like honey and sta', 30), 'Hi there. I am a bear.');
   assert.strictEqual(e('Short one.', 30), 'Short one.');
 }
+  // quiet company (Dr. O, 2026-12-19): awake, and answering only when called by name
+{
+  const c = (said, robot) => { const r = _test.companyCommand(said, robot); return r ? r.what + ':' + r.who.join('+') : ''; };
+  assert.strictEqual(c('Astri, quiet company.', 'astri'), 'on:astri');
+  assert.strictEqual(c('Astri, quiet company.', 'astro'), '', 'her brother was not told');
+  assert.strictEqual(c('Teddy, quiet company', 'astro'), 'on:astro');
+  assert.strictEqual(c('Okay twins, quiet company!', 'astri'), 'on:astro+astri');
+  assert.strictEqual(c('Astri, you can talk now.', 'astri'), 'off:astri');
+  assert.strictEqual(c('Twins, you can both talk again.', 'astro'), 'off:astro+astri');
+  assert.strictEqual(c('Astri, do you like quiet company?', 'astri'), '', 'a question is ordinary talk');
+  assert.strictEqual(c('We had quiet company last night.', 'astri'), '', 'no name, no change');
+  assert.strictEqual(c('Teddy bear, quiet company', 'astro'), '', 'a teddy bear is not Teddy');
+  assert.strictEqual(c('Reggie, quiet company', 'reggie'), '');
+
+  let at = new Date('2026-12-20T17:00:00Z').getTime(), listens = 0, sysSaid = '', director = { seats: [] };
+  const cs = mem();
+  const turn = (robot, said, more, bytes) => handler(ev(KEY, bytes || 32000, robot), Object.assign(base(), { store: cs, now: () => new Date(at), director: async () => director,
+    listen: async () => { listens++; return said; }, ask: async (s) => { sysSaid = s; return 'That cat is so silly.'; }, speak: async () => Buffer.alloc(64000, 1) }, more || {}));
+  const why = (r) => (r.statusCode === 200 ? 'spoke' : r.headers['X-Why']);
+  assert.strictEqual(why(await turn('astri', 'what a funny movie')), 'spoke', 'as always before it is turned on');
+  at += 120000;
+  const on = await turn('astri', 'Twins, quiet company.');
+  assert.ok(/Say my name/.test(decodeURIComponent(on.headers['X-Said'])), 'she says she understood');
+  at += 5000;
+  assert.strictEqual(why(await turn('astri', 'the spaceship is leaving without us')), 'company');
+  assert.strictEqual(why(await turn('astro', 'the spaceship is leaving without us')), 'company', 'one word to both sets both');
+  assert.strictEqual(why(await turn('astro', 'where did you put my teddy bear')), 'company');
+  assert.strictEqual(why(await turn('astri', 'Astri, did you see that cat?')), 'spoke');
+  assert.ok(/keeping the family company quietly/.test(sysSaid));
+  // her answer lasts two seconds here, then thirty seconds without the name
+  at += 20000; assert.strictEqual(why(await turn('astri', 'it fell in the water')), 'spoke');
+  assert.strictEqual(why(await turn('astro', 'it fell in the water')), 'company', 'her chat does not open his');
+  assert.strictEqual(why(await turn('astri', 'Teddy, look at the dog')), 'company', 'said to her brother');
+  at += 11900; assert.strictEqual(why(await turn('astri', 'and then it ran away')), 'spoke', 'still inside the thirty seconds');
+  at += 200; assert.strictEqual(why(await turn('astri', 'and now the news at six')), 'company', 'talk without her name never keeps it open');
+  // the other twin's own words, even with her name in them, start nothing
+  at += 120000; await turn('astro', 'Teddy, who is your sister', { ask: async () => 'My sister Astri likes purple bows.' });
+  assert.strictEqual(why(await turn('astri', 'my sister Astri likes purple bows')), 'company');
+  // Astri written as Astra is hers only when Astra is not there
+  at += 120000; assert.strictEqual(why(await turn('astri', 'Astra, do you like the movie')), 'spoke');
+  director = { seats: [{ id: 'astra', alive: true }] };
+  at += 120000; assert.strictEqual(why(await turn('astri', 'Astra, do you like the movie')), 'company');
+  director = { seats: [] };
+  // the other commands still work
+  assert.strictEqual((await turn('astri', 'Astri, quieter')).headers['X-Do'], 'volume_down');
+  assert.strictEqual((await turn('astri', 'nap time')).headers['X-Do'], 'sleep');
+  // off by word, for her alone
+  assert.ok(/talk again/.test(decodeURIComponent((await turn('astri', 'Astri, you can talk now.')).headers['X-Said'])));
+  at += 120000; assert.strictEqual(why(await turn('astri', 'what a lovely evening')), 'spoke');
+  assert.strictEqual(why(await turn('astro', 'the weather tomorrow is sunny')), 'company');
+  // off by itself after three hours
+  at += 3 * 3600000; assert.strictEqual(why(await turn('astro', 'the weather tomorrow is sunny')), 'spoke');
+  // the limit on sound checked: past it nothing is sent to be read, and the next day starts again
+  at = new Date('2026-12-21T17:00:00Z').getTime();
+  const small = { companyDayBytes: 64000 };
+  await turn('astri', 'Astri, quiet company', small);
+  await turn('astri', 'the tv is talking', small); await turn('astri', 'the tv is talking', small);
+  const n = listens;
+  assert.strictEqual(why(await turn('astri', 'Astri, hello', small)), 'company_used');
+  assert.strictEqual(listens, n, 'nothing more is paid for');
+  at += 3 * 3600000; assert.strictEqual(why(await turn('astri', 'what a lovely evening', small)), 'spoke', 'the limit never takes away her ordinary chatter');
+  // the database copy wins over the slower one, and a database that is down changes nothing
+  const dbm = {}; const db = { get: async (r) => dbm[r] || null, set: async (r, v) => { dbm[r] = v; } };
+  await turn('astri', 'Astri, quiet company', { companyStore: db });
+  cs._m.set('astri-company', { on: false });
+  assert.strictEqual(why(await turn('astri', 'the tv is talking', { companyStore: db })), 'company');
+  const down = { get: async () => { throw new Error('down'); }, set: async () => { throw new Error('down'); } };
+  at += 120000; assert.strictEqual(why(await turn('astri', 'Astri, hello', { companyStore: down })), 'spoke');
+}
 console.log('head-talk: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

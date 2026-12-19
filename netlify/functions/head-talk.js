@@ -83,6 +83,37 @@ const voiceCommand = (heard, robot) => {
   for (const [what, re] of COMMANDS) if (re.test(text)) return what;
   return '';
 };
+/* QUIET COMPANY, 2026-12-19, Dr. O: "we want them on but not talking constantly", for evenings with the family and the TV. The twin stays awake and listening and
+   answers only when its name is said ("Astri" or "Teddy"), then without the name until COMPANY_OPEN_MS after it has finished that answer. Only a turn with the name
+   in it opens that time, so talk from a TV cannot keep it open. It ends when told, or by itself after COMPANY_MS. "Twins, quiet company" sets both.
+   Every sound still has to be turned into words to find the name, which costs money, so the sound checked in a day is limited (COMPANY_DAY_BYTES): past that the twin
+   is quiet until that quiet company ends by itself, and nothing more is sent to be read. One whole stretch of COMPANY_MS never reaches it. Ordinary chatter is never
+   counted or limited here. The day is the same one the daily turns use (UTC). */
+const COMPANY_MS = 3 * 3600000;
+const COMPANY_OPEN_MS = 30000;
+const COMPANY_DAY_BYTES = 240 * 60 * 32000;      // 240 minutes of sound (16 bit, 16000 a second)
+const COMPANY_ON_LINE = "Okay! I'll keep you company. Say my name if you want me.";
+const COMPANY_OFF_LINE = 'Yay! I can talk again!';
+const COMPANY_NOTE = ' Right now you are keeping the family company quietly, maybe while they watch TV. Someone said your name, so answer them in one or two short sentences, and do not ask a question back unless they need one.';
+const COMPANY_ON = /\bquiet company\b/i;
+const COMPANY_OFF = /\byou(?: two| both)? can (?:both )?talk (?:now|again)\b|\b(?:no more|stop|end|all done with) quiet company\b/i;
+const BOTH_TWINS = /\b(?:twins|both of you|you two|kids)\b/i;
+/* A teddy bear is not Teddy. */
+const CALLED = { astro: /\bteddy\b(?![\s-]+bears?\b)/i, astri: /\bastri\b|\bastrid\b|\bastry\b/i };
+/* Returns { what: 'on' | 'off', who: [ids] } or null. A question ("do you like quiet company?") is ordinary talk. */
+function companyCommand(heard, robot) {
+  if (!CALLED[robot]) return null;
+  for (const one of String(heard || '').split(/(?<=[.!?])\s+/)) {
+    if (/\?\s*$/.test(one)) continue;
+    const what = COMPANY_OFF.test(one) ? 'off' : COMPANY_ON.test(one) ? 'on' : '';
+    if (!what) continue;
+    const named = Object.keys(CALLED).filter((id) => CALLED[id].test(one));
+    const who = BOTH_TWINS.test(one) ? Object.keys(CALLED) : named;
+    if (who.includes(robot)) return { what, who };
+  }
+  return null;
+}
+
 const MIN_BYTES = 16000;          // half a second
 const MAX_BYTES = 320000;         // ten seconds
 const DAILY_TURNS = 400;          // a four hour walk-up event is a turn every 36 seconds
@@ -271,6 +302,46 @@ async function rememberSaid(robot, said, deps, store) {
   if (db) { try { await db.set(robot, value); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
 }
 
+/* Quiet company is kept the same two ways as a twin's last words, for the same reason: the database is seen at once, the site's storage is there if it is not. The new row goes
+   in before the old ones come out, so there is never a moment when the setting looks missing. */
+function dbCompanyStore(env) {
+  const key = (env || process.env).SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  const H = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+  const limit = () => AbortSignal.timeout(2500);
+  return {
+    async get(robot) {
+      const r = await fetch(SAID_TABLE + '?agent_key=eq.' + encodeURIComponent('head-company:' + robot) + '&select=memory&order=created_at.desc&limit=1', { headers: H, signal: limit() });
+      if (!r.ok) throw new Error('company select ' + r.status);
+      const rows = await r.json();
+      return rows[0] ? JSON.parse(rows[0].memory || 'null') : null;
+    },
+    async set(robot, value) {
+      const mine = 'head-company:' + robot;
+      const id = ('head-company-' + robot + '-' + value.at + '-' + Math.random().toString(36).slice(2, 8)).slice(0, 64);
+      const r = await fetch(SAID_TABLE, { method: 'POST', headers: H, signal: limit(), body: JSON.stringify({ visitor_id: id, agent_key: mine, memory: JSON.stringify(value) }) });
+      if (!r.ok) throw new Error('company insert ' + r.status);
+      await fetch(SAID_TABLE + '?agent_key=eq.' + encodeURIComponent(mine) + '&visitor_id=neq.' + encodeURIComponent(id), { method: 'DELETE', headers: H, signal: limit() });
+    },
+  };
+}
+async function companyGet(robot, deps, store) {
+  if (!CALLED[robot]) return null;
+  let a = null, b = null;
+  const db = deps.companyStore || dbCompanyStore(deps.env);
+  if (db) { try { a = await db.get(robot); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
+  if (a) return a;
+  try { b = await store.get(robot + '-company', { type: 'json' }); } catch (_) {}
+  return b && typeof b === 'object' ? b : null;
+}
+async function companySet(robot, value, now, deps, store) {
+  const v = Object.assign({}, value, { at: now.getTime() });
+  try { await store.setJSON(robot + '-company', v); } catch (_) {}
+  const db = deps.companyStore || dbCompanyStore(deps.env);
+  if (db) { try { await db.set(robot, v); } catch (e) { console.error('head-talk: ' + String((e && e.message) || e).slice(0, 80)); } }
+  return v;
+}
+
 /* 2026-11-30, Dr. O: "she keeps misunderstanding TB". Speech to text writes Astro's teddy bear's name as PB or BB. For the twins those are read as TB. */
 const fixHeard = (heard, robot) => (robot === 'astro' || robot === 'astri' ? String(heard || '').replace(/\b(?:PB|BB|P\.B\.|B\.B\.)(?![A-Za-z])(?!\s*(?:and|&|n)\s*J)/g, 'TB') : heard);
 
@@ -427,12 +498,31 @@ exports.handler = async (event, deps = {}) => {
   try { used = Number(await store.get(robot + '-day-' + day, { type: 'json' })) || 0; } catch (_) {}
   if (used >= (deps.dailyTurns || entry.daily_turns || DAILY_TURNS)) return quiet('day_used', '');
 
+  let company = await companyGet(robot, deps, store);
+  const checked = company && company.day === day ? Number(company.checked) || 0 : 0;
+  const inCompany = !!(company && company.on && now.getTime() < Number(company.until || 0));
+  if (inCompany && checked >= (deps.companyDayBytes || COMPANY_DAY_BYTES)) return quiet('company_used', '');
+  if (inCompany) company = await companySet(robot, Object.assign({}, company, { day, checked: checked + pcm.length }), now, deps, store);
+
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
+    const asked = companyCommand(heard, robot);
+    if (asked) {
+      for (const id of asked.who) {
+        const was = id === robot ? company : await companyGet(id, deps, store);
+        const kept = { day, checked: was && was.day === day ? Number(was.checked) || 0 : 0 };
+        await companySet(id, asked.what === 'on' ? Object.assign(kept, { on: true, until: now.getTime() + COMPANY_MS, open: 0 }) : Object.assign(kept, { on: false }), now, deps, store);
+      }
+      const line = asked.what === 'on' ? COMPANY_ON_LINE : COMPANY_OFF_LINE;
+      const say = soften(lower(await (deps.speak || elevenPcm)(line, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
+      if (!say || !say.length) throw new Error('empty_voice');
+      await rememberSaid(robot, line, deps, store);
+      return sound(say, heard, line);
+    }
     if (command) return doIt(command, heard);
     const media = entry.card_media ? mediaCommand(heard) : '';
     if (media) return doIt(media, heard);
@@ -440,6 +530,13 @@ exports.handler = async (event, deps = {}) => {
     const from = await whoSaidIt(heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env));
     const speaker = from.id;
     if (speaker === robot) return quiet('own_voice', heard);
+    let called = false;
+    if (inCompany) {
+      if (speaker) return quiet('company', heard);       // another robot's words never start a chat between them
+      called = CALLED[robot].test(heard) || (robot === 'astri' && /\bastra\b/i.test(heard) && !(await anyConnected(['astra'], deps)));   // speech to text often writes Astri as Astra
+      const others = Object.keys(CALLED).some((id) => id !== robot && CALLED[id].test(heard));
+      if (!called && (others || now.getTime() >= Number(company.open || 0))) return quiet('company', heard);
+    }
     const to = addressedTo(heard);
     if (SEATS[robot] && to.length && !to.includes(SEATS[robot][0]) && await anyConnected(to, deps)) return quiet('for_someone_else', heard);
 
@@ -453,7 +550,7 @@ exports.handler = async (event, deps = {}) => {
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
-    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : ''), messages), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot);
@@ -461,6 +558,7 @@ exports.handler = async (event, deps = {}) => {
 
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
+    if (called) await companySet(robot, Object.assign({}, company, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
     return sound(buf, heard, said);
   } catch (e) {
@@ -468,4 +566,4 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
-exports._test = { mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard };
+exports._test = { mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand };
