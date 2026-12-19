@@ -71,11 +71,13 @@ const notCalled = (entry, heard) => {
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
-   "Hi ESP"), but it already sends everything it hears here, so the name is found in the words. Astro takes commands by "Teddy" and never by "Astro", which sounds too much like
+   "Hi ESP"), but it already sends everything it hears here, so the name is found in the words. Until 2026-12-19 Astro took commands only by "Teddy", because "Astro" sounds so much like
    Astri. A command needs this robot's own name and not the other twin's, so a name said to the other twin never changes this one. Each command is one step, so a word heard
    wrong can never jump the volume. A command makes no voice and is not counted as a turn. */
-const COMMAND_NAMES = { astro: /\bteddy\b/i, astri: /\bastri\b|\bastrid\b|\bastry\b/i };
-const OTHER_TWIN = { astro: /\bastri\b|\bastrid\b|\bastry\b/i, astri: /\bteddy\b/i };
+/* 2026-12-19, Dr. O: "make him answer to Teddy or Astro". Astro now counts as his name too, for commands and in quiet company. The two names still sound alike, so a heard
+   "Astro" that was meant for Astri can reach him instead. */
+const COMMAND_NAMES = { astro: /\bteddy\b|\bastro\b/i, astri: /\bastri\b|\bastrid\b|\bastry\b/i };
+const OTHER_TWIN = { astro: /\bastri\b|\bastrid\b|\bastry\b/i, astri: /\bteddy\b|\bastro\b/i };
 const COMMANDS = [
   ['hello_off', /\bno hello\b|\bhello off\b|\bstop (?:saying )?hello\b|\bdon'?t say hello\b/i],
   ['hello_on', /\bhello on\b|\bsay hello again\b|\bhello again\b/i],
@@ -106,7 +108,7 @@ const voiceCommand = (heard, robot) => {
   return '';
 };
 /* QUIET COMPANY, 2026-12-19, Dr. O: "we want them on but not talking constantly", for evenings with the family and the TV. The twin stays awake and listening and
-   answers only when its name is said ("Astri" or "Teddy"), then without the name until COMPANY_OPEN_MS after it has finished that answer. Only a turn with the name
+   answers only when its name is said ("Astri", or "Teddy" or "Astro"), then without the name until COMPANY_OPEN_MS after it has finished that answer. Only a turn with the name
    in it opens that time, so talk from a TV cannot keep it open. It ends when told, or by itself after COMPANY_MS. "Twins, quiet company" sets both.
    Every sound still has to be turned into words to find the name, which costs money, so the sound checked in a day is limited (COMPANY_DAY_BYTES): past that the twin
    is quiet until that quiet company ends by itself, and nothing more is sent to be read. One whole stretch of COMPANY_MS never reaches it. Ordinary chatter is never
@@ -121,7 +123,7 @@ const COMPANY_ON = /\bquiet company\b/i;
 const COMPANY_OFF = /\byou(?: two| both)? can (?:both )?talk (?:now|again)\b|\b(?:no more|stop|end|all done with) quiet company\b/i;
 const BOTH_TWINS = /\b(?:twins|both of you|you two|kids)\b/i;
 /* A teddy bear is not Teddy. */
-const CALLED = { astro: /\bteddy\b(?![\s-]+bears?\b)/i, astri: /\bastri\b|\bastrid\b|\bastry\b/i };
+const CALLED = { astro: /\bteddy\b(?![\s-]+bears?\b)|\bastro\b/i, astri: /\bastri\b|\bastrid\b|\bastry\b/i };
 /* Returns { what: 'on' | 'off', who: [ids] } or null. A question ("do you like quiet company?") is ordinary talk. */
 function companyCommand(heard, robot) {
   if (!CALLED[robot]) return null;

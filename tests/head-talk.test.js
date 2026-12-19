@@ -228,7 +228,9 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(_test.voiceCommand('Teddy, say hello again', 'astro'), 'hello_on');
   assert.strictEqual(_test.voiceCommand('Teddy, hello', 'astro'), '', 'a plain hello is a chat, not a command');
   assert.strictEqual(_test.voiceCommand('Astri, no hello', 'astro'), '', 'a command for the other twin changes nothing');
-  assert.strictEqual(_test.voiceCommand('Astro, louder', 'astro'), '', 'Astro does not take commands by "Astro"');
+  assert.strictEqual(_test.voiceCommand('Astro, louder', 'astro'), 'volume_up', 'Teddy or Astro, Dr. O, 2026-12-19');
+  assert.strictEqual(_test.voiceCommand('Astro, louder', 'astri'), '', 'his sister is not changed');
+  assert.strictEqual(_test.voiceCommand('The astronaut got louder', 'astro'), '', 'an astronaut is not Astro');
   assert.strictEqual(_test.voiceCommand('louder', 'astro'), '', 'no name, no command');
   for (const said of ['Nap time.', 'naptime', 'Okay, nap time!', "It's nap time, you two.", 'Nap time, nap time.'])
     for (const twin of ['astro', 'astri']) assert.strictEqual(_test.voiceCommand(said, twin), 'sleep', said);
@@ -362,6 +364,8 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(c('Astri, quiet company.', 'astri'), 'on:astri');
   assert.strictEqual(c('Astri, quiet company.', 'astro'), '', 'her brother was not told');
   assert.strictEqual(c('Teddy, quiet company', 'astro'), 'on:astro');
+  assert.strictEqual(c('Astro, quiet company', 'astro'), 'on:astro');
+  assert.strictEqual(c('Astro, quiet company', 'astri'), '');
   assert.strictEqual(c('Okay twins, quiet company!', 'astri'), 'on:astro+astri');
   assert.strictEqual(c('Astri, you can talk now.', 'astri'), 'off:astri');
   assert.strictEqual(c('Twins, you can both talk again.', 'astro'), 'off:astro+astri');
@@ -406,6 +410,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(/talk again/.test(decodeURIComponent((await turn('astri', 'Astri, you can talk now.')).headers['X-Said'])));
   at += 120000; assert.strictEqual(why(await turn('astri', 'what a lovely evening')), 'spoke');
   assert.strictEqual(why(await turn('astro', 'the weather tomorrow is sunny')), 'company');
+  assert.strictEqual(why(await turn('astro', 'Astro, what are you doing?')), 'spoke', 'he answers to Astro as well as Teddy');
   // off by itself after three hours
   at += 3 * 3600000; assert.strictEqual(why(await turn('astro', 'the weather tomorrow is sunny')), 'spoke');
   // the limit on sound checked: past it nothing is sent to be read, and the next day starts again

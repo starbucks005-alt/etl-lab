@@ -135,7 +135,7 @@
     d.twins.forEach(function (t) {
       var con = $(t.id + '-con'); con.className = 'con' + (t.connected ? ' on' : ''); con.lastChild.textContent = t.connected ? 'Connected' : 'Not connected';
       $(t.id + '-normal').setAttribute('aria-pressed', String(!t.quiet)); $(t.id + '-quiet').setAttribute('aria-pressed', String(t.quiet));
-      $(t.id + '-note').textContent = t.quiet ? 'Answers only to \u201c' + t.name + '\u201d until ' + clock(t.quiet_until) + '.' : 'Chats with everyone.';
+      $(t.id + '-note').textContent = t.quiet ? 'Answers only to \u201c' + t.name + (t.id === 'astro' ? '\u201d or \u201cAstro' : '') + '\u201d until ' + clock(t.quiet_until) + '.' : 'Chats with everyone.';
       if (!sliding[t.id]) { $(t.id + '-vol').value = t.volume; $(t.id + '-out').textContent = t.volume; }
     });
     if (!shown.length) {
