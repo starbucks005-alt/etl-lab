@@ -23,6 +23,7 @@
    NOT TRIED against the real services or from the board. The test runs with stand-ins. */
 const sun = require('./_sun.js');
 const { elevenPcm } = require('./box-line.js');
+const radioSound = require('./_radio-sound.js');
 const { defaultAsk, _test: boxTest } = require('./box-talk.js');
 
 let PERSONAS = {};
@@ -407,6 +408,24 @@ function scrubNames(said) {
   return parts.filter((s) => !CORRECTS.some((re) => re.test(s))).join('').trim();
 }
 
+/* YODA'S RADIO, 2026-12-19, Dr. O: "he can bring baby yoda's voice to Char and Owen with a 'walkie talkie' like ability". A robot with a "radio" in its entry can call a second
+   character: "Yoda, call Baby Yoda" puts that one on, "over and out" or "bye bye" ends the call, and it ends by itself after FORGET_MS with nobody talking. Only one of them
+   answers at a time. The call and its few last words are kept together in the same quick place as quiet company, because Blobs can be a minute behind. The four set lines are
+   made once and kept, so a call itself costs nothing more than hearing the words. */
+const BABY = "\\bbaby[\\s-]+(?:yoda|yota|yodas|yodo|yoga|yo da)\\b|\\bgrogu\\b";
+const RADIO_CALL = new RegExp("\\b(?:call|ring|radio|phone|talk to|talk with|speak to|speak with|say hi to|say hello to)\\b[^.!?]{0,30}(?:" + BABY + ")|^\\W*(?:(?:hi|hello|hey)\\W+)?(?:" + BABY + ")\\W*$|\\b(?:use|get|try|turn on)\\b[^.!?]{0,20}\\b(?:radio|walkie[\\s-]*talkie)\\b", 'i');
+const RADIO_NOT = /\b(?:don['\u2019]?t|do not|not)\s+(?:call|ring|talk|speak)\b/i;
+const RADIO_END = /\bover (?:and|&|an|in) out\b|\bbye\b|\bgood\s?bye\b|\bhang up\b|\b(?:big|old|grandpa|grown[\s-]?up) yoda\b/i;
+async function radioLine(text, voiceId, deps, store) {
+  const id = 'radio-' + require('crypto').createHash('sha256').update(voiceId + '|' + text).digest('hex').slice(0, 24);
+  try { const k = await store.get(id, { type: 'arrayBuffer' }); if (k && k.byteLength > 2000) return Buffer.from(k); } catch (_) {}
+  const buf = await (deps.speak || elevenPcm)(sayable(text), voiceId, deps);
+  if (!buf || !buf.length) throw new Error('empty_voice');
+  const even = buf.subarray(0, buf.length - (buf.length % 2));
+  try { await store.set(id, even); } catch (_) {}
+  return even;
+}
+
 function sound(buf, heard, said) {
   return {
     statusCode: 200,
@@ -568,10 +587,49 @@ exports.handler = async (event, deps = {}) => {
       const help = soften(lower(await (deps.speak || elevenPcm)(entry.grown_up_line, voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
       if (!help || !help.length) throw new Error('empty_voice');
       await rememberSaid(robot, entry.grown_up_line, deps, store);
+      if (entry.radio) await keptSet(robot + '-radio', { on: false }, now, deps, store);      // big Yoda takes over
       return sound(help, heard, entry.grown_up_line);
     }
     const volume = entry.voice_volume ? volumeCommand(heard) : '';
     if (volume) return doIt(volume, heard);
+    if (entry.radio) {
+      const r = entry.radio;
+      const call = await keptGet(robot + '-radio', deps, store);
+      const on = !!(call && call.on && now.getTime() < Number(call.until || 0));
+      const stay = (buf) => (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + FORGET_MS;
+      if (on && RADIO_END.test(heard)) {
+        const [bye, back] = await Promise.all([radioLine(r.bye_line, r.voice_id, deps, store), radioLine(r.back_line, voiceId, deps, store)]);
+        await keptSet(robot + '-radio', { on: false }, now, deps, store);
+        await rememberSaid(robot, r.bye_line + ' ' + r.back_line, deps, store);
+        return sound(Buffer.concat([radioSound.overRadio(bye), radioSound.shut(), back]), heard, r.bye_line + ' ' + r.back_line);
+      }
+      if (!on && RADIO_CALL.test(heard) && !RADIO_NOT.test(heard)) {
+        const [calling, hello] = await Promise.all([radioLine(r.call_line, voiceId, deps, store), radioLine(r.hello_line, r.voice_id, deps, store)]);
+        const buf = Buffer.concat([calling, radioSound.open(), radioSound.overRadio(hello), radioSound.over()]);
+        await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: [{ role: 'user', text: 'Big Yoda has just called you on the radio.' }, { role: 'assistant', text: r.hello_line }] }, now, deps, store);
+        await rememberSaid(robot, r.call_line + ' ' + r.hello_line, deps, store);
+        return sound(buf, heard, r.call_line + ' ' + r.hello_line);
+      }
+      if (on) {
+        if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
+        const from = await whoSaidIt(heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env));
+        if (from.id) return quiet(from.id === robot ? 'own_voice' : 'for_someone_else', heard);
+        let saved = deps.saved;
+        if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
+        const messages = (Array.isArray(call.messages) ? call.messages : []).concat([{ role: 'user', text: heard }]).slice(-7);
+        while (messages.length && messages[0].role !== 'user') messages.shift();
+        const sys = systemPrompt({ prompt: r.prompt }, familyFrom(event, entry)) + ' Most important of all: you are the baby, so answer with only two or three tiny bits of one to four words each.';
+        const said = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(sys, messages), r.max_chars), r.max_chars));
+        if (!said) return quiet('nothing_left', heard);
+        const voice = await (deps.speak || elevenPcm)(sayable(said), r.voice_id, deps);
+        if (!voice || !voice.length) throw new Error('empty_voice');
+        const buf = Buffer.concat([radioSound.overRadio(voice), radioSound.over()]);
+        await keptSet(robot + '-radio', { on: true, until: stay(buf), messages: messages.concat([{ role: 'assistant', text: said }]) }, now, deps, store);
+        await rememberSaid(robot, said, deps, store);
+        try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}
+        return sound(buf, heard, said);
+      }
+    }
     const media = entry.card_media ? mediaCommand(heard) : '';
     if (media) return doIt(media, heard);
     if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
@@ -618,4 +676,4 @@ exports.handler = async (event, deps = {}) => {
 
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
-exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled };
+exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END };

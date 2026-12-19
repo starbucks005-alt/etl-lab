@@ -40,5 +40,43 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await turn('that is too loud')).headers['X-Do'], 'volume_down');
   asked = 0; await turn("Christmas Bear, I'm scared", 'christmas-bear');
   assert.strictEqual(asked, 1, 'every other robot answers as before');
+  // the walkie-talkie
+  const radio = entry.radio, BABY = 'S5XhR0926m1xwbALI8U4', BIG = 'IkOjqBJm9mcWvJ4XyuaB';
+  const saidOf = (x) => decodeURIComponent(x.headers['X-Said'] || '');
+  let clock = new Date('2026-12-20T16:00:00Z'), reply = 'Yay! Me hungry!', rsys = '', rmsgs = [], rasked = 0, voices = [];
+  const quick = new Map();
+  const call = (heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST PLUSHIE NOTE') }, queryStringParameters: { robot: 'yoda' }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
+    { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, now: () => clock, listen: async () => heard,
+      saidStore: { get: async () => null, set: async () => {} }, companyStore: { get: async (k) => quick.get(k) || null, set: async (k, v) => { quick.set(k, v); } },
+      ask: async (s, ms) => { rasked++; rsys = s; rmsgs = ms; return reply; }, speak: async (t, v) => { voices.push(v); return Buffer.alloc(8000, 7); } });
+  r = await call('Yoda, call Baby Yoda!');
+  assert.strictEqual(saidOf(r), radio.call_line + ' ' + radio.hello_line);
+  assert.deepStrictEqual(voices.slice().sort(), [BIG, BABY].sort(), 'big Yoda, then the baby');
+  assert.strictEqual(rasked, 0, 'the set lines need no model');
+  assert.ok(Buffer.from(r.body, 'base64').length % 2 === 0);
+  voices = []; r = await call("It's me!");
+  assert.strictEqual(saidOf(r), 'Yay! Me hungry!'); assert.deepStrictEqual(voices, [BABY]);
+  assert.ok(rsys.startsWith(radio.prompt) && /TEST PLUSHIE NOTE/.test(rsys) && rsys.endsWith('one to four words each.'));
+  assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.some((x) => x.text === radio.hello_line), 'he remembers what he said');
+  for (let i = 0; i < 6; i++) { await call('more ' + i); assert.strictEqual(rmsgs[0].role, 'user'); assert.ok(rmsgs.length <= 7); }
+  reply = 'Yay! '.repeat(60); r = await call('roar'); assert.ok(saidOf(r).length <= radio.max_chars, 'he never rambles'); reply = 'Yay!';
+  assert.strictEqual((await call('louder please')).headers['X-Do'], 'volume_up');
+  voices = []; r = await call('Over and out!');
+  assert.strictEqual(saidOf(r), radio.bye_line + ' ' + radio.back_line);
+  voices = []; await call('that was fun'); assert.deepStrictEqual(voices, [BIG], 'big Yoda is back'); assert.ok(rsys.startsWith(entry.prompt));
+  voices = []; await call('talk to baby yoda please'); assert.deepStrictEqual(voices, [], 'the set lines are kept, so a second call makes no voice');
+  voices = []; r = await call("I'm scared"); assert.strictEqual(saidOf(r), entry.grown_up_line); assert.deepStrictEqual(voices, [BIG]);
+  voices = []; await call('hello'); assert.deepStrictEqual(voices, [BIG], 'and big Yoda stays on');
+  await call('Baby Yoda!'); clock = new Date(clock.getTime() + 180000);
+  voices = []; await call('hello again'); assert.deepStrictEqual(voices, [BIG], 'two quiet minutes end the call');
+  for (const h of ['Yoda, call Baby Yoda', 'can we talk to Baby Yoda?', 'hi baby yoda', 'use the walkie talkie', 'call Grogu']) assert.ok(_test.RADIO_CALL.test(h), h);
+  for (const h of ['I love Baby Yoda', 'talk to the baby', 'is Abigail a baby', 'call Daddy', 'where is baby yoda']) assert.ok(!_test.RADIO_CALL.test(h), h);
+  for (const h of ['over and out', 'bye bye', 'bye baby yoda']) assert.ok(_test.RADIO_END.test(h), h);
+  const snd = require('../netlify/functions/_radio-sound.js');
+  const peak = (b) => { let m = 0; for (let i = 0; i + 1 < b.length; i += 2) m = Math.max(m, Math.abs(b.readInt16LE(i))); return m; };
+  const tone = snd.beep(500, 800, 12000);
+  assert.ok(peak(snd.open()) > 1000 && peak(snd.open()) < 6000, 'heard, but never startling');
+  assert.ok(peak(snd.overRadio(tone)) > 7000 && peak(snd.overRadio(tone)) < 16000, 'the voice keeps its loudness');
+  assert.strictEqual(snd.overRadio(tone).length, tone.length);
   console.log('yoda: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
