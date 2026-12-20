@@ -103,6 +103,13 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(kept().key, g1.key); assert.strictEqual(kept().tries, 1); assert.ok(/\[STAY\]/.test(rsys));
   reply = '[OTHER] Soup, I love.'; await call('do you like soup'); assert.strictEqual(kept().key, g1.key); assert.strictEqual(kept().tries, 1);
   assert.ok(!/\[STAY\]/.test(rsys.slice(-1500)), 'after one hint he gives the answer');
+  // 2026-12-20: a second miss moves on even with no tag, and two turns of other talk end the game
+  { const k0 = kept().key; reply = 'Hmm, the answer, that was not. Again, try.'; await call('blue'); assert.notStrictEqual(kept().key, k0, 'no tag on the second miss still moves on'); assert.strictEqual(kept().tries, 0);
+    const k1 = kept().key; reply = 'Close you are.'; await call('red'); assert.strictEqual(kept().key, k1, 'first miss with no tag keeps the question'); assert.strictEqual(kept().tries, 1);
+    reply = 'Again, the same.'; await call('red'); assert.notStrictEqual(kept().key, k1, 'and the second miss moves on');
+    reply = '[OTHER] Pikachu, yes.'; await call('we are talking about Pikachu'); assert.strictEqual(kept().on, true); assert.ok(/do not bring the game back up/.test(rsys));
+    reply = '[OTHER] A soul dog, hmm.'; await call('he is like a soul dog'); assert.strictEqual(kept().on, false, 'two turns of other talk end the game');
+    reply = 'Fun!'; await call('Yoda, play trivia'); }
   reply = '[NEXT] Yes, yes! Another, here is.'; r = await call('green'); let g2 = kept();
   assert.notStrictEqual(g2.key, g1.key); assert.strictEqual(g2.tries, 0); assert.ok(!/NEXT/.test(saidOf(r)));
   voices = []; await call('Grogu!'); assert.deepStrictEqual(voices, [BIG], 'in the game, Grogu is an answer and not a call'); assert.ok(!(quick.get('yoda-radio') || {}).on);

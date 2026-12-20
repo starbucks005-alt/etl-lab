@@ -420,7 +420,10 @@ const RADIO_NOT = /\b(?:don['\u2019]?t|do not|not)\s+(?:call|ring|talk|speak)\b/
 const RADIO_END = /\bover (?:and|&|an|in) out\b|\bbye\b|\bgood\s?bye\b|\bhang up\b|\b(?:big|old|grandpa|grown[\s-]?up) yoda\b/i;
 /* STAR WARS TRIVIA, 2026-12-19, Dr. O: "yoda plays star wars trivia". The questions and answers are written in the robot's entry ("trivia"), so he never makes one up. This file
    picks the question and remembers it; the model only judges the answer kindly and says it in his own way. It starts with [NEXT], [STAY] or [OTHER], which is taken off before
-   he speaks. After one hint he gives the answer and moves on, so nobody gets stuck. */
+   he speaks. After one hint he gives the answer and moves on, so nobody gets stuck.
+   2026-12-20, Dr. O: "Yoda is confused. They are all playing trivia and he is asking the same questions". He had asked one question 4 times: a missing tag kept the question,
+   and talk about something else kept the game going for as long as anyone spoke. Now a missing tag counts as a miss, the second miss always moves on, and after two turns of
+   other talk in a row the game ends quietly. */
 const BARE_BABY = new RegExp("^\\W*(?:(?:hi|hello|hey)\\W+)?(?:" + BABY + ")\\W*$", 'i');      // in the game this is an answer, not a call
 const TRIVIA_START = /\btrivia\b|\bstar wars (?:game|quiz|questions?)\b|\bquiz (?:me|us|him|her|daddy|dad)\b/i;
 const TRIVIA_STOP = /\b(?:stop|quit|no more|enough|all done|game over|done playing|end the game|finish(?:ed)? (?:the game|playing)|not? (?:want|wanna)|don['\u2019]?t (?:want|wanna|play))\b/i;
@@ -453,9 +456,9 @@ function triviaTurn(deck, was, heard, at, rnd) {
   const last = Number(was.tries || 0) >= 1;
   return { state: Object.assign({}, was), next: { on: true, level, key: d.key, used: d.used, tries: 0 },
     note: ' The Star Wars trivia game is on. You asked: "' + now[0] + '" The right answer is: ' + now[1] + '. Judge kindly what they just said: speech is often heard wrong, so anything that sounds close, or a short part of the answer, is right. ' +
-      'Begin with one of these tags, exactly. [NEXT] if they are right' + (last ? ' or wrong' : '') + ', if they say they do not know, or if they ask for the answer or a new question: cheer if right, or kindly give the answer if not, then ask exactly this: "' + next[0] + '" ' +
+      (last ? 'You must begin with [NEXT] or [OTHER], exactly. ' : 'Begin with one of these tags, exactly. ') + '[NEXT] if they are right' + (last ? ' or wrong' : '') + ', if they say they do not know, or if they ask for the answer or a new question: cheer if right, or kindly give the answer if not, then ask exactly this: "' + next[0] + '" ' +
       (last ? '' : '[STAY] if they are wrong: say it was a good try, give one small hint without the answer, and ask the same question again. ') +
-      '[OTHER] if they are talking about something else: just answer that, and do not ask a question from the game.' + tail };
+      '[OTHER] if they are talking about something else: just answer that, do not ask a question from the game, and do not bring the game back up.' + tail };
 }
 
 async function radioLine(text, voiceId, deps, store) {
@@ -716,7 +719,9 @@ exports.handler = async (event, deps = {}) => {
     try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
     if (game) {
-      const st = game.next ? (tag === 'NEXT' ? game.next : tag === 'OTHER' ? game.state : Object.assign({}, game.state, { tries: Number(game.state.tries || 0) + 1 })) : game.state;
+      const was = game.state, others = Number(was.others || 0), missed = Number(was.tries || 0) >= 1;
+      const st = !game.next ? was : tag === 'OTHER' ? (others >= 1 ? { on: false, used: was.used } : Object.assign({}, was, { others: others + 1 }))
+        : tag === 'NEXT' || missed ? game.next : Object.assign({}, was, { tries: 1, others: 0 });      // a missing tag is a miss, and the second miss moves on
       await keptSet(robot + '-trivia', Object.assign({}, st, { until: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + TRIVIA_MS }), now, deps, store);
     }
     // read again: the panel may have changed it while she was thinking
