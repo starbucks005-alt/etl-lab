@@ -257,42 +257,56 @@
   ]
 
 # ─── Almost Human, the ETL Robots building (Dr. O, 2026-12-14) ──────────
-# Three pages became one six-floor building at /etl-robots-store. The old addresses send people to their floor.
+# The store moved to /etl-robot-store (Dr. O, 2026-12-21). The old address goes to the new one.
+# force = true so nothing else at the old address is served instead.
+[[redirects]]
+  from = "/etl-robots-store"
+  to = "/etl-robot-store"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/etl-robots-store.html"
+  to = "/etl-robot-store"
+  status = 301
+  force = true
+
+# Three pages became one six-floor building at /etl-robot-store. The old addresses send people to their floor.
 # force = true because etl-robots.html and rent-a-robot.html are still on disk (tools/record-robot-bios.js reads
 # etl-robots.html), and without force the old file would be served instead of the redirect.
 [[redirects]]
   from = "/etl-robots"
-  to = "/etl-robots-store#cast"
+  to = "/etl-robot-store#cast"
   status = 301
   force = true
 
 [[redirects]]
   from = "/etl-robots.html"
-  to = "/etl-robots-store#cast"
+  to = "/etl-robot-store#cast"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot"
-  to = "/etl-robots-store#events"
+  to = "/etl-robot-store#events"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot.html"
-  to = "/etl-robots-store#events"
+  to = "/etl-robot-store#events"
   status = 301
   force = true
 
 # Short addresses for the Workshop floor, for cards and posts.
 [[redirects]]
   from = "/bring-yours-to-life"
-  to = "/etl-robots-store#workshop"
+  to = "/etl-robot-store#workshop"
   status = 301
 
 [[redirects]]
   from = "/custom-build"
-  to = "/etl-robots-store#workshop"
+  to = "/etl-robot-store#workshop"
   status = 301
 
 # ─── Notes and drafts are not for the public ─────────────────────────────
@@ -907,16 +921,16 @@
 [functions."azure-spend-daily"]
   schedule = "0 12 * * *"
 
-# The store page, added 2026-10-24 because Dr. O opened emerging-tech-lab.com/etl-robots-store
+# The store page, added 2026-10-24 because Dr. O opened emerging-tech-lab.com/etl-robot-store
 # and saw the old page while the new one was on main. The cause is not confirmed.
 # This stops the browser keeping a saved copy of the page itself.
 [[headers]]
-  for = "/etl-robots-store"
+  for = "/etl-robot-store"
   [headers.values]
     Cache-Control = "no-store"
 
 [[headers]]
-  for = "/etl-robots-store.html"
+  for = "/etl-robot-store.html"
   [headers.values]
     Cache-Control = "no-store"
 
