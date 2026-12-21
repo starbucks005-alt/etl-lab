@@ -3948,35 +3948,6 @@ const M = {
 const glowMat = (tex, o = 1) => new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:o, depthWrite:false, blending:THREE.AdditiveBlending});
 const cutMat = tex => new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false});
 
-/* ---------- the shop apron (Dr. O's own, 2026-12-21): black denim, cognac leather neck straps with brass rings,
-   a chest pocket with two leather tabs, a wide front pocket, light top stitching. Every worker in the shop wears one.
-   Built facing +z with its feet at y = 0, for a person H metres tall; front = how far the chest sits in front of the centre. */
-const apronTex = (w, h, draw) => canvasTex(w, h, g => {
-  g.fillStyle = '#1b1b1e'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < w*h/40; i++){ g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.12)'; g.fillRect(Math.random()*w, Math.random()*h, 2, 1); }
-  const stitch = (x, y, ww, hh) => { g.save(); g.setLineDash([7, 5]); g.strokeStyle = 'rgba(200,200,200,.55)'; g.lineWidth = 2; g.strokeRect(x, y, ww, hh); g.restore(); };
-  const tab = (x, y, ww, hh) => { g.fillStyle = '#a4592c'; g.fillRect(x, y, ww, hh); g.fillStyle = '#c9a24a'; [x + hh*.5, x + ww - hh*.5].forEach(cx => { g.beginPath(); g.arc(cx, y + hh/2, hh*.18, 0, 7); g.fill(); }); };
-  stitch(8, 8, w - 16, h - 16); draw(g, stitch, tab);
-});
-const APRON = {
-  bib: apronTex(256, 300, (g, stitch, tab) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(70, 60, 120, 150); stitch(70, 60, 120, 150); tab(150, 100, 70, 22); tab(150, 136, 70, 22); }),
-  skirt: apronTex(400, 420, (g, stitch, tab) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(40, 110, 320, 150); stitch(40, 110, 320, 150); g.save(); g.setLineDash([7, 5]); g.strokeStyle = 'rgba(200,200,200,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(200, 110); g.lineTo(200, 260); g.stroke(); g.restore(); g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(200, 40, 7, 0, 7); g.fill(); }),
-};
-function cobblerApron(H = 1.72, front = .13){
-  const k = H/1.72, g = new THREE.Group(); g.scale.setScalar(k);
-  const denim = t => new THREE.MeshStandardMaterial({map:t, roughness:.9, side:THREE.DoubleSide});
-  const f = front/k;
-  const bib = new THREE.Mesh(new THREE.PlaneGeometry(.27, .32), denim(APRON.bib)); bib.position.set(0, 1.2, f + .012); bib.rotation.x = -.06; g.add(bib);
-  const skirt = new THREE.Mesh(new THREE.PlaneGeometry(.5, .56), denim(APRON.skirt)); skirt.position.set(0, .76, f + .045); skirt.rotation.x = .05; g.add(skirt);
-  // cognac leather neck straps from the bib's top corners over the shoulders, with a brass ring at each corner
-  [-1, 1].forEach(sd => {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(.026, .11, .006), M.leatherTan); st.position.set(sd*.115, 1.405, f - .005); st.rotation.set(-.55, 0, sd*.12); g.add(st);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.016, .004, 6, 16), M.brass); ring.position.set(sd*.12, 1.355, f + .016); g.add(ring);
-  });
-  return g;
-}
-M.leatherTan = new THREE.MeshStandardMaterial({color:0xa4592c, metalness:.05, roughness:.5});
-
 function box(w, h, d, mat, x, y, z, parent = scene){
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m;
 }
@@ -5301,8 +5272,8 @@ const PRINTS = [];
   [['/store-3d/models/people-businesswoman.json', -12.4], ['/store-3d/models/people-confident-stride.json', -9.0]].forEach(([url, z]) => loadModel(url, m => {
     const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), s = 1.72/sz.y;
     m.scale.setScalar(s); m.position.set(-13.6, -bx.min.y*s, z); m.rotation.y = Math.PI/2; scene.add(m);
-    // the shop apron, like Dr. O's
-    const ap = cobblerApron(1.72, .14); ap.position.set(-13.6, 0, z); ap.rotation.y = Math.PI/2; scene.add(ap);
+    // dark shop apron over the clothes
+    box(.42, .7, .02, matOf(0x2a2a2c), -13.6 + .17, 1.0, z);
     // apron straps across the back with a ROBOTEER patch
     plane(.34, .09, new THREE.MeshBasicMaterial({map:panelTex([{text:'ROBOTEER', size:58, weight:800, color:'#e8d8b8', track:6}], 420, 110, '#2a2a2c')}), -13.6 - .2, 1.32, z, -Math.PI/2);
   }));
