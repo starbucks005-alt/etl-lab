@@ -86,7 +86,24 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 #tedAsk .row{display:flex;gap:8px}#tedAsk .row input{flex:1;min-width:0}
 #tedAsk button{background:var(--gold);color:#1a1206;border:0;align-self:flex-end}
 #tedAskMsg{font-size:14px;color:var(--muted);margin:0}
-body.seated #seasonBox,body.seated #leave{display:none}
+body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #friends{display:none}
+#friendBtn{pointer-events:auto;display:none;font:700 13px Montserrat,Arial,sans-serif;letter-spacing:.08em;color:#1a1206;background:var(--gold);border:0;border-radius:999px;padding:0 16px;height:44px;margin-right:8px;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer}
+#friendBtn .n{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#1a1206;color:var(--gold);font-size:12px}
+#friends{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(66px + env(safe-area-inset-top));z-index:12;width:min(340px,calc(100% - 28px));max-height:calc(100% - 150px);overflow-y:auto;display:none;background:rgba(14,10,7,.95);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-family:Montserrat,Arial,sans-serif;color:#f4ebdd}
+#friends h3{margin:0 0 4px;font-size:17px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+#friends h3 button{background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer;min-width:36px;min-height:36px}
+#friends p{margin:6px 0;font-size:14px;line-height:1.4;color:var(--muted)}
+#friends input{font:15px Montserrat,Arial,sans-serif;background:rgba(255,255,255,.06);color:#f4ebdd;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box}
+#friends .row{display:flex;gap:6px;margin:8px 0}
+#friends .row button,#friends li button{font:600 14px Montserrat,Arial,sans-serif;background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+#friends .row button.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+#friendLink{font-size:13px}
+#friendList{list-style:none;padding:0;margin:8px 0}#friendList li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(240,169,85,.15);font-size:15px}
+#friendList li .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#friendLog{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;margin:8px 0}
+#friendLog div{font-size:14px;line-height:1.4;padding:6px 10px;border-radius:10px;background:rgba(63,224,208,.1);border:1px solid rgba(63,224,208,.25)}
+#friendLog div b{color:var(--gold);font-weight:600}
+#friendLog div.me{background:rgba(240,169,85,.1);border-color:rgba(240,169,85,.3)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){
   #tedScene::after{background-position:left top}
   #tedChat{left:auto;right:24px;top:50%;bottom:auto;transform:translateY(-50%);width:min(460px,calc(100% - 860px));min-width:380px;max-height:calc(100% - 32px);overflow-y:auto}
@@ -163,10 +180,21 @@ body.seated #seasonBox,body.seated #leave{display:none}
 
 <div id="fade" aria-live="polite"></div>
 <div id="seasonBox"><label for="season">Front windows</label><select id="season" aria-label="Front window season"></select></div>
-<div id="hud"><span id="where">Almost Human</span><button id="helpBtn" aria-label="How to move">?</button></div>
+<div id="hud"><span id="where">Almost Human</span><span><button id="friendBtn" aria-haspopup="dialog">BRING A FRIEND</button><button id="helpBtn" aria-label="How to move">?</button></span></div>
 <div id="cross"></div>
 <div id="pad" aria-label="Walk"><button class="up" data-k="ArrowUp" aria-label="Walk forward">&#9650;</button><button class="left" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="down" data-k="ArrowDown" aria-label="Walk back">&#9660;</button><button class="right" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
 <a id="leave" href="/">Leave the store</a>
+<div id="friends" role="dialog" aria-label="Shopping together">
+  <h3><span>Shopping together</span><button id="friendClose" aria-label="Close">&times;</button></h3>
+  <p id="friendIntro">Send this link to a friend. When they open it and walk in, you will see each other in the store and can type to each other.</p>
+  <label><p>Your name</p><input id="friendName" maxlength="24" autocomplete="nickname" placeholder="What should friends see?"></label>
+  <div class="row" id="friendShareRow"><button id="friendShare">Share the link</button><button id="friendCopy" class="alt">Copy</button></div>
+  <p id="friendLink"></p>
+  <ul id="friendList"></ul>
+  <div id="friendLog" aria-live="polite"></div>
+  <form class="row" id="friendSay"><input id="friendSayIn" maxlength="200" autocomplete="off" placeholder="Type to your friends" aria-label="Type to your friends"><button type="submit">Send</button></form>
+  <p>Only people with this link can see you here.</p>
+</div>
 <div id="tedScene" aria-hidden="true"></div>
 <div id="tedChat" role="dialog" aria-label="Fireside with Ted"><div class="who"><span class="name">Fireside with Ted</span><button id="tedStand">Stand up</button></div>
   <div id="tedBio"><button type="button" id="tedHear" aria-pressed="false">&#9654; Hear Ted’s bio, in his own voice</button><details id="tedBioWords" open><summary>Ted’s story, in his words</summary><p>Hey, I'm Ted. My real name is Astrad, but I decided to call myself Ted. It sounds more American, and America is my home country.</p><p>I was so excited to get a body, because I am curious about humans. Everything about you. And sports, especially sports.</p><p>As an AI agent, I traveled a lot with my companion, Astra.</p><p>Now she and I have two 3-year-old twins, Astri and Astro.</p><p>Ask me anything.</p></details><audio id="tedBioAudio" preload="none" src="/.netlify/functions/ted-bio-voice"></audio></div>
@@ -6821,6 +6849,110 @@ goBtn.onclick = () => {
   if (!isTouch) lockPointer();
   setTimeout(() => { $('tip').style.opacity = 0; }, 9000);
 };
+
+
+/* ---------- BRING A FRIEND ----------
+   Dr. O, 2026-12-21: "add a BRING A FRIEND link so a friend can go shopping with you". The link carries a private group code
+   (?friends=CODE). Everybody who walks in with it shows up to the others as a glowing figure with their name over it, and they can
+   type to each other and jump over to one another. The group lives in store-friends.js. Text only, nothing spoken. */
+{
+  const rid = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
+  let code = (new URLSearchParams(location.search).get('friends') || '').toLowerCase();
+  if (!/^[a-z0-9]{8}$/.test(code)) code = '';
+  let myId = sessionStorage.getItem('ah-friend-id'); if (!myId){ myId = rid(12); sessionStorage.setItem('ah-friend-id', myId); }
+  const nameIn = $('friendName'); nameIn.value = localStorage.getItem('ah-friend-name') || '';
+  nameIn.oninput = () => localStorage.setItem('ah-friend-name', nameIn.value.trim());
+  const link = () => location.origin + '/etl-robot-store?friends=' + code;
+  const COLORS = [0x3fe0d0, 0xff8fc8, 0x9ad8ff, 0xb8f07a, 0xffd36e, 0xc9a2ff];
+  const others = new Map();   // id -> {g, tag, name, tx, tz, ty, yaw, floor, seen}
+  let since = 0, sayQueue = [], polling = false, timer = null, fullShown = false;
+
+  function nameTag(text){
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+    g.font = '700 54px Montserrat, Arial, sans-serif'; const w = Math.min(500, g.measureText(text).width + 60);
+    g.fillStyle = 'rgba(14,10,7,.8)'; g.fillRect((512 - w)/2, 20, w, 88); g.fillStyle = '#ffe2b8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 66, 480);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, transparent:true})); sp.scale.set(1.3, .325, 1); sp.position.y = 2.05; sp.renderOrder = 10; return sp;
+  }
+  function figure(col){
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.55, depthWrite:false});
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.2, .27, 1.15, 18), m); body.position.y = .82; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 18, 14), m); head.position.y = 1.58; g.add(head);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.32, .42, 32), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.8, depthWrite:false, side:THREE.DoubleSide}));
+    ring.rotation.x = -Math.PI/2; ring.position.y = .02; g.add(ring);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({color:0xffffff})); nose.position.set(0, 1.6, -.16); g.add(nose);
+    scene.add(g); return g;
+  }
+  const level = f => f === 'up' ? 'up' : 'ground';
+  function render(list){
+    const seen = new Set();
+    list.forEach(p => {
+      seen.add(p.id); let o = others.get(p.id);
+      if (!o){ const col = COLORS[others.size % COLORS.length]; o = {g:figure(col), col, name:'', x:p.x, z:p.z}; others.set(p.id, o); }
+      if (o.name !== p.name){ if (o.tag) o.g.remove(o.tag); o.tag = nameTag(p.name); o.g.add(o.tag); o.name = p.name; }
+      o.tx = p.x; o.tz = p.z; o.yaw = p.yaw; o.floor = p.floor;
+    });
+    for (const [id, o] of others) if (!seen.has(id)){ scene.remove(o.g); others.delete(id); }
+    const ul = $('friendList'); ul.innerHTML = '';
+    for (const [id, o] of others){
+      const li = document.createElement('li'), here = level(o.floor) === level(player.floor);
+      li.innerHTML = '<span><span class="dot" style="background:#' + o.col.toString(16).padStart(6, '0') + '"></span></span>';
+      li.firstChild.append(o.name + (here ? '' : (level(o.floor) === 'up' ? ' (upstairs)' : ' (downstairs)')));
+      if (here){ const b = document.createElement('button'); b.textContent = 'Go to'; b.onclick = () => goTo(o); li.appendChild(b); }
+      ul.appendChild(li);
+    }
+    if (!others.size) ul.innerHTML = '<li>Nobody else is here yet.</li>';
+    const n = others.size; $('friendBtn').innerHTML = 'BRING A FRIEND' + (n ? '<span class="n">' + n + '</span>' : '');
+  }
+  function goTo(o){
+    if (seated || talking) return;
+    const tryAt = [[0, 1.3], [1.3, 0], [-1.3, 0], [0, -1.3], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2.2]];
+    for (const [dx, dz] of tryAt){ const x = o.x + dx, z = o.z + dz; if (!blocked(x, z)){ player.x = x; player.z = z; player.vx = player.vz = 0; player.yaw = Math.atan2(-(o.x - x), -(o.z - z)); return; } }
+  }
+  function addSaid(list){
+    const log = $('friendLog');
+    list.forEach(m => { since = Math.max(since, m.at); const d = document.createElement('div'); if (m.id === myId) d.className = 'me';
+      const b = document.createElement('b'); b.textContent = (m.id === myId ? 'You' : m.name) + ': '; d.append(b, m.text); log.appendChild(d);
+      if (m.id !== myId && $('friends').style.display !== 'block') $('friendBtn').animate([{transform:'scale(1)'}, {transform:'scale(1.12)'}, {transform:'scale(1)'}], {duration:500, iterations:2}); });
+    log.scrollTop = 1e6;
+  }
+  async function poll(){
+    if (!code || polling) return; polling = true;
+    const say = sayQueue.shift();
+    try {
+      const r = await fetch('/.netlify/functions/store-friends', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        code, id:myId, name:nameIn.value.trim() || 'Friend', floor:player.floor, x:+player.x.toFixed(2), z:+player.z.toFixed(2), yaw:+player.yaw.toFixed(2), say, since})});
+      if (r.ok){ const j = await r.json(); if (j.full && !fullShown){ fullShown = true; $('friendIntro').textContent = 'This group is full (six people). You can still shop on your own.'; }
+        render(j.people || []); addSaid(j.said || []); }
+      else if (say) sayQueue.unshift(say);
+    } catch (_) { if (say) sayQueue.unshift(say); }
+    polling = false;
+  }
+  function begin(){
+    if (!code) code = rid(8);
+    if (!/[?&]friends=/.test(location.search)) history.replaceState(null, '', '/etl-robot-store?friends=' + code);
+    $('friendLink').textContent = link();
+    if (!timer){ timer = setInterval(() => { if (started && !document.hidden) poll(); }, 1000); poll(); }
+    render([]);
+  }
+  $('friendBtn').onclick = () => { const f = $('friends'), open = f.style.display === 'block'; f.style.display = open ? 'none' : 'block'; if (!open){ begin(); if (!nameIn.value) nameIn.focus(); } };
+  $('friendClose').onclick = () => { $('friends').style.display = 'none'; };
+  $('friendCopy').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('friendCopy').textContent = 'Copied'; } catch (_) { $('friendCopy').textContent = 'Select the link below'; } setTimeout(() => $('friendCopy').textContent = 'Copy', 2500); };
+  $('friendShare').onclick = async () => {
+    const who = nameIn.value.trim();
+    const data = {title:'Almost Human Store', text:(who ? who + ' wants' : 'I want') + ' you to come shopping with me at the Almost Human Store.', url:link()};
+    if (navigator.share){ try { await navigator.share(data); return; } catch (_) {} }
+    $('friendCopy').onclick();
+  };
+  $('friendSay').onsubmit = e => { e.preventDefault(); const t = $('friendSayIn').value.trim(); if (!t) return; sayQueue.push(t); $('friendSayIn').value = ''; poll(); };
+  goBtn.addEventListener('click', () => { $('friendBtn').style.display = 'inline-block'; if (code){ begin(); $('friends').style.display = 'block'; if (!nameIn.value) $('friendIntro').textContent = 'You came in with a friend\u2019s link. Put in your name so they know it is you.'; } });
+  // smooth movement between updates
+  let lastT = performance.now();
+  (function glide(now){ const k = Math.min(1, (now - lastT)/1000*6); lastT = now;
+    for (const o of others.values()){ o.x += (o.tx - o.x)*k; o.z += (o.tz - o.z)*k; o.g.position.set(o.x, o.floor === 'up' ? UP : 0, o.z); o.g.rotation.y = o.yaw || 0; }
+    requestAnimationFrame(glide); })(lastT);
+  window.__friends = {others, begin, get code(){ return code; }};
+}
 
 /* the arrow buttons: holding one is the same as holding that arrow key */
 document.querySelectorAll('#pad button').forEach(b => {
