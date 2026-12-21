@@ -60,6 +60,18 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 #pad button:active,#pad button.on{background:var(--gold);color:#1a1206}
 #pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}
 .touch #pad{display:none!important}
+#tedChat{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 24px));z-index:9;display:none;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#tedChat .who{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#tedChat .name{font:700 20px Montserrat,Arial,sans-serif;color:var(--gold)}
+#tedLog{max-height:min(38vh,300px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#tedLog p{margin:0;padding:8px 12px;border-radius:12px;font-size:16px;line-height:1.45;max-width:88%}
+#tedLog .ted{background:rgba(240,169,85,.12);border:1px solid rgba(240,169,85,.3);align-self:flex-start}
+#tedLog .me{background:rgba(63,224,208,.12);border:1px solid rgba(63,224,208,.3);align-self:flex-end}
+#tedForm{display:flex;gap:8px}
+#tedIn{flex:1;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#1d140d;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:10px 12px;min-height:44px}
+#tedForm button,#tedStand{font:600 15px Montserrat,Arial,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:44px}
+#tedForm button{background:var(--gold);color:#1a1206}
+#tedStand{background:transparent;color:var(--muted);border:1px solid rgba(244,235,221,.3)}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
 .touch #cross{display:none}
 
@@ -129,6 +141,9 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 <div id="cross"></div>
 <div id="pad" aria-label="Walk"><button class="up" data-k="ArrowUp" aria-label="Walk forward">&#9650;</button><button class="left" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="down" data-k="ArrowDown" aria-label="Walk back">&#9660;</button><button class="right" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
 <a id="leave" href="/">Leave the store</a>
+<div id="tedChat" role="dialog" aria-label="Fireside chat with Ted"><div class="who"><span class="name">Ted</span><button id="tedStand">Stand up</button></div>
+  <div id="tedLog" aria-live="polite"></div>
+  <form id="tedForm"><input id="tedIn" maxlength="500" autocomplete="off" placeholder="Say something to Ted" aria-label="Say something to Ted"><button type="submit">Send</button></form></div>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
 
@@ -4830,6 +4845,7 @@ const DOOR_GUARDS = [];
 const GUARD_HELLO = 'Welcome to Almost Human. We’re the Guardians, and we keep watch here. Step inside, Elle is waiting at the front desk to show you around.';
 let guardsGreeted = false;
 
+const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair beside the fire, opposite Ted
 // ---------- Ted by the fire (back left): Terry's Meshy diorama of "Fireside Chat with Ted" ----------
 {
   const S = 2.4, cx = RF.x0 + .952*S + .03, cz = RF.z0 + .761*S + .03, fy = .42*S + .012;
@@ -4842,6 +4858,10 @@ let guardsGreeted = false;
     {x:10.95, z:-11.55, w:.55, d:.95}, {x:13.7, z:-12.9, w:.65, d:.5}, {x:11.7, z:-12.9, r:.3});
   window.__tedHead = null; window.__ted = null;
   // sign over the fireside and a plaque of what you can talk about with Ted
+  // Dr. O, 2026-12-21: a gold X on the empty leather chair. Sit there to talk with Ted for real (store-chat.js, persona 'ted').
+  { const xm = new THREE.MeshBasicMaterial({color:0xffc27a, transparent:true, opacity:.9}), g = new THREE.Group();
+    [.785, -.785].forEach(a => { const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .07, .02), xm); b.rotation.z = a; g.add(b); });
+    g.position.set(TED_CHAIR.x, TED_CHAIR.y, TED_CHAIR.z + .1); scene.add(g); window.__tedX = {g, xm}; }
   signPlane(6.0, 1.1, [{text:'FIRESIDE CHAT WITH TED', size:86, weight:700, track:6}, {text:'Pull up a leather chair', size:48, weight:500, color:'#f0d6b0'}], cx + 1.0, 4.1, RF.z0 + .05, 0);   // Dr. O, 2026-12-21: the words ran past both ends; smaller, and clear of the side wall
   { const ex = 15.2, ez = -9.7, ry = -.62, g = new THREE.Group(); g.position.set(ex, 0, ez); g.rotation.y = ry; scene.add(g);
     [-1, 1].forEach(s => box(.05, 1.5, .05, M.brass, s*.42, .75, -.08, g)); box(.05, 1.5, .05, M.brass, 0, .7, -.32, g);
@@ -5856,6 +5876,7 @@ const spots = [
   {id:'shop', x:-RX + 1.4, z:SHOP.z, r:2.0, label:'Look into The Shop'},
   {id:'lab', x:-RX + 1.4, z:(WK.z0 + WK.z1)/2, r:2.6, label:'Watch the Roboteer Workshop'},
   {id:'ted', x:12.4, z:-8.2, r:2.0, label:'Sit with Ted by the fire'},
+  {id:'tedChair', x:TED_CHAIR.x, z:TED_CHAIR.z + 1.5, r:1.3, label:'Sit in the chair'},
   {id:'twins', x:TEA.x, z:TEA.z + 1.9, r:1.4, label:'Join the twins for tea'},
   {id:'biscuit', x:14.4, z:-2.2, r:1.0, label:'Meet Biscuit'},
   {id:'reggie', x:14.4, z:0, r:1.0, label:'Meet Reggie'},
@@ -5882,7 +5903,7 @@ const spots = [
 ];
 (window.__echoStations || []).forEach((st, i) => spots.push({id:'echoSt' + i, x:st.x, z:st.z, r:1.1, fl:'up', label:'Station ' + (i + 1) + ': ' + st.title.charAt(0) + st.title.slice(1).toLowerCase()}));
 (window.__arcadeBays || []).forEach((b, i) => spots.push({id:'arcade' + i, x:b.x, z:b.z, r:1.2, fl:'up', label:'Try ' + b.name}));
-let near = null, greeted = false, talking = false, talkSpot = null;
+let near = null, greeted = false, talking = false, talkSpot = null, seated = false;
 
 /* ---------- dialogue ---------- */
 const FLOORS = [
@@ -5925,7 +5946,7 @@ const picks = [];
 const RTALK = {
   ted: (nm, role) => { nm.textContent = 'Ted'; role.textContent = 'Fireside Chat with Ted';
     say('Pull up a leather chair by the fire. I’m Ted. We can talk history, I can give you some advice, tell you a story, share a famous quote or two, or pass on a life lesson. No rush.', [
-      ['What happens here?', () => say('Visitors sit in the leather chair for a fireside chat with Ted: history, advice, storytelling, famous quotes and life lessons. In this test his lines are scripted.', [leave])], leave]); },
+      ['Sit down and talk with Ted', () => { closeTalk(); sitWithTed(); }], leave]); },
   risingsun: (nm, role) => { nm.textContent = 'Ember'; role.textContent = 'Rising Sun Court';
     say('Good morning, human. Are you ready to bask in my glory? No one greets the morning alone.', [
       ['The Rising Sun Light', () => say('A sunrise that sits on your windowsill. It brightens slowly at your wake time, so you never wake in the dark. I live inside it. I say good morning, read you the news and remind you to take your meds. No installation, so it is safe for rentals. Three sizes on a wood base: 18, 24 and 30 inches. Price to be announced.', [leave])],
@@ -6002,6 +6023,7 @@ function openTalk(spot){
   talking = true; talkSpot = spot; $('talk').style.display = 'block'; $('act').style.display = 'none';
   if (document.pointerLockElement) document.exitPointerLock();
   const nm = document.querySelector('#talk .name'), role = document.querySelector('#talk .role'), dot = document.querySelector('#talk .dot');
+  if (spot.id === 'tedChair'){ talking = false; talkSpot = null; $('talk').style.display = 'none'; sitWithTed(); return; }
   if (RTALK[spot.id]){ dot.style.display = 'none'; RTALK[spot.id](nm, role); return; }
   if (spot.id === 'elle'){
     nm.textContent = 'Elle'; role.textContent = 'Astra-9 Lite · front desk'; dot.style.display = '';
@@ -6020,6 +6042,40 @@ function openTalk(spot){
     }
   }
 }
+/* ---------- sitting with Ted: a real conversation (Dr. O, 2026-12-21, "like the Good Company Ted"). Text only, so everyone can read it. ---------- */
+const tedHistory = [];
+const tedVid = (() => { try { let v = localStorage.getItem('ah-vid'); if (!v){ v = 'v' + Math.random().toString(36).slice(2, 12); localStorage.setItem('ah-vid', v); } return v; } catch (e) { return 'anon'; } })();
+let tedStandAt = null;
+function tedLine(text, who){ const p = document.createElement('p'); p.className = who; p.textContent = text; $('tedLog').appendChild(p); $('tedLog').scrollTop = 1e6; return p; }
+function sitWithTed(){
+  if (seated) return;
+  seated = true; tedStandAt = {x:player.x, z:player.z, yaw:player.yaw, pitch:player.pitch};
+  player.x = TED_CHAIR.x + .1; player.z = TED_CHAIR.z + .55; player.yaw = 1.22; player.pitch = -.06; player.vx = player.vz = 0; if (window.__tedX) window.__tedX.g.visible = false;
+  $('act').style.display = 'none'; $('pad').style.visibility = 'hidden'; $('tedChat').style.display = 'block';
+  if (!$('tedLog').children.length) tedLine('Hey, you made it! Pull that chair in closer, the fire is just getting good. I\u2019m Ted. What\u2019s your name?', 'ted');
+  if (!isTouch) setTimeout(() => $('tedIn').focus(), 50);
+}
+function standFromTed(){
+  if (!seated) return;
+  seated = false; $('tedChat').style.display = 'none'; $('pad').style.visibility = ''; if (window.__tedX) window.__tedX.g.visible = true;
+  const b = tedStandAt || {x:TED_CHAIR.x, z:TED_CHAIR.z + 1.9, yaw:0, pitch:0};
+  player.x = TED_CHAIR.x - .3; player.z = TED_CHAIR.z + 2.1; player.yaw = b.yaw; player.pitch = .04;
+}
+$('tedStand').onclick = standFromTed;
+$('tedForm').onsubmit = async e => {
+  e.preventDefault();
+  const inp = $('tedIn'), msg = inp.value.trim(); if (!msg) return;
+  inp.value = ''; tedLine(msg, 'me'); const wait = tedLine('\u2026', 'ted'); inp.disabled = true;
+  let reply = '';
+  try {
+    const r = await fetch('/.netlify/functions/store-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona:'ted', message:msg, history:tedHistory.slice(-10), vid:tedVid})});
+    const d = await r.json().catch(() => ({}));
+    reply = d.reply || (d.limit ? 'Whew, I have talked myself hoarse today. Come back tomorrow and pull up this chair again?' : 'Sorry, I lost my train of thought there. Say that one more time?');
+    if (d.reply){ tedHistory.push({role:'user', text:msg}, {role:'assistant', text:d.reply}); }
+  } catch (err) { reply = 'Sorry, I lost my train of thought there. Say that one more time?'; }
+  wait.textContent = reply; inp.disabled = false; $('tedLog').scrollTop = 1e6; if (!isTouch) inp.focus();
+};
+
 function closeTalk(){
   talking = false; talkSpot = null; $('talk').style.display = 'none'; clearInterval(typeTimer); speaking = 0;
   elevators.forEach(e => e.target = 0); upElevators.forEach(e => e.target = 0); GREETERS.forEach(gr => gr.waving = false); DOOR_GUARDS.forEach(d => d.waving = false);
@@ -6135,6 +6191,7 @@ const cv = renderer.domElement;
    It is never captured now: drag to look, and the arrow buttons or the keys walk. */
 function lockPointer(){}
 addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;   // typing to Ted is not walking
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   keys[e.code] = true;
   if (e.code === 'KeyE' && started){ if (cine) cineSkip(); else if (talking) closeTalk(); else if (near) openTalk(near); }
@@ -6657,7 +6714,7 @@ function frame(){
   const dt = Math.min(clock.getDelta(), .05); t += dt;
   if (cine) runCine(dt);
   if ((window.__frontOn || (player.floor !== 'robots' && player.floor !== 'up' && player.z > ZF - 4)) && window.__tickWindowShow) window.__tickWindowShow(performance.now());
-  if (started && !cine){
+  if (started && !cine && !seated){
     let f = 0, s = 0;
     if (keys.KeyW || keys.ArrowUp) f += 1;
     if (keys.KeyS || keys.ArrowDown) f -= 1;
@@ -6673,14 +6730,14 @@ function frame(){
     if (Math.abs(player.vx) + Math.abs(player.vz) > .01) tryMove(player.x + player.vx*dt, player.z + player.vz*dt);
     if (!reduce) bob += Math.hypot(player.vx, player.vz)*dt*2.4;
   }
-  camera.position.set(player.x, (player.floor === 'up' ? UP : 0) + EYE + (reduce ? 0 : Math.sin(bob*2)*.03), player.z);
+  camera.position.set(player.x, (player.floor === 'up' ? UP : 0) + EYE - (seated ? .5 : 0) + (reduce || seated ? 0 : Math.sin(bob*2)*.03), player.z);
   U.visible = player.floor === 'up'; if (U.visible && window.__upTick) window.__upTick(t, dt);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
 
   // nearest hotspot
   near = null; let best = 1e9;
   for (const s of spots){ if (!!s.fl !== (player.floor === 'up')) continue; const d = Math.hypot(player.x - s.x, player.z - s.z); if (d < s.r && d < best){ best = d; near = s; } }
-  if (started && !talking){
+  if (started && !talking && !seated){
     if (near && near.id === 'doorGuards' && !guardsGreeted){ guardsGreeted = true; openTalk(near); }
     else if (near && near.id === 'elle' && !greeted) openTalk(near);   // Elle greets you when you walk up
     else { $('act').style.display = near ? 'block' : 'none'; if (near) $('act').textContent = (isTouch ? '' : 'E · ') + near.label; }

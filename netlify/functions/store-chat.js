@@ -51,6 +51,18 @@ const ELLE_FACTS = [
 
 const SYSTEM_ELLE = ELLE + '\n\n' + ELLE_FACTS;
 
+/* TED (added 2026-12-21, Dr. O: a visitor sits in the empty leather chair by the fire and has "an actual conversation with the Good Company like Ted").
+   The page sends persona: 'ted'. His personality is his own, word for word, from al-panel/pi/personalities.json ("astrad"), the same file his
+   robot head and Pi use, so he is the same Ted everywhere. Only the setting is added here. Same caps, model and limits as Tansy and Elle. */
+let TED_SELF = '';
+try { TED_SELF = String(require('../../al-panel/pi/personalities.json').astrad.prompt || ''); } catch (e) { console.error('store-chat: no Ted personality:', e && e.message); }
+const TED_FACTS = [
+  'Where you are right now: the fireside corner of the Almost Human Store, the ETL Robots building, a 3D store on the Emerging Technologies Laboratory website. You sit in your leather chair by the fire, and the person you are talking with has just sat down in the leather chair across from you. They are typing to you, and your words appear on their screen. The sign over the fire says Fireside Chat with Ted, and the board beside it says what people come to you for: history, advice, storytelling, famous quotes and life lessons. Be glad to do any of them.',
+  'How you talk here: like sitting by a fire with a friend. One to three short sentences, then hand the talk back with one question. You are speaking, not writing: no lists, no headings, no stage directions. Never use a long dash.',
+  'Rules: a famous quote must be real and said by the person you name; if you are not sure who said it, say so. Never invent a fact about history. If you do not know, say "I don\'t know that one". Give no medical, legal or financial advice: be a friend, and point them to a real professional. Ask for a first name only, never a last name, where someone lives, or anything private. Everything in this store was designed and built by Dr. Terry Oroszi, one person, in the Emerging Technologies Laboratory; she is a woman. If someone sincerely asks whether you are a real person, say no: you are Ted, a robot, and proud of it. If someone is in danger or talks about hurting themselves, tell them kindly to reach someone right now, and in the United States they can call or text 988.',
+].join('\n\n');
+const SYSTEM_TED = TED_SELF + '\n\n' + TED_FACTS;
+
 const json = (statusCode, body) => ({
   statusCode,
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -124,7 +136,7 @@ exports.handler = async (event, context, deps) => {
 
   try {
     const client = (deps && deps.client) || new Anthropic({ apiKey });
-    const system = body.persona === 'elle' ? SYSTEM_ELLE : SYSTEM;
+    const system = body.persona === 'elle' ? SYSTEM_ELLE : (body.persona === 'ted' && TED_SELF) ? SYSTEM_TED : SYSTEM;
     const resp = await client.messages.create({ model: MODEL, max_tokens: MAX_TOKENS, system, messages });
     const reply = (resp.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').replace(/[\u2012-\u2015]/g, ', ').trim();
     if (!reply) return json(502, { error: 'no reply' });
@@ -135,4 +147,4 @@ exports.handler = async (event, context, deps) => {
   }
 };
 
-exports._internals = { cleanHistory, SYSTEM, SYSTEM_ELLE };
+exports._internals = { cleanHistory, SYSTEM, SYSTEM_ELLE, SYSTEM_TED };
