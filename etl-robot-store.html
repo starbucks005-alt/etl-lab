@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Almost Human Shop</title>
-<meta name="claude:search" content="A walk-through 3D test of a robot shop that runs in the browser like a first-person video game. Visitors start in a mall concourse outside a brick storefront with a backlit sign, where two Guardian security robots flank the front doors and welcome them, walk in through sliding glass doors, and cross a warm industrial lobby with brick walls, timber beams, amber lights and a merch corner with a village of fairy cages and a Rising Sun Court window with sunrise lights and fairy candles, to a robot concierge at a dark front desk, who greets them in on-screen text. A viewing window on the left wall looks into the back-room lab, with Roboteers at work, 3D printers and a sign reading See. Believe. Become. The elevator rides up to a Robots floor, where three greeter robots step down out of glass tubes to welcome visitors, with a robot by a fireplace, a pink tea room with robot twins, an Everly Castle princess corner with a hologram box, and a Dog Zone with three robot dogs and a talking collar. The elevators and the grand staircase go up to a second floor, Create Your Digital Self, with Echo Hall, a software tryout arcade, glass consultation rooms for custom builds, a collectors gallery and a balcony that looks down into the workshop.">
+<title>Almost Human Store</title>
+<meta name="claude:search" content="A walk-through 3D test of a robot store that runs in the browser like a first-person video game. Visitors start in a mall concourse outside a brick storefront with a backlit sign, where two Guardian security robots flank the front doors and welcome them, walk in through sliding glass doors, and cross a warm industrial lobby with brick walls, timber beams, amber lights and a merch corner with a village of fairy cages and a Rising Sun Court window with sunrise lights and fairy candles, to a robot concierge at a dark front desk, who greets them in on-screen text. A viewing window on the left wall looks into the back-room lab, with Roboteers at work, 3D printers and a sign reading See. Believe. Become. The elevator rides up to a Robots floor, where three greeter robots step down out of glass tubes to welcome visitors, with a robot by a fireplace, a pink tea room with robot twins, an Everly Castle princess corner with a hologram box, and a Dog Zone with three robot dogs and a talking collar. The elevators and the grand staircase go up to a second floor, Create Your Digital Self, with Echo Hall, a software tryout arcade, glass consultation rooms for custom builds, a collectors gallery and a balcony that looks down into the workshop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -94,14 +94,14 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 </div>
 <div id="back" aria-hidden="true">
   <div id="backPic">
-    <img id="backImg" src="/store-3d/img/inside.jpg" alt="Inside the Almost Human shop looking out through the open doors to the mall, under the Thank you for visiting sign">
+    <img id="backImg" src="/store-3d/img/inside.jpg" alt="Inside the Almost Human store looking out through the open doors to the mall, under the Thank you for visiting sign">
     <button id="backDoors" aria-label="Walk out through the open doors to the mall"></button>
   </div>
   <div id="backBar"><span id="backTip">Click the open doors to walk out</span><button id="backTurn">Turn back around</button></div>
 </div>
 <div id="start">
   <div class="card">
-    <h1>Almost Human Shop</h1>
+    <h1>Almost Human Store</h1>
     <p class="sub">You are just inside the doors. Walk up to the front desk to meet Elle, or turn around to see the mall.</p>
     <ul>
       <li class="desk-only"><b>Walk:</b> click the scene first, then use W/S or the arrows to walk</li>
@@ -4232,7 +4232,7 @@ const doors = {open:0, L:null, R:null};
   bw(FX0*2, FH - FY1, 0, FY1 + (FH - FY1)/2);
   box(half*2 + .1, .3, .45, M.steel, 0, FH + .05, ZF + .1);                     // black cap at the top of the brick
   // sign: dark letters with a warm halo behind them, mounted on the brick
-  plane(13.4, 2.4, cutMat(haloText([{text:'ALMOST HUMAN', size:190, weight:600, track:16, color:'#17110c'}, {text:'- ROBOT EXPERIENCE SHOP -', size:64, weight:600, track:10, color:'#17110c'}], 2400, 430)), 0, 8.15, ZF + .05);
+  plane(13.4, 2.4, cutMat(haloText([{text:'ALMOST HUMAN', size:190, weight:600, track:16, color:'#17110c'}, {text:'- ROBOT EXPERIENCE STORE -', size:64, weight:600, track:10, color:'#17110c'}], 2400, 430)), 0, 8.15, ZF + .05);
   // warm wall washes from the mall ceiling onto the brick
   const softWash = glowMat(glowTex, .3); [-9.2, -4.6, 0, 4.6, 9.2].forEach(x => plane(3.4, 5.2, softWash, x, FH - 2.6, ZF + .04));
   // black storefront frame: three bays (side display windows, wide centre entrance), transom windows above (after Terry's storefront image)
@@ -5880,7 +5880,7 @@ const FLOORS = [
   ['First floor', 'Down here: the twins’ tea party in the middle of the lobby, Everly Castle at the front left, the Rising Sun Court and the merch corner on the right, the Roboteer Workshop behind the glass at the back left, and through the opening on the right, Ted’s fireside and the K9 Command Center.'],
   ['Second floor', 'Up the grand staircase or the elevator: Create Your Digital Self. Echo Hall, the Software Tryout Arcade, the Custom Builds Studio, the Collectors Gallery and a balcony over the workshop.'],
 ];
-const GREETING = 'Welcome to the Almost Human Shop. I’m Astra Lite, Elle to my friends, and I keep the front desk. The twins are pouring tea right behind you, Ted has a fire going through the opening on the right, and you can watch robots being built through the glass on the left. Where would you like to go?';
+const GREETING = 'Welcome to the Almost Human Store. I’m Astra Lite, Elle to my friends, and I keep the front desk. The twins are pouring tea right behind you, Ted has a fire going through the opening on the right, and you can watch robots being built through the glass on the left. Where would you like to go?';
 let typeTimer = null, speaking = 0;
 function say(text, options){
   const p = $('say'); clearInterval(typeTimer);
@@ -5930,7 +5930,7 @@ const RTALK = {
     say('Come sit down, there’s tea! We’re Astro and Astri, the twins. At our table you can have a tea party, hear a story, trade jokes, or take birthday photos with us.', [
       ['Pour me a cup', () => say('Here you go. Careful, it’s pretend tea.', [['Where are the princesses?', () => say('Right next to us, under the pink turrets. That’s Everly Castle.', [leave])], leave])],
       ['Tell me a joke', () => say('Why did the robot go on vacation? It needed to recharge its batteries!', [leave])],
-      ['Birthday photos', () => say('Birthday kids sit right between us for the picture. In the shop, we’ll say cheese with you.', [leave])],
+      ['Birthday photos', () => say('Birthday kids sit right between us for the picture. In the store, we’ll say cheese with you.', [leave])],
       ['Where are the princesses?', () => say('Right next to us, under the pink turrets. That’s Everly Castle.', [leave])], leave]); },
   biscuit: (nm, role) => { nm.textContent = 'Biscuit'; role.textContent = 'The storyteller'; say('I’m Biscuit. Sit down a minute, I’ve got a story for you.', [leave]); },
   reggie: (nm, role) => { nm.textContent = 'Reggie'; role.textContent = 'The personality'; say('Hi! I’m Reggie. I’m the one with all the personality.', [leave]); },
@@ -5975,7 +5975,7 @@ const RTALK = {
       ['A family Echo?', () => say('A parent brings videos of their child at different ages, like 3, 10, 16 and 20, and makes a family Echo. Later they can talk with their 3-year-old again, in the child’s own voice and mannerisms.', [leave])],
       ['Where do I start?', () => say('Start at Station 1, Appearance, on the right as you come in, and work around the room. Then sit in the armchair by the big screen and talk with your Echo.', [leave])], leave]); };
   RTALK.echoVisit = (nm, role) => { nm.textContent = 'Your Echo'; role.textContent = 'Talk with your Echo';
-    say('Sit in the armchair and talk with your Echo on the big screen. In the shop it answers in their voice. In this test the conversation is a placeholder.', [leave]); };
+    say('Sit in the armchair and talk with your Echo on the big screen. In the store it answers in their voice. In this test the conversation is a placeholder.', [leave]); };
   (window.__echoStations || []).forEach((st, i) => { RTALK['echoSt' + i] = (nm, role) => { nm.textContent = 'Station ' + (i + 1) + ': ' + cap(st.title); role.textContent = 'Echo Hall';
     say(cap(st.title) + ': ' + st.line.charAt(0).toLowerCase() + st.line.slice(1) + '. You add them here, then move to the next station. The screen is a placeholder in this test.', [leave]); }; });
   const ARCADE_NOTE = {'Good Company':'Reggie, Biscuit and Mochi are waiting.', 'Everly Castle':'Meet the Everly Castle princesses.', 'My Echo':'Talk with an Echo.'};
@@ -6003,7 +6003,7 @@ function openTalk(spot){
       elevators.forEach(e => { if (Math.abs(e.x - spot.x) < .1) e.target = 1; });
       say('Going up to the second floor: Create Your Digital Self. Echo Hall, the Software Tryout Arcade, the Custom Builds Studio, the Collectors Gallery and the balcony over the workshop.', [['Go up', () => goFloor('up', 'foyer')], leave]);
     } else if (spot.id === 'shop'){
-      say('This is where the lobby opens straight into the shop. Shelves of robots and figurines will go here. Roped off for now.', [leave]);
+      say('This is where the lobby opens straight into the store. Shelves of robots and figurines will go here. Roped off for now.', [leave]);
     } else if (spot.id === 'lab'){
       say('Behind the glass is the Roboteer Workshop. Our engineers assemble robots, paint the heads and print the figurines here. At the front, NOW PRINTING shows each print’s progress on the screens, so kids can watch a mini robot grow layer by layer.', [leave]);
     } else {
@@ -6265,7 +6265,7 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
   const renderFront = () => { if (fr && window.__frontOn) fr.render(fscene, fcam); };
   function layoutFront(){
     const vw = innerWidth, vh = innerHeight, r = vw/vh, A = IMG_W/IMG_H;
-    // Wide screens (Dr. O, 2026-12-21: "I cannot see the full name of the shop"): fit the photo so the sign at the top and the Guardians' feet both
+    // Wide screens (Dr. O, 2026-12-21: "I cannot see the full name of the shop/store"): fit the photo so the sign at the top and the Guardians' feet both
     // show (image rows 7% to 96%), with the blurred photo filling any space at the sides. Phones: trim the plain mall walls so the store fills the width.
     const BAND0 = .07, BAND1 = .96;
     const w = r >= A ? Math.min(vw, vh/(BAND1 - BAND0)*A) : (r >= .9 ? vh*A : vw*IMG_W/1520), h = w/A;

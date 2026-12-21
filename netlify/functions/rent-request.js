@@ -34,7 +34,7 @@ exports.handler = async function (event, _ctx, deps = {}) {
         hours = clean(b.hours, 10), place = clean(b.place, 160), dress = clean(b.dress, 200),
         notes = String(b.notes == null ? '' : b.notes).trim().slice(0, 3000);
 
-  /* kind (added 2026-12-14 with the Almost Human building, /etl-robot-shop): the same email route now also carries a
+  /* kind (added 2026-12-14 with the Almost Human building, /etl-robot-store): the same email route now also carries a
      Custom Build request, a Notify Me When Ready sign-up and a Showroom inquiry, because Netlify Forms alone emails
      nobody. No kind, or 'rental', is the rental request exactly as before. */
   const kind = ['custom', 'notify', 'contact'].includes(b.kind) ? b.kind : 'rental';
@@ -53,13 +53,13 @@ exports.handler = async function (event, _ctx, deps = {}) {
   } else if (kind === 'contact') {
     const interest = clean(b.interest, 200);
     rows = [['Name', name], ['Email', email], ['Interested in', interest], ['Message', notes || 'none']];
-    title = 'Showroom inquiry'; subject = 'Showroom inquiry: ' + (interest || 'Almost Human Shop');
+    title = 'Showroom inquiry'; subject = 'Showroom inquiry: ' + (interest || 'Almost Human Store');
   } else {
     rows = [['Name', name], ['Email', email], ['Robots', robot], ['Date', date], ['Hours', hours], ['Guest count', guests],
             ['Venue location', place], ['Venue and dress code', dress || 'not given'], ['Programming requests', notes || 'none']];
     title = 'Rental request'; subject = 'Rental request: ' + (robot || 'robot') + (date ? ', ' + date : '') + (place ? ', ' + place : '');
   }
-  const html = '<p><b>' + esc(title) + '</b> from the Almost Human Shop, the ETL Robots building.</p>' +
+  const html = '<p><b>' + esc(title) + '</b> from the Almost Human Store, the ETL Robots building.</p>' +
     '<table cellpadding="4" style="border-collapse:collapse;font-family:system-ui,sans-serif;font-size:15px">' +
     rows.map(([k, v]) => '<tr><td style="color:#666;vertical-align:top;padding-right:12px">' + esc(k) + '</td><td>' + esc(v).replace(/\n/g, '<br>') + '</td></tr>').join('') +
     '</table><p style="color:#777;font-size:12px">Reply to this email to answer them. The same entry is also kept in Netlify Forms.</p>';

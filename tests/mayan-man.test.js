@@ -1,4 +1,4 @@
-/* mayan-man: the talking statue in the Almost Human Shop. Run: node tests/mayan-man.test.js. Nothing real is heard, said or spent. */
+/* mayan-man: the talking statue in the Almost Human Store. Run: node tests/mayan-man.test.js. Nothing real is heard, said or spent. */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   r = await turn('Mayan man tell me something about your culture');
   assert.strictEqual(r.statusCode, 200);
   const n = asked;
-  r = await turn('what time does the shop close');
+  r = await turn('what time does the store close');
   assert.strictEqual(r.statusCode, 204, 'quiet unless his name is said'); assert.strictEqual(asked, n);
   r = await turn("Mayan Man, I'm lost");
   assert.strictEqual(decodeURIComponent(r.headers['X-Said']), entry.grown_up_line);

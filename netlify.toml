@@ -257,69 +257,68 @@
   ]
 
 # ─── Almost Human, the ETL Robots building (Dr. O, 2026-12-14) ──────────
-# The shop moved to /etl-robot-shop (Dr. O, 2026-12-21; it was /etl-robots-store, then /etl-robot-store for a few minutes).
-# The old addresses go to the new one.
-# force = true so nothing else at the old address is served instead.
+# The store's address is /etl-robot-store (Dr. O, 2026-12-21). It was /etl-robots-store, and for an hour /etl-robot-shop. Those go to it.
+# force = true so nothing else at an old address is served instead.
 [[redirects]]
   from = "/etl-robots-store"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
   from = "/etl-robots-store.html"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/etl-robot-store"
-  to = "/etl-robot-shop"
+  from = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/etl-robot-store.html"
-  to = "/etl-robot-shop"
+  from = "/etl-robot-shop.html"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
-# Three pages became one six-floor building, now the 3D shop at /etl-robot-shop. The old addresses send people to it (no #cast and so on: the 3D shop has no such sections).
+# Three pages became one six-floor building, now the 3D store at /etl-robot-store. The old addresses send people to it (no #cast and so on: the 3D store has no such sections).
 # force = true because etl-robots.html and rent-a-robot.html are still on disk (tools/record-robot-bios.js reads
 # etl-robots.html), and without force the old file would be served instead of the redirect.
 [[redirects]]
   from = "/etl-robots"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
   from = "/etl-robots.html"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot.html"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
   force = true
 
 # Short addresses for the Workshop floor, for cards and posts.
 [[redirects]]
   from = "/bring-yours-to-life"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
 
 [[redirects]]
   from = "/custom-build"
-  to = "/etl-robot-shop"
+  to = "/etl-robot-store"
   status = 301
 
 # ─── Notes and drafts are not for the public ─────────────────────────────
@@ -938,12 +937,12 @@
 # and saw the old page while the new one was on main. The cause is not confirmed.
 # This stops the browser keeping a saved copy of the page itself.
 [[headers]]
-  for = "/etl-robot-shop"
+  for = "/etl-robot-store"
   [headers.values]
     Cache-Control = "no-store"
 
 [[headers]]
-  for = "/etl-robot-shop.html"
+  for = "/etl-robot-store.html"
   [headers.values]
     Cache-Control = "no-store"
 
