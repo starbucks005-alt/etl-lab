@@ -36,6 +36,8 @@ try { const r = require('../../al-panel/robots.json'); ROBOTS = Array.isArray(r.
 try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object.assign({}, b.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(b.robots) ? b.robots : []); } catch (_) {}
 /* 2026-12-19, Dr. O: the plush Yoda, who can hear what the children's quiet plushies whisper. His own file, like the bear's, with no family details in it. */
 try { const y = require('../../al-panel/yoda.json'); PERSONAS = Object.assign({}, y.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(y.robots) ? y.robots : []); } catch (_) {}
+/* 2026-12-21, Dr. O: Mayan Man, a talking statue in the Almost Human Shop. His own file, like the bear's and Yoda's. He answers only when someone says his name. */
+try { const mm = require('../../al-panel/mayan-man.json'); PERSONAS = Object.assign({}, mm.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(mm.robots) ? mm.robots : []); } catch (_) {}
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
 ['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
 
