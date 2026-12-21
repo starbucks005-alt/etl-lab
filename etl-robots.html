@@ -222,7 +222,7 @@
           <p>Hey, I'm Astrad. Astra runs this room, I just make it more fun.</p>
         </blockquote>
         <ul><li>Talk in his own voice, with his own written life</li><li>Share Astra-9's skills and modes</li><li>Stand next to you, in a full size body</li></ul>
-        <p class="hear" hidden data-wait><button type="button" class="hearbtn" data-src="/audio/robots/astrad-voice_v2.mp3" aria-pressed="false">Hear him</button></p>
+        <p class="hear"><button type="button" class="hearbtn" data-src="/.netlify/functions/ted-bio-voice" aria-pressed="false">Hear him</button></p>
         <p class="story"><b>Good Company</b> &nbsp;<a href="/good-company/room.html?who=astrad" target="_top">Talk with Astrad</a></p>
         <details class="specs"><summary>View specs</summary>
         <p>Astra-9's companion. He's in here with her, with his own body the same way, and neither of them is performing excitement about it.</p>
@@ -381,10 +381,6 @@
   var audio=new Audio(), current=null;
   audio.preload='none';
   function reset(b){ if(b){ b.setAttribute('aria-pressed','false'); b.textContent=b.dataset.label; } }
-  /* Dr. O, 2026-12-21: Ted's bio is new. His Hear button waits until her recording of the new words (astrad-voice_v2.mp3) is on the site. */
-  document.querySelectorAll('.hear[data-wait]').forEach(function(p){
-    fetch(p.querySelector('.hearbtn').dataset.src,{method:'HEAD'}).then(function(r){ if(r.ok) p.hidden=false; },function(){});
-  });
   document.querySelectorAll('.hearbtn').forEach(function(b){
     b.dataset.label=b.textContent;
     b.addEventListener('click',function(){

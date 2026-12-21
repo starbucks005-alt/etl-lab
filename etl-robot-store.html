@@ -169,7 +169,7 @@ body.seated #seasonBox,body.seated #leave{display:none}
 <a id="leave" href="/">Leave the store</a>
 <div id="tedScene" aria-hidden="true"></div>
 <div id="tedChat" role="dialog" aria-label="Fireside with Ted"><div class="who"><span class="name">Fireside with Ted</span><button id="tedStand">Stand up</button></div>
-  <div id="tedBio"><button type="button" id="tedHear" hidden aria-pressed="false">&#9654; Hear Ted’s bio, in his own voice</button><details id="tedBioWords" open><summary>Ted’s story, in his words</summary><p>Hey, I'm Ted. My real name is Astrad, but I decided to call myself Ted. It sounds more American, and America is my home country.</p><p>I was so excited to get a body, because I am curious about humans. Everything about you. And sports, especially sports.</p><p>As an AI agent, I traveled a lot with my companion, Astra.</p><p>Now she and I have two 3-year-old twins, Astri and Astro.</p><p>Ask me anything.</p></details><audio id="tedBioAudio" preload="none" src="/audio/robots/astrad-voice_v2.mp3"></audio></div>
+  <div id="tedBio"><button type="button" id="tedHear" aria-pressed="false">&#9654; Hear Ted’s bio, in his own voice</button><details id="tedBioWords" open><summary>Ted’s story, in his words</summary><p>Hey, I'm Ted. My real name is Astrad, but I decided to call myself Ted. It sounds more American, and America is my home country.</p><p>I was so excited to get a body, because I am curious about humans. Everything about you. And sports, especially sports.</p><p>As an AI agent, I traveled a lot with my companion, Astra.</p><p>Now she and I have two 3-year-old twins, Astri and Astro.</p><p>Ask me anything.</p></details><audio id="tedBioAudio" preload="none" src="/.netlify/functions/ted-bio-voice"></audio></div>
   <div id="tedLog" aria-live="polite"></div>
   <form id="tedForm"><input id="tedIn" maxlength="500" autocomplete="off" placeholder="Say something to Ted" aria-label="Say something to Ted"><button type="submit">Send</button></form>
   <div id="tedCta"><span class="lbl">Want Ted at your place?</span><button class="buy" data-ask="Buy Ted">Buy Ted</button><button class="rent" data-ask="Rent Ted">Rent Ted</button></div>
@@ -6097,13 +6097,12 @@ function standFromTed(){
 }
 $('tedStand').onclick = standFromTed;
 // Dr. O, 2026-12-21: Buy Ted / Rent Ted under the chat. It goes by email to Dr. O through rent-request.js (kind 'contact').
-// Dr. O, 2026-12-21: his bio, rewritten by Dr. O to be current. The words always show. The play button appears by itself
-// once her new recording of these words is on the site as audio/robots/astrad-voice_v2.mp3 (v1 is the old bio, so it is not used here).
-fetch('/audio/robots/astrad-voice_v2.mp3', {method:'HEAD'}).then(r => { if (r.ok) $('tedHear').hidden = false; }, () => {});
+// Dr. O, 2026-12-21: his bio, rewritten by Dr. O to be current, spoken in his own robot voice (Azure Christopher Multilingual) by
+// ted-bio-voice.js. The words always show. If his voice cannot be had, the button goes away rather than play another voice.
 { const a = $('tedBioAudio'), b = $('tedHear');
   const mark = on => { b.setAttribute('aria-pressed', on); b.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Hear Ted\u2019s bio, in his own voice'; };
   b.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
-  a.onplay = () => mark(true); a.onpause = a.onended = () => mark(false); }
+  a.onerror = () => { b.hidden = true; }; a.onplay = () => mark(true); a.onpause = a.onended = () => mark(false); }
 let tedAskWhat = '';
 document.querySelectorAll('#tedCta button').forEach(b => b.onclick = () => {
   tedAskWhat = b.dataset.ask; $('tedAsk').style.display = 'flex'; $('tedAskMsg').textContent = tedAskWhat + ': leave your name and email and Dr. O will write back.';
