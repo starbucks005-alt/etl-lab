@@ -5901,6 +5901,64 @@ function tryMove(nx, nz){
   else if (!blocked(player.x, nz)) player.z = nz;
 }
 
+/* ---------- walking paths ----------
+   Dr. O, 2026-12-21: "let's make walking paths for the store with arrows". Gold strips on the ground floor with arrows that drift
+   the way to go, from the front doors to each place, and a sign on the floor at every fork that says what is each way.
+   Every line was checked against the walls and displays (blocked()) before it went in, so a path never runs under a case. */
+{
+  const GOLD = 'rgba(240,169,85,', W = .5, Y = .016;
+  const chevCanvas = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = GOLD + '.16)'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = GOLD + '.85)'; g.fillRect(0, 0, 128, 7); g.fillRect(0, 121, 128, 7);
+    g.strokeStyle = GOLD + '.95)'; g.lineWidth = 15; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(42, 30); g.lineTo(80, 64); g.lineTo(42, 98); g.stroke(); return c; })();
+  const texs = [];
+  function strip(pts){
+    for (let i = 0; i < pts.length - 1; i++){
+      const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) + (i < pts.length - 2 ? W/2 : 0);
+      const t = new THREE.CanvasTexture(chevCanvas); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.repeat.set(L/.75, 1); texs.push(t);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
+      m.rotation.order = 'YXZ'; m.rotation.y = -Math.atan2(dz, dx); m.rotation.x = -Math.PI/2;
+      const ux = dx/Math.hypot(dx, dz), uz = dz/Math.hypot(dx, dz);
+      m.position.set(x0 + ux*L/2, Y, z0 + uz*L/2); m.renderOrder = 2; scene.add(m);
+    }
+  }
+  // a sign lying on the floor, read by somebody walking in direction (fx, fz)
+  function floorSign(x, z, fx, fz, lines, w = 3.4){
+    const h = w*.13*lines.length + .12, c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024*h/w); const g = c.getContext('2d');
+    g.fillStyle = 'rgba(14,10,7,.78)'; g.strokeStyle = GOLD + '.9)'; g.lineWidth = 6;
+    if (g.roundRect){ g.beginPath(); g.roundRect(4, 4, c.width - 8, c.height - 8, 26); g.fill(); g.stroke(); } else { g.fillRect(4, 4, c.width - 8, c.height - 8); g.strokeRect(4, 4, c.width - 8, c.height - 8); }
+    g.fillStyle = '#ffd9a8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 64px Montserrat, Arial, sans-serif';
+    lines.forEach((t, i) => g.fillText(t, c.width/2, c.height*(i + .5)/lines.length, c.width - 60));
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
+    m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(-fx, -fz); m.rotation.x = -Math.PI/2; m.position.set(x, Y + .004, z); m.renderOrder = 3; scene.add(m);
+  }
+  // the paths, front doors first; the arrows point away from the doors
+  strip([[0, 5.2], [0, -1.5]]);
+  strip([[0, -1.5], [4.6, -1.5], [4.6, -11.2]]);                    // right side, past the desk to the right elevator
+  strip([[0, -1.5], [-4.6, -1.5], [-4.6, -11.2]]);                  // left side, to the left elevator
+  strip([[4.6, -6.5], [28, -6.5]]);                                 // the long aisle east, through to the grand staircase
+  strip([[12.4, -6.5], [12.4, -8.3]]);                              // Ted's fireside
+  strip([[20.6, -6.5], [20.6, -1.6]]);                              // K9 Command Center and the pets
+  strip([[24, -6.5], [24, -.2]]);                                   // Astra and A.L.I.C.E.
+  strip([[26, -6.5], [26, -10.5], [34, -10.5]]);                    // the figurines
+  strip([[-4.6, -6.5], [-8.3, -6.5], [-8.3, -4.9]]);                // The Shop
+  strip([[-8.3, -6.5], [-8.3, -9.8]]);                              // the Roboteer Workshop
+  // signs at the forks
+  floorSign(0, .2, 0, -1, ['\u2190 The Shop \u00b7 Workshop', 'Ted \u00b7 K9 \u00b7 Staircase \u2192'], 3.6);
+  floorSign(4.6, -4.4, 0, -1, ['Ted \u00b7 K9 \u00b7 Staircase \u2192', '\u2191 Elevator, second floor'], 3.2);
+  floorSign(-4.6, -4.4, 0, -1, ['\u2190 The Shop \u00b7 Workshop', '\u2191 Elevator, second floor'], 3.2);
+  floorSign(10.6, -6.5, 1, 0, ['\u2190 Fireside with Ted'], 2.6);
+  floorSign(18.4, -6.5, 1, 0, ['K9 \u00b7 Pets \u2192'], 2.2);
+  floorSign(22.3, -6.5, 1, 0, ['\u2190 Figurines', 'Astra \u00b7 A.L.I.C.E. \u2192'], 2.6);
+  floorSign(0, 4.0, 0, 1, ['\u2191 Exit'], 1.2);
+  // the arrows drift slowly the way to go
+  let last = performance.now();
+  (function drift(now){ const dt = Math.min(.1, (now - last)/1000); last = now; for (const t of texs) t.offset.x -= dt*.45; requestAnimationFrame(drift); })(last);
+  window.__paths = {count: texs.length};
+}
+
 /* ---------- hotspots ---------- */
 const spots = [
   {id:'elle', x:DESK.x, z:DESK.z + 3.0, r:2.0, label:'Talk to Elle'},
