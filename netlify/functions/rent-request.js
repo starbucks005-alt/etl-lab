@@ -34,7 +34,7 @@ exports.handler = async function (event, _ctx, deps = {}) {
         hours = clean(b.hours, 10), place = clean(b.place, 160), dress = clean(b.dress, 200),
         notes = String(b.notes == null ? '' : b.notes).trim().slice(0, 3000);
 
-  /* kind (added 2026-12-14 with the Almost Human building, /etl-robot-store): the same email route now also carries a
+  /* kind (added 2026-12-14 with the Almost Human building, /etl-robot-shop): the same email route now also carries a
      Custom Build request, a Notify Me When Ready sign-up and a Showroom inquiry, because Netlify Forms alone emails
      nobody. No kind, or 'rental', is the rental request exactly as before. */
   const kind = ['custom', 'notify', 'contact'].includes(b.kind) ? b.kind : 'rental';
