@@ -4842,7 +4842,7 @@ let guardsGreeted = false;
     {x:10.95, z:-11.55, w:.55, d:.95}, {x:13.7, z:-12.9, w:.65, d:.5}, {x:11.7, z:-12.9, r:.3});
   window.__tedHead = null; window.__ted = null;
   // sign over the fireside and a plaque of what you can talk about with Ted
-  signPlane(4.6, 1.0, [{text:'FIRESIDE CHAT WITH TED', size:92, weight:700, track:8}, {text:'Pull up a leather chair', size:46, weight:500, color:'#f0d6b0'}], cx + .2, 4.7, RF.z0 + .05, 0);
+  signPlane(6.0, 1.1, [{text:'FIRESIDE CHAT WITH TED', size:86, weight:700, track:6}, {text:'Pull up a leather chair', size:48, weight:500, color:'#f0d6b0'}], cx + 1.0, 4.1, RF.z0 + .05, 0);   // Dr. O, 2026-12-21: the words ran past both ends; smaller, and clear of the side wall
   { const ex = 15.2, ez = -9.7, ry = -.62, g = new THREE.Group(); g.position.set(ex, 0, ez); g.rotation.y = ry; scene.add(g);
     [-1, 1].forEach(s => box(.05, 1.5, .05, M.brass, s*.42, .75, -.08, g)); box(.05, 1.5, .05, M.brass, 0, .7, -.32, g);
     g.add(signPlane(.95, 1.05, [{text:'BY THE FIRE', size:23, weight:700, color:'#ffd49a', track:2, glow:6}, {text:' ', size:8}, {text:'History', size:22, weight:500}, {text:'Advice', size:22, weight:500}, {text:'Storytelling', size:22, weight:500}, {text:'Famous quotes', size:22, weight:500}, {text:'Life lessons', size:22, weight:500}], 0, 1.25, 0, 0, '#1a120c'));
