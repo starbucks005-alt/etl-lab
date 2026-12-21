@@ -17,6 +17,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 
 #front{position:fixed;inset:0;z-index:30;background:#120d0a;overflow:hidden;transition:opacity .7s}
+#front::before{content:'';position:absolute;inset:-40px;background:url(/store-3d/img/storefront.jpg) center/cover;filter:blur(24px) brightness(.55)}
 #frontPic{position:absolute}
 #frontPic img,#frontBots{position:absolute;inset:0;width:100%;height:100%;display:block}
 #frontBots{pointer-events:none}
@@ -139,6 +140,8 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 
 <div id="joy"><div id="knob"></div></div>
 
+<script>/* Old links carry #cast, #events or #workshop, sections of the page this shop replaced. Dr. O, 2026-12-21: "why cast? it makes no sense." Drop it from the address bar. */
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* three.js r128 GLTFLoader (MIT), from three/examples/js/loaders */
@@ -6262,8 +6265,11 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
   const renderFront = () => { if (fr && window.__frontOn) fr.render(fscene, fcam); };
   function layoutFront(){
     const vw = innerWidth, vh = innerHeight, r = vw/vh, A = IMG_W/IMG_H;
-    const w = r >= A ? vw : (r >= .9 ? vh*A : vw*IMG_W/1520), h = w/A;   // phones: trim the plain mall walls so the store fills the width
-    const cx = .5, cy = h > vh ? Math.min(.6, 1 - vh/h/2) : .5;   // when cropped, keep the doors and windows in view
+    // Wide screens (Dr. O, 2026-12-21: "I cannot see the full name of the shop"): fit the photo so the sign at the top and the Guardians' feet both
+    // show (image rows 7% to 96%), with the blurred photo filling any space at the sides. Phones: trim the plain mall walls so the store fills the width.
+    const BAND0 = .07, BAND1 = .96;
+    const w = r >= A ? Math.min(vw, vh/(BAND1 - BAND0)*A) : (r >= .9 ? vh*A : vw*IMG_W/1520), h = w/A;
+    const cx = .5, cy = h > vh ? (r >= A ? Math.min((BAND0 + BAND1)/2, 1 - vh/h/2) : Math.min(.6, 1 - vh/h/2)) : .5;   // when cropped, keep the sign, doors and windows in view
     Object.assign(pic.style, {width:w + 'px', height:h + 'px', left:(vw/2 - cx*w) + 'px', top:(vh/2 - cy*h) + 'px'});
     if (fr){ fr.setSize(w, h, false); renderFront(); }
   }

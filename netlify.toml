@@ -284,42 +284,42 @@
   status = 301
   force = true
 
-# Three pages became one six-floor building at /etl-robot-shop. The old addresses send people to their floor.
+# Three pages became one six-floor building, now the 3D shop at /etl-robot-shop. The old addresses send people to it (no #cast and so on: the 3D shop has no such sections).
 # force = true because etl-robots.html and rent-a-robot.html are still on disk (tools/record-robot-bios.js reads
 # etl-robots.html), and without force the old file would be served instead of the redirect.
 [[redirects]]
   from = "/etl-robots"
-  to = "/etl-robot-shop#cast"
+  to = "/etl-robot-shop"
   status = 301
   force = true
 
 [[redirects]]
   from = "/etl-robots.html"
-  to = "/etl-robot-shop#cast"
+  to = "/etl-robot-shop"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot"
-  to = "/etl-robot-shop#events"
+  to = "/etl-robot-shop"
   status = 301
   force = true
 
 [[redirects]]
   from = "/rent-a-robot.html"
-  to = "/etl-robot-shop#events"
+  to = "/etl-robot-shop"
   status = 301
   force = true
 
 # Short addresses for the Workshop floor, for cards and posts.
 [[redirects]]
   from = "/bring-yours-to-life"
-  to = "/etl-robot-shop#workshop"
+  to = "/etl-robot-shop"
   status = 301
 
 [[redirects]]
   from = "/custom-build"
-  to = "/etl-robot-shop#workshop"
+  to = "/etl-robot-shop"
   status = 301
 
 # ─── Notes and drafts are not for the public ─────────────────────────────
