@@ -6854,7 +6854,9 @@ goBtn.onclick = () => {
 /* ---------- BRING A FRIEND ----------
    Dr. O, 2026-12-21: "add a BRING A FRIEND link so a friend can go shopping with you". The link carries a private group code
    (?friends=CODE). Everybody who walks in with it shows up to the others as a glowing figure with their name over it, and they can
-   type to each other and jump over to one another. The group lives in store-friends.js. Text only, nothing spoken. */
+   type to each other and jump over to one another. Text only, nothing spoken, nothing kept.
+   It runs on a Supabase live channel (broadcast and presence, no table), named after the group code, with the site's public browser key
+   (the same one the login pages use). Netlify Blobs was tried first and measured on the live site 30 to 60 seconds behind, too slow to walk together. */
 {
   const rid = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
   let code = (new URLSearchParams(location.search).get('friends') || '').toLowerCase();
@@ -6865,7 +6867,8 @@ goBtn.onclick = () => {
   const link = () => location.origin + '/etl-robot-store?friends=' + code;
   const COLORS = [0x3fe0d0, 0xff8fc8, 0x9ad8ff, 0xb8f07a, 0xffd36e, 0xc9a2ff];
   const others = new Map();   // id -> {g, tag, name, tx, tz, ty, yaw, floor, seen}
-  let since = 0, sayQueue = [], polling = false, timer = null, fullShown = false;
+  const SB_URL = 'https://ulvrnermyuvzanxhxoib.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVsdnJuZXJteXV2emFueGh4b2liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3MzYyMDEsImV4cCI6MjA5NjMxMjIwMX0.tAaXhm_pb-DxrYsXYw1DvvYENDJ_y3jlt2nGWSp2lbA';
+  let ch = null, connecting = false, lastSent = '', lastSentAt = 0;
 
   function nameTag(text){
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
@@ -6911,29 +6914,51 @@ goBtn.onclick = () => {
   }
   function addSaid(list){
     const log = $('friendLog');
-    list.forEach(m => { since = Math.max(since, m.at); const d = document.createElement('div'); if (m.id === myId) d.className = 'me';
+    list.forEach(m => { const d = document.createElement('div'); if (m.id === myId) d.className = 'me';
       const b = document.createElement('b'); b.textContent = (m.id === myId ? 'You' : m.name) + ': '; d.append(b, m.text); log.appendChild(d);
       if (m.id !== myId && $('friends').style.display !== 'block') $('friendBtn').animate([{transform:'scale(1)'}, {transform:'scale(1.12)'}, {transform:'scale(1)'}], {duration:500, iterations:2}); });
     log.scrollTop = 1e6;
   }
-  async function poll(){
-    if (!code || polling) return; polling = true;
-    const say = sayQueue.shift();
+  const people = new Map();   // id -> {id, name, floor, x, z, yaw}
+  const me = () => ({id:myId, name:nameIn.value.trim() || 'Friend', floor:player.floor});
+  const redraw = () => render([...people.values()].filter(p => p.x != null).slice(0, 8));
+  async function connect(){
+    if (ch || connecting) return; connecting = true;
     try {
-      const r = await fetch('/.netlify/functions/store-friends', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
-        code, id:myId, name:nameIn.value.trim() || 'Friend', floor:player.floor, x:+player.x.toFixed(2), z:+player.z.toFixed(2), yaw:+player.yaw.toFixed(2), say, since})});
-      if (r.ok){ const j = await r.json(); if (j.full && !fullShown){ fullShown = true; $('friendIntro').textContent = 'This group is full (six people). You can still shop on your own.'; }
-        render(j.people || []); addSaid(j.said || []); }
-      else if (say) sayQueue.unshift(say);
-    } catch (_) { if (say) sayQueue.unshift(say); }
-    polling = false;
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      const sb = createClient(SB_URL, SB_KEY, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
+      ch = sb.channel('ah-store-' + code, {config:{broadcast:{self:false}, presence:{key:myId}}});
+      ch.on('presence', {event:'sync'}, () => {
+        const st = ch.presenceState(), here = new Set();
+        for (const k in st){ const m = st[k] && st[k][0]; if (!m || m.id === myId) continue; here.add(m.id);
+          const p = people.get(m.id) || {id:m.id}; p.name = m.name; p.floor = m.floor; people.set(m.id, p); }
+        for (const id of [...people.keys()]) if (!here.has(id)) people.delete(id);
+        redraw(); lastSent = '';
+      });
+      ch.on('broadcast', {event:'pos'}, ({payload:q}) => { if (!q || !people.has(q.id)) return; Object.assign(people.get(q.id), {x:+q.x, z:+q.z, yaw:+q.yaw, floor:q.floor}); redraw(); });
+      ch.on('broadcast', {event:'say'}, ({payload:q}) => { if (q && q.text) addSaid([{id:q.id, name:String(q.name || 'Friend').slice(0, 24), text:String(q.text).slice(0, 200)}]); });
+      ch.subscribe(st => {
+        if (st === 'SUBSCRIBED'){ ch.track(me()); $('friendIntro').dataset.err = ''; }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT'){ $('friendIntro').textContent = 'Shopping together could not connect just now. Close this and try again in a minute.'; }
+      });
+    } catch (e) { $('friendIntro').textContent = 'Shopping together could not connect just now. Close this and try again in a minute.'; ch = null; }
+    connecting = false;
   }
+  // where I am, a few times a second while I move, and every two seconds when I stand still
+  setInterval(() => {
+    if (!ch || !started) return;
+    const q = {id:myId, floor:player.floor, x:+player.x.toFixed(2), z:+player.z.toFixed(2), yaw:+player.yaw.toFixed(2)}, k = JSON.stringify(q), now = Date.now();
+    if (k === lastSent && now - lastSentAt < 2000) return;
+    lastSent = k; lastSentAt = now; ch.send({type:'broadcast', event:'pos', payload:q});
+  }, 200);
+  let nameT = null;
+  nameIn.addEventListener('input', () => { clearTimeout(nameT); nameT = setTimeout(() => { if (ch) ch.track(me()); }, 600); });
+  let lastFloor = null; setInterval(() => { if (ch && player.floor !== lastFloor){ lastFloor = player.floor; ch.track(me()); } }, 1000);
   function begin(){
     if (!code) code = rid(8);
     if (!/[?&]friends=/.test(location.search)) history.replaceState(null, '', '/etl-robot-store?friends=' + code);
     $('friendLink').textContent = link();
-    if (!timer){ timer = setInterval(() => { if (started && !document.hidden) poll(); }, 1000); poll(); }
-    render([]);
+    connect(); redraw();
   }
   $('friendBtn').onclick = () => { const f = $('friends'), open = f.style.display === 'block'; f.style.display = open ? 'none' : 'block'; if (!open){ begin(); if (!nameIn.value) nameIn.focus(); } };
   $('friendClose').onclick = () => { $('friends').style.display = 'none'; };
@@ -6944,7 +6969,8 @@ goBtn.onclick = () => {
     if (navigator.share){ try { await navigator.share(data); return; } catch (_) {} }
     $('friendCopy').onclick();
   };
-  $('friendSay').onsubmit = e => { e.preventDefault(); const t = $('friendSayIn').value.trim(); if (!t) return; sayQueue.push(t); $('friendSayIn').value = ''; poll(); };
+  $('friendSay').onsubmit = e => { e.preventDefault(); const t = $('friendSayIn').value.trim().slice(0, 200); if (!t || !ch) return;
+    const m = {id:myId, name:me().name, text:t}; ch.send({type:'broadcast', event:'say', payload:m}); addSaid([m]); $('friendSayIn').value = ''; };
   goBtn.addEventListener('click', () => { $('friendBtn').style.display = 'inline-block'; if (code){ begin(); $('friends').style.display = 'block'; if (!nameIn.value) $('friendIntro').textContent = 'You came in with a friend\u2019s link. Put in your name so they know it is you.'; } });
   // smooth movement between updates
   let lastT = performance.now();
