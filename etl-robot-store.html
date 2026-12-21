@@ -53,6 +53,13 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 #hud{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;pointer-events:none;padding-top:max(12px,env(safe-area-inset-top))}
 #where{font-family:Montserrat,Arial,sans-serif;font-weight:600;font-size:18px;color:var(--gold);background:rgba(14,10,7,.6);padding:6px 14px;border-radius:999px;border:1px solid rgba(240,169,85,.3)}
 #helpBtn{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(240,169,85,.5);background:rgba(14,10,7,.7);color:var(--gold);font-size:20px}
+#leave{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;font:600 15px Montserrat,Arial,sans-serif;color:#1a1206;background:var(--gold);border:0;border-radius:999px;padding:10px 18px;min-height:44px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+#leave:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#pad{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
+#pad button{width:56px;height:56px;border-radius:12px;border:1px solid rgba(240,169,85,.55);background:rgba(14,10,7,.72);color:var(--gold);font-size:24px;line-height:1;touch-action:none}
+#pad button:active,#pad button.on{background:var(--gold);color:#1a1206}
+#pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}
+.touch #pad{display:none!important}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
 .touch #cross{display:none}
 
@@ -104,8 +111,8 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
     <h1>Almost Human Store</h1>
     <p class="sub">You are just inside the doors. Walk up to the front desk to meet Elle, or turn around to see the mall.</p>
     <ul>
-      <li class="desk-only"><b>Walk:</b> click the scene first, then use W/S or the arrows to walk</li>
-      <li class="desk-only"><b>Look:</b> move the mouse (or drag if the cursor stays visible)</li>
+      <li class="desk-only"><b>Walk:</b> hold the arrow buttons at the bottom left, or the arrow keys on your keyboard</li>
+      <li class="desk-only"><b>Look around:</b> click and drag</li>
       <li class="desk-only"><b>Talk or use:</b> press E, or click the gold button. Answer Elle by clicking or pressing 1, 2, 3…</li>
       <li class="touch-only"><b>Walk:</b> drag your thumb on the left half of the screen</li>
       <li class="touch-only"><b>Look:</b> drag on the right half</li>
@@ -120,6 +127,8 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 <div id="seasonBox"><label for="season">Front windows</label><select id="season" aria-label="Front window season"></select></div>
 <div id="hud"><span id="where">Almost Human</span><button id="helpBtn" aria-label="How to move">?</button></div>
 <div id="cross"></div>
+<div id="pad" aria-label="Walk"><button class="up" data-k="ArrowUp" aria-label="Walk forward">&#9650;</button><button class="left" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="down" data-k="ArrowDown" aria-label="Walk back">&#9660;</button><button class="right" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
+<a id="leave" href="/">Leave the store</a>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
 
@@ -131,8 +140,8 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 
 <div id="help"><div class="box">
   <h2>Getting around</h2>
-  <p class="desk-only">Click the scene first, then use W/S or the arrows to walk. Move the mouse to look. If the mouse doesn't turn the view, click and drag instead.</p>
-  <p class="desk-only">E talks to Elle or uses what you're facing. Esc frees the mouse.</p>
+  <p class="desk-only">Hold the arrow buttons at the bottom left, or the arrow keys, to walk and turn. Click and drag to look around.</p>
+  <p class="desk-only">E, or the gold button, talks to Elle or uses what you're facing. To go, press Leave the store at the bottom right.</p>
   <p class="touch-only">Left thumb drags to walk. Right thumb drags to look. Tap the gold button to talk or use things.</p>
   <p>Two floors are built in this test. Take an elevator at the back of the lobby, or the grand staircase in the east wing, up to the second floor.</p>
   <button id="helpClose">Back to the lobby</button>
@@ -6122,7 +6131,9 @@ function animGreeters(dt){
 /* ---------- input: keyboard and mouse ---------- */
 let started = false, dragging = false, lastX = 0, lastY = 0;
 const cv = renderer.domElement;
-function lockPointer(){ try { const r = cv.requestPointerLock && cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch(e){} }
+/* Dr. O, 2026-12-21: a visitor on a PC could not walk around or get out, and gave up. The mouse used to be captured and hidden (game style) until Esc.
+   It is never captured now: drag to look, and the arrow buttons or the keys walk. */
+function lockPointer(){}
 addEventListener('keydown', e => {
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   keys[e.code] = true;
@@ -6625,10 +6636,16 @@ $('helpClose').onclick = () => { $('help').style.display = 'none'; if (!isTouch 
 goBtn.onclick = () => {
   $('start').style.display = 'none'; started = true;
   try { window.focus(); } catch (err) {}
-  if (!isTouch) $('tip').textContent = 'Click the scene first, then use W/S or the arrows to walk. Elle is at the front desk ahead of you.';
+  if (!isTouch){ $('tip').textContent = 'Hold the arrow buttons at the bottom left to walk. Drag to look around. Elle is at the front desk ahead of you.'; $('pad').style.display = 'grid'; }
   if (!isTouch) lockPointer();
   setTimeout(() => { $('tip').style.opacity = 0; }, 9000);
 };
+
+/* the arrow buttons: holding one is the same as holding that arrow key */
+document.querySelectorAll('#pad button').forEach(b => {
+  const k = b.dataset.k, on = e => { e.preventDefault(); keys[k] = true; b.classList.add('on'); }, off = () => { keys[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+});
 
 /* ---------- resize ---------- */
 addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
