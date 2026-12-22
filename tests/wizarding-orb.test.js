@@ -59,6 +59,16 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(!msgs.some((x) => /Pip/.test(x.text)), 'the last child is forgotten');
   assert.ok(!r.headers['X-House'] && !/already in the/.test(sys));
 
+  // his home grows: a new room is kept across visits and never shown again as new, and the tag is never spoken
+  r = await turn('tell me about your home', 'Come and see my new observatory, under a dome of glass. [ROOM: observatory]');
+  assert.ok(!/ROOM/.test(decodeURIComponent(r.headers['X-Said'])));
+  assert.deepStrictEqual(m.get('wizard-orb-rooms'), ['observatory']);
+  clock += 121000;
+  await touch();
+  r = await turn('what is your home like', 'Today I made a potion kitchen. [ROOM: potion kitchen]');
+  assert.ok(/already shown visitors[^.]*observatory/.test(sys), 'he knows the rooms from the last visit');
+  assert.deepStrictEqual(m.get('wizard-orb-rooms'), ['observatory', 'potion kitchen']);
+
   // every other robot is untouched: a touch means nothing to one without a touch line
   r = await handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot: 'yoda', touch: '1' }, body: '', isBase64Encoded: true }, deps());
   assert.strictEqual(r.statusCode, 400, 'no sound and no touch line: too short, as before');

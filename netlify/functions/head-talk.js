@@ -738,8 +738,15 @@ exports.handler = async (event, deps = {}) => {
     const HOUSE_TAG = /\[\s*HOUSE\s*:\s*(red|green|blue|yellow)\s*\]/i;
     const unhouse = (t) => { if (!entry.houses) return t; const m = HOUSE_TAG.exec(String(t || '')); if (m && !house) house = m[1].toLowerCase(); return String(t || '').replace(/\[\s*HOUSE\s*:[^\]]*\]\s*/gi, ''); };
     const housed = entry.houses && house ? ' This child is already in the ' + ({ red: 'Gryffindor', green: 'Slytherin', blue: 'Ravenclaw', yellow: 'Hufflepuff' }[house] || '') + ' house for this visit. Never sort anyone again and never write a house tag.' : '';
-    const untag = (t) => { t = unhouse(t); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    /* The orb's growing home (Dr. O, 2026-12-22: "each time they ask he adds a room"). Each new room he describes ends with [ROOM: its name], taken out before he speaks.
+       The rooms are kept across visits (not who asked, only the rooms), so his home keeps growing and he never shows the same room twice. */
+    let rooms = [];
+    if (entry.rooms) { try { const k = await store.get(robot + '-rooms', { type: 'json' }); if (Array.isArray(k)) rooms = k.map(String).slice(-40); } catch (_) {} }
+    const newRooms = [];
+    const unroom = (t) => { if (!entry.rooms) return t; String(t || '').replace(/\[\s*ROOM\s*:\s*([^\]]{1,60})\]/gi, (_, n) => { newRooms.push(n.trim()); return ''; }); return String(t || '').replace(/\[\s*ROOM\s*:[^\]]*\]\s*/gi, ''); };
+    const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
+    const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
+    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
@@ -747,6 +754,7 @@ exports.handler = async (event, deps = {}) => {
 
     try { await store.setJSON(robot + '-chat', Object.assign({ at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, entry.houses ? { house } : {})); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
+    if (newRooms.length) { try { await store.setJSON(robot + '-rooms', rooms.concat(newRooms.filter((n) => !rooms.includes(n))).slice(-40)); } catch (_) {} }
     if (game) {
       const was = game.state, others = Number(was.others || 0), missed = Number(was.tries || 0) >= 1;
       const st = !game.next ? was : tag === 'OTHER' ? (others >= 1 ? { on: false, used: was.used } : Object.assign({}, was, { others: others + 1 }))
