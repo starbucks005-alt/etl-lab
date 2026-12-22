@@ -38,6 +38,8 @@ try { const b = require('../../al-panel/christmas-bear.json'); PERSONAS = Object
 try { const y = require('../../al-panel/yoda.json'); PERSONAS = Object.assign({}, y.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(y.robots) ? y.robots : []); } catch (_) {}
 /* 2026-12-21, Dr. O: Mayan Man, a talking statue in the Almost Human Store. His own file, like the bear's and Yoda's. He answers only when someone says his name. */
 try { const mm = require('../../al-panel/mayan-man.json'); PERSONAS = Object.assign({}, mm.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(mm.robots) ? mm.robots : []); } catch (_) {}
+/* 2026-12-22, Dr. O: the Wizarding Orb. A touch on its copper star wakes it, the wizard greets the child, asks three questions and places the child in a house. His own file. */
+try { const w = require('../../al-panel/wizarding-orb.json'); PERSONAS = Object.assign({}, w.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(w.robots) ? w.robots : []); } catch (_) {}
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
 ['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
 
@@ -473,10 +475,10 @@ async function radioLine(text, voiceId, deps, store) {
   return even;
 }
 
-function sound(buf, heard, said) {
+function sound(buf, heard, said, house) {
   return {
     statusCode: 200,
-    headers: Object.assign({ 'Content-Type': 'audio/L16; rate=16000; channels=1', 'Cache-Control': 'no-store', 'X-Heard': encodeURIComponent(heard || ''), 'X-Said': encodeURIComponent(said || '') }, CORS),
+    headers: Object.assign({ 'Content-Type': 'audio/L16; rate=16000; channels=1', 'Cache-Control': 'no-store', 'X-Heard': encodeURIComponent(heard || ''), 'X-Said': encodeURIComponent(said || '') }, house ? { 'X-House': house } : {}, CORS),
     body: buf.toString('base64'),
     isBase64Encoded: true,
   };
@@ -591,6 +593,23 @@ exports.handler = async (event, deps = {}) => {
   const fs = String(q.fireside || '');
   if (fs) return await fireside(event, deps, fs, robot, entry, voiceId, a, q);
 
+  /* THE ORB'S TOUCH, 2026-12-22: a robot with a "touch_line" is woken by a touch, not by a voice. The board sends &touch=1 with no sound, and gets the greeting, made once in his
+     voice and kept. It starts a new visit, so the last child's name and house are forgotten. A touch while a visit is still going changes nothing, so nobody is sorted twice. */
+  if (String(q.touch || '') === '1' && entry.touch_line) {
+    let st = deps.store;
+    try { if (!st) st = await openStore(event); } catch (_) { return json(503, { error: 'store_unavailable' }); }
+    const at = (deps.now ? deps.now() : new Date()).getTime();
+    try { const h = await st.get(robot + '-chat', { type: 'json' }); if (h && Array.isArray(h.messages) && h.messages.length && at - Number(h.at || 0) < FORGET_MS) return quiet('visit_on', ''); } catch (_) {}
+    try {
+      const hello = soften(lower(await radioLine(entry.touch_line, voiceId, deps, st), pitchFor(robot, deps.robots || ROBOTS)), robot);
+      try { await st.setJSON(robot + '-chat', { at, house: '', messages: [{ role: 'user', text: '[A child has just touched the orb.]' }, { role: 'assistant', text: entry.touch_line }] }); } catch (_) {}
+      await rememberSaid(robot, entry.touch_line, deps, st);
+      return sound(hello, '', entry.touch_line);
+    } catch (e) {
+      return json(502, { error: 'turn_failed', detail: String((e && e.message) || e).slice(0, 80) });
+    }
+  }
+
   const pcm = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64') : Buffer.from(event.body || '', 'binary');
   if (pcm.length < MIN_BYTES) return json(400, { error: 'too_short' });
   if (pcm.length > MAX_BYTES) return json(413, { error: 'too_long' });
@@ -699,26 +718,33 @@ exports.handler = async (event, deps = {}) => {
     const to = addressedTo(heard);
     if (SEATS[robot] && to.length && !to.includes(SEATS[robot][0]) && await anyConnected(to, deps)) return quiet('for_someone_else', heard);
 
-    let history = [];
+    let history = [], house = '';
+    const keep = Number(entry.keep) || KEEP;      // the orb keeps the whole visit, so the name, the age and the three answers are not lost
     try {
       const h = await store.get(robot + '-chat', { type: 'json' });
-      if (h && Array.isArray(h.messages) && now.getTime() - Number(h.at || 0) < FORGET_MS) history = h.messages;
+      if (h && Array.isArray(h.messages) && now.getTime() - Number(h.at || 0) < FORGET_MS) { history = h.messages; house = entry.houses ? String(h.house || '') : ''; }
     } catch (_) {}
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     const said_by = speaker && SEATS[speaker] ? SEATS[speaker][1] : '';
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
-    const messages = history.concat([{ role: 'user', text: userText }]).slice(-KEEP - 1);
+    const messages = history.concat([{ role: 'user', text: userText }]).slice(-keep - 1);
+    while (messages.length > 1 && messages[0].role !== 'user') messages.shift();
     const game = entry.trivia ? triviaTurn(entry.trivia, playing, heard, now.getTime(), deps.random || Math.random) : null;
     let tag = '';
-    const untag = (t) => { if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : ''), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    /* The orb's house: the wizard ends the answer that names the house with [HOUSE: red|green|blue|yellow]. The tag is taken out before he speaks, kept for the visit, and
+       sent to the board as X-House so the orb takes the house colors. The first house of a visit is the only one. */
+    const HOUSE_TAG = /\[\s*HOUSE\s*:\s*(red|green|blue|yellow)\s*\]/i;
+    const unhouse = (t) => { if (!entry.houses) return t; const m = HOUSE_TAG.exec(String(t || '')); if (m && !house) house = m[1].toLowerCase(); return String(t || '').replace(/\[\s*HOUSE\s*:[^\]]*\]\s*/gi, ''); };
+    const housed = entry.houses && house ? ' This child is already in the ' + ({ red: 'Gryffindor', green: 'Slytherin', blue: 'Ravenclaw', yellow: 'Hufflepuff' }[house] || '') + ' house for this visit. Never sort anyone again and never write a house tag.' : '';
+    const untag = (t) => { t = unhouse(t); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
+    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
-    try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-KEEP) }); } catch (_) {}
+    try { await store.setJSON(robot + '-chat', Object.assign({ at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, entry.houses ? { house } : {})); } catch (_) {}
     await rememberSaid(robot, said, deps, store);
     if (game) {
       const was = game.state, others = Number(was.others || 0), missed = Number(was.tries || 0) >= 1;
@@ -730,7 +756,7 @@ exports.handler = async (event, deps = {}) => {
     const still = called ? await companyGet(robot, deps, store) : null;
     if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
-    return sound(buf, heard, said);
+    return sound(buf, heard, said, house);
   } catch (e) {
     return json(502, { error: 'turn_failed', detail: String((e && e.message) || e).slice(0, 80) });
   }
