@@ -1,0 +1,38 @@
+partdown 2
+part "Fit test plate (print first)" {
+  material "PLA"
+  color "#b9bcc0"
+
+  param thick: length = 1 in 0.8..4 "Thickness"
+  // rough: estimated from photos, no curve was measured
+  param curve_along: length = 110 in 60..250 "Curve radius, chin to ear"
+  // rough: estimated from photos, no curve was measured
+  param curve_down: length = 60 in 45..200 "Curve radius, cheek to under the jaw"
+  param grow: length = 0 in -4..4 "Make the outline bigger or smaller"
+
+  let level = 6
+  let reach = curve_down * 0.7
+  let inner_r = curve_down - thick
+  let far = curve_along - curve_down
+  let reach_in = sqrt(inner_r * inner_r - reach * reach)
+  let reach_out = sqrt(curve_down * curve_down - reach * reach)
+
+  // The cheek is a barrel shape: one curve along the jaw, another under it
+  sketch barrel_plan on xz(-curve_along) {
+    skin = path([far + reach_in, level - reach], line([far + reach_out, level - reach]), arc([far + reach_out, level + reach], through: [curve_along, level]), line([far + reach_in, level + reach]), arc([far + reach_in, level - reach], through: [curve_along - thick, level]))
+  }
+  barrel = revolve(barrel_plan, axis: y)
+  back_half = cut(below: xz(-curve_along + 20))
+
+  // Outline traced from the photo of the painted patch, 1.5 mm bigger, 1 mm clear of the ear
+  sketch outline_plan on xz {
+    traced = path([-45.2, -30.5], line([11, -30.5]), spline([[17.5, -26.2], [24.0, -15.6], [28.2, -6.6]]), spline([[31.4, 3.0], [36.3, 8.4], [38.5, 14.2], [43.2, 25.5]]), spline([[40, 29.6], [33, 30.9], [23, 30.5], [11.4, 29.4], [1.9, 27.7], [-6.6, 25.6], [-14.2, 23.1], [-22.5, 17.3], [-28.6, 9.2], [-33, 1.7], [-36.4, -6], [-40.2, -13.4], [-43.6, -21], [-45.2, -30.5]]))
+    outline = offset(round(traced, 1.5), grow)
+  }
+  trim = cut(outline_plan, both: true, depth: 400, outside: true)
+
+  made by print(walls: 2, infill: 100, layer: 0.24)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [-10, 3, -30.5 - grow], z: [0, 0, -1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+assembly "Copper face plate and ears" {
+  use plate = part("face_plate.part")
+  use test_plate = part("face_plate_fit_test.part")
+  use left_ear = part("ear_trim.part")
+  // The band is the same top and bottom, so the right one is the left one turned over end for end
+  use right_ear = part("ear_trim.part")
+  joint plate_place = fixed(world, plate.seat, same_way: true, offset_a: place(origin: [0, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+  joint test_place = fixed(world, test_plate.seat, same_way: true, offset_a: place(origin: [-105, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+  joint left_place = fixed(world, left_ear.seat, same_way: true, offset_a: place(origin: [115, 0, 33], z: [0, -1, 0], x: [1, 0, 0]))
+  joint right_place = fixed(world, right_ear.seat, same_way: true, offset_a: place(origin: [100, 0, 33], z: [0, -1, 0], x: [-1, 0, 0]))
+}

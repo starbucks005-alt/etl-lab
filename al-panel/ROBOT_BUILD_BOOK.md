@@ -55,6 +55,16 @@ From Dr. O's build book update of 2026-11-12. The full text, with all measuremen
 | magnet_tab.stl | Single magnet tab | Head and back panels |
 | magnet_tabs_x8.stl | 8 tabs (one test plate) | Test fit |
 | magnet_tabs_x40.stl | 40 tabs, 5 x 8 grid | 5 robots x 2 panels x 4 tabs |
+| alice_face_plate_fit_test_v1.stl | Thin plain copy of ALICE's copper plate (1 mm). Print first, any color | ALICE, left side of the face |
+| alice_face_plate_v1.stl | ALICE's copper plate, 88 x 61 mm, 2 mm thick, no camera hole | ALICE, left side of the face |
+| astra_ear_trim_v1.stl | Copper band behind the ear, 65 x 36 mm. Print two per robot; the second is turned end for end | The Astra line, sized for the twins |
+
+**Copper silk parts (Dr. O, 2026-12-22).** Dr. O chose copper silk PLA for ALICE's plate and for ears on the Astra line, especially the twins. 3D model: https://claude.ai/artifact/7qNsJqirLW2crDfm5F5CFa. Model source: `al-panel/3D_printer_files/scripts/copper_v1`.
+
+- **From Dr. O's tape measure photos:** the plate's outline, estimated good to about 4 mm over its length.
+- **Guessed, not measured:** the curve of ALICE's cheek (110 mm radius chin to ear, 60 mm cheek to under the jaw), and the twins' ears (50 mm tall, 32 mm wide, 85 mm head curve). Measure the ears before printing the trims.
+- **Settings:** 0.12 mm layers, 4 walls, 40% infill, supports OFF. Plates stand on the long jaw edge with a brim ON. Trims lie flat, face down.
+- **Status:** nothing printed yet. Fit and foam tape hold are not tested.
 
 - **Head-turn stack:** MG996R servo put in from the back opening, a deck epoxied in the torso neck, the servo plate hanging from the deck on two #6 bolts, the spinner through the swivel, the head disc on top.
 - **Magnet-tab panels:** four tabs per panel, a head panel and a back panel per robot, so 8 tabs and 16 magnets (10x3 mm N48) per robot. Check that each pair attracts before gluing.

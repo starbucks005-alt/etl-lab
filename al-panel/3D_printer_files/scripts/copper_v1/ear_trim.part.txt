@@ -1,0 +1,51 @@
+partdown 2
+part "Ear trim" {
+  material "PLA"
+  color "#c0703a"
+
+  // rough: nobody has measured the ears yet
+  param ear_height: length = 50 in 30..75 "Ear height, top to lobe"
+  // rough: nobody has measured the ears yet
+  param ear_width: length = 32 in 18..50 "Ear width, front to back"
+  param gap: length = 1.5 in 0.5..5 "Space around the ear"
+  param band: length = 6 in 5..12 "Width of the band"
+  param thin: length = 2.8 in 2..6 "Thickness at the back of the ear"
+  // rough: a guess for the side of a small child mannequin's head
+  param head_curve: length = 85 in 60..150 "Curve radius of the head behind the ear"
+
+  let w = ear_width + 2 * gap
+  let h = ear_height + 2 * gap
+  let rear = w / 2 + band / 2
+  let disc_x = w / 2 + band * 1.2
+  let hug = thin - rear * rear / 2 / head_curve
+
+  // The band goes round the back of the ear and stays open toward the face
+  sketch band_plan on xz {
+    ring_shape = ellipse(w + 2 * band, h + 2 * band) - ellipse(w, h)
+    behind = rect(200, 300, center: [100 - w * 0.12, 0])
+    disc = circle(d: band * 2.4, center: [disc_x, 0])
+    outline = round(ring_shape & behind, band * 0.45) + disc
+  }
+  band_body = extrude(band_plan, 14, down: true)
+
+  // The back is hollowed to sit on the round of the head
+  sketch head_plan on xy {
+    half = path([0, hug], arc([0, hug + 2 * head_curve], center: [0, hug + head_curve], way: ccw))
+  }
+  head_side = cut(head_plan, axis: y)
+  front_rim = chamfer(edges(band_body.front), 0.8)
+
+  // One line follows the band and the disc has a ring and a center
+  sketch line_plan on xz {
+    middle = ellipse(w + band + 1.2, h + band + 1.2) - ellipse(w + band - 1.2, h + band - 1.2)
+    part_behind = rect(200, 300, center: [100 + band * 0.45, 0])
+    ring_groove = circle(d: band * 1.6, center: [disc_x, 0]) - circle(d: band * 1.6 - 2.4, center: [disc_x, 0])
+    dot = circle(d: band * 0.5, center: [disc_x, 0])
+    outline = (middle & part_behind) - circle(d: band * 1.6, center: [disc_x, 0]) + ring_groove + dot
+  }
+  lines = cut(line_plan, both: true, depth: 1.6)
+  made by print(walls: 4, infill: 40, layer: 0.12, supports: false)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(band_body.front, at: [0, 0])
+}
