@@ -594,12 +594,13 @@ exports.handler = async (event, deps = {}) => {
   if (fs) return await fireside(event, deps, fs, robot, entry, voiceId, a, q);
 
   /* THE ORB'S TOUCH, 2026-12-22: a robot with a "touch_line" is woken by a touch, not by a voice. The board sends &touch=1 with no sound, and gets the greeting, made once in his
-     voice and kept. It starts a new visit, so the last child's name and house are forgotten. A touch while a visit is still going changes nothing, so nobody is sorted twice. */
+     voice and kept. It starts a new visit, so the last child's name and house are forgotten. The board sends a touch only while the orb is asleep, and ignores a touch during a
+     visit, so nobody is sorted twice. 2026-12-22, on the bench: a touch right after a visit (or after the board restarted) was answered with silence while the website still
+     counted the old visit, so the website no longer second-guesses the board. */
   if (String(q.touch || '') === '1' && entry.touch_line) {
     let st = deps.store;
     try { if (!st) st = await openStore(event); } catch (_) { return json(503, { error: 'store_unavailable' }); }
     const at = (deps.now ? deps.now() : new Date()).getTime();
-    try { const h = await st.get(robot + '-chat', { type: 'json' }); if (h && Array.isArray(h.messages) && h.messages.length && at - Number(h.at || 0) < FORGET_MS) return quiet('visit_on', ''); } catch (_) {}
     try {
       const hello = soften(lower(await radioLine(entry.touch_line, voiceId, deps, st), pitchFor(robot, deps.robots || ROBOTS)), robot);
       try { await st.setJSON(robot + '-chat', { at, house: '', messages: [{ role: 'user', text: '[A child has just touched the orb.]' }, { role: 'assistant', text: entry.touch_line }] }); } catch (_) {}

@@ -27,9 +27,9 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(r.statusCode, 200);
   assert.strictEqual(decodeURIComponent(r.headers['X-Said']), 'Ah, I feel a bit of magic in you. Say your name.');
   assert.strictEqual(spoken[0][1], '8ZBQD0m1R6EIchgSltwB');
-  // a second touch during the visit: nothing new, no second sorting
+  // a touch always starts a visit (the board sends one only while the orb is asleep), so a touch right after a visit or a restart is never silent
   r = await touch();
-  assert.strictEqual(r.statusCode, 204); assert.strictEqual(r.headers['X-Why'], 'visit_on');
+  assert.strictEqual(r.statusCode, 200);
 
   // the visit: name, age, three questions. Nothing is forgotten along the way.
   r = await turn('My name is Pip', 'Welcome, Pip! How old are you?');
