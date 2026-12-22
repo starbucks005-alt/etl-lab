@@ -41,6 +41,9 @@ const gc = require('../netlify/functions/_gc-config.js');
   await turn('fly the dragon', 'How brave! What would you do if you found a secret door?');
   await turn('go through it', 'Splendid! Last one: would you rather lead the way or help a friend?');
   assert.ok(msgs.some((x) => /Pip/.test(x.text)), 'the name is still there by the third question');
+  clock += 240000;      // four quiet minutes: still the same visit
+  await turn('are you still there', 'I am, Pip. Last question coming.');
+  assert.ok(msgs.some((x) => /Pip/.test(x.text)), 'four quiet minutes do not wipe the name');
   assert.ok(!r.headers['X-House']);
   r = await turn('lead the way', 'Gryffindor! Your house wears red and gold. [HOUSE: red]');
   assert.strictEqual(r.statusCode, 200);
@@ -54,7 +57,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(/already in the Gryffindor house/.test(sys));
 
   // two quiet minutes: the visit is over, and a new touch starts fresh with no name and no house
-  clock += 121000;
+  clock += 301000;
   r = await touch();
   assert.strictEqual(r.statusCode, 200);
   r = await turn('hello', 'Welcome! How old are you?');
@@ -65,7 +68,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   r = await turn('tell me about your home', 'Come and see my new observatory, under a dome of glass. [ROOM: observatory]');
   assert.ok(!/ROOM/.test(decodeURIComponent(r.headers['X-Said'])));
   assert.deepStrictEqual(m.get('wizard-orb-rooms'), ['observatory']);
-  clock += 121000;
+  clock += 301000;
   await touch();
   r = await turn('what is your home like', 'Today I made a potion kitchen. [ROOM: potion kitchen]');
   assert.ok(/already shown visitors[^.]*observatory/.test(sys), 'he knows the rooms from the last visit');

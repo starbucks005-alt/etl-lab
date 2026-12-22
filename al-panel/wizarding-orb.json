@@ -6,6 +6,7 @@
       "max_chars": 420,
       "daily_turns": 150,
       "keep": 24,
+      "forget_ms": 300000,
       "family_header": true,
       "houses": true,
       "rooms": true,

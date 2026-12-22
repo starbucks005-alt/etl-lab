@@ -603,7 +603,9 @@ exports.handler = async (event, deps = {}) => {
     const at = (deps.now ? deps.now() : new Date()).getTime();
     try {
       const hello = soften(lower(await radioLine(entry.touch_line, voiceId, deps, st), pitchFor(robot, deps.robots || ROBOTS)), robot);
-      try { await st.setJSON(robot + '-chat', { at, house: '', messages: [{ role: 'user', text: '[A child has just touched the orb.]' }, { role: 'assistant', text: entry.touch_line }] }); } catch (_) {}
+      const fresh = { house: '', messages: [{ role: 'user', text: '[A child has just touched the orb.]' }, { role: 'assistant', text: entry.touch_line }] };
+      if (entry.houses) await keptSet(robot + '-visit', fresh, new Date(at), deps, st);
+      else { try { await st.setJSON(robot + '-chat', Object.assign({ at }, fresh)); } catch (_) {} }
       await rememberSaid(robot, entry.touch_line, deps, st);
       return sound(hello, '', entry.touch_line);
     } catch (e) {
@@ -721,9 +723,12 @@ exports.handler = async (event, deps = {}) => {
 
     let history = [], house = '';
     const keep = Number(entry.keep) || KEEP;      // the orb keeps the whole visit, so the name, the age and the three answers are not lost
+    /* 2026-12-22, Dr. O: "he forgets my name a lot". The site's storage can be a minute behind, so a turn could read the visit from before the name was said.
+       The orb's visit is now kept in the same quick place as Yoda's radio, and lasts "forget_ms" (five quiet minutes for the orb) instead of two. */
+    const forget = Number(entry.forget_ms) || FORGET_MS;
     try {
-      const h = await store.get(robot + '-chat', { type: 'json' });
-      if (h && Array.isArray(h.messages) && now.getTime() - Number(h.at || 0) < FORGET_MS) { history = h.messages; house = entry.houses ? String(h.house || '') : ''; }
+      const h = entry.houses ? await keptGet(robot + '-visit', deps, store) : await store.get(robot + '-chat', { type: 'json' });
+      if (h && Array.isArray(h.messages) && now.getTime() - Number(h.at || 0) < forget) { history = h.messages; house = entry.houses ? String(h.house || '') : ''; }
     } catch (_) {}
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
@@ -752,7 +757,8 @@ exports.handler = async (event, deps = {}) => {
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
-    try { await store.setJSON(robot + '-chat', Object.assign({ at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, entry.houses ? { house } : {})); } catch (_) {}
+    if (entry.houses) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
+    else { try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }); } catch (_) {} }
     await rememberSaid(robot, said, deps, store);
     if (newRooms.length) { try { await store.setJSON(robot + '-rooms', rooms.concat(newRooms.filter((n) => !rooms.includes(n))).slice(-40)); } catch (_) {} }
     if (game) {
