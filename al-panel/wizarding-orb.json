@@ -6,6 +6,7 @@
       "max_chars": 420,
       "daily_turns": 150,
       "keep": 24,
+      "family_header": true,
       "houses": true,
       "rooms": true,
       "touch_line": "Ah, I feel a bit of magic in you. Say your name.",
