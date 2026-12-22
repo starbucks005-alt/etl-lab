@@ -1,4 +1,4 @@
-/* mayan-man: the talking statue in the Almost Human Store. Run: node tests/mayan-man.test.js. Nothing real is heard, said or spent. */
+/* mayan-man: the talking statue in Dr. O's living room. Run: node tests/mayan-man.test.js. Nothing real is heard, said or spent. */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
