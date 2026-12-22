@@ -4,6 +4,8 @@
     "mayan-man": {
       "name": "Mayan Man",
       "follow_ms": 60000,
+      "opening_line": "My body was taken from the ground. I am clay and red earth, shaped by an artist's hands and hardened by fire. For many years I stood here in silence. Now, thanks to Dr. O, the earth has found its voice.",
+      "opening_after_ms": 600000,
       "only_when_called": [
         "mayan man",
         "mayan men",

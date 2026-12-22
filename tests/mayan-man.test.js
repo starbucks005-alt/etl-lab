@@ -22,10 +22,13 @@ const gc = require('../netlify/functions/_gc-config.js');
 
   let r = await turn('Mayan Man, teach me a word or phrase in Spanish');
   assert.strictEqual(r.statusCode, 200);
+  assert.ok(decodeURIComponent(r.headers['X-Said']).startsWith(entry.opening_line + ' Gracias'), 'his opening line first, word for word (Dr. O, 2026-12-22)');
+  assert.ok(/taken from the ground/.test(entry.opening_line) && /hardened by fire/.test(entry.opening_line));
   assert.strictEqual(spoken[0][1], 'BeP1WuzU5zdIyyimyXay', 'the voice Dr. O chose');
   assert.ok(sys.startsWith(entry.prompt), 'he is told who he is');
   r = await turn('Mayan man tell me something about your culture');
   assert.strictEqual(r.statusCode, 200);
+  assert.ok(!decodeURIComponent(r.headers['X-Said']).includes('taken from the ground'), 'not again within the same visit');
   r = await turn('In my country the indigenous people are not taught');
   assert.strictEqual(r.statusCode, 200, 'within a minute of his answer he answers without his name (Dr. O, 2026-12-22)');
   const n = asked;

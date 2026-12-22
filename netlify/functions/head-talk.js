@@ -649,10 +649,10 @@ exports.handler = async (event, deps = {}) => {
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
     /* 2026-12-22, Dr. O's Serial Monitor: Mayan Man asked "What else would you like to know?" and her answer was ignored (not_called) because it did not
        say his name. A robot with "follow_ms" answers without its name for that long after it last spoke. */
-    let following = false;
-    if (entry.follow_ms && entry.only_when_called) {
-      const last = await keptGet(robot + '-spoke', deps, store);
-      following = !!(last && now.getTime() - Number(last.at || 0) < Number(entry.follow_ms));
+    let following = false, lastSpoke = null;
+    if (entry.follow_ms) {
+      lastSpoke = await keptGet(robot + '-spoke', deps, store);
+      following = !!(entry.only_when_called && lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.follow_ms));
     }
     if (!following && notCalled(entry, heard)) return quiet('not_called', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
@@ -772,8 +772,10 @@ exports.handler = async (event, deps = {}) => {
     const dateNote = entry.date_aware ? todayNote(now) : '';
     const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
     const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
+    /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
+    if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
