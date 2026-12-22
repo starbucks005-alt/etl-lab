@@ -201,7 +201,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75, 'wizard-orb': 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
 function soften(pcm, robot, gain) {
   const g = gain || SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
