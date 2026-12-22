@@ -39,8 +39,9 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(msgs.some((x) => /magic in you/.test(x.text)), 'he knows he asked for the name');
   await turn('I am seven', 'Answer me three questions, and I will place you in your house. Would you rather fly a dragon or read a secret book?');
   await turn('fly the dragon', 'How brave! What would you do if you found a secret door?');
-  await turn('go through it', 'Splendid! Last one: would you rather lead the way or help a friend?');
+  r = await turn('go through it', 'Splendid! Last one: would you rather lead the way or help a friend?');
   assert.ok(msgs.some((x) => /Pip/.test(x.text)), 'the name is still there by the third question');
+  assert.ok(Number(r.headers['X-Visit']) >= 8, 'the board is told how much of the visit he saw');
   clock += 240000;      // four quiet minutes: still the same visit
   await turn('are you still there', 'I am, Pip. Last question coming.');
   assert.ok(msgs.some((x) => /Pip/.test(x.text)), 'four quiet minutes do not wipe the name');

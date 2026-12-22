@@ -771,7 +771,9 @@ exports.handler = async (event, deps = {}) => {
     const still = called ? await companyGet(robot, deps, store) : null;
     if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
-    return sound(buf, heard, said, house);
+    const out = sound(buf, heard, said, house);
+    if (entry.houses) out.headers['X-Visit'] = String(history.length);      // how many lines of this visit he could see, printed by the orb's board
+    return out;
   } catch (e) {
     return json(502, { error: 'turn_failed', detail: String((e && e.message) || e).slice(0, 80) });
   }
