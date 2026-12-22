@@ -3,6 +3,7 @@
   "personas": {
     "mayan-man": {
       "name": "Mayan Man",
+      "follow_ms": 60000,
       "only_when_called": [
         "mayan man",
         "mayan men",

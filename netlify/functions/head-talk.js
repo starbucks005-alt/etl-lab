@@ -647,7 +647,14 @@ exports.handler = async (event, deps = {}) => {
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
-    if (notCalled(entry, heard)) return quiet('not_called', heard);
+    /* 2026-12-22, Dr. O's Serial Monitor: Mayan Man asked "What else would you like to know?" and her answer was ignored (not_called) because it did not
+       say his name. A robot with "follow_ms" answers without its name for that long after it last spoke. */
+    let following = false;
+    if (entry.follow_ms && entry.only_when_called) {
+      const last = await keptGet(robot + '-spoke', deps, store);
+      following = !!(last && now.getTime() - Number(last.at || 0) < Number(entry.follow_ms));
+    }
+    if (!following && notCalled(entry, heard)) return quiet('not_called', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
@@ -771,6 +778,7 @@ exports.handler = async (event, deps = {}) => {
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
+    if (entry.follow_ms) await keptSet(robot + '-spoke', {}, now, deps, store);
     if (entry.houses) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
     else { try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }); } catch (_) {} }
     await rememberSaid(robot, said, deps, store);

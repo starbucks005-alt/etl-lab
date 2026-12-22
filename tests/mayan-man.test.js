@@ -14,9 +14,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   const KEY = 'k-1234';
   const m = new Map();
   const store = { get: async (k) => (m.has(k) ? m.get(k) : null), set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, v); } };
-  let asked = 0, sys = '', spoken = [];
+  let asked = 0, sys = '', spoken = [], clock = 0;
+  const kept = new Map();
   const turn = (heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot: 'mayan-man' }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
-    { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date('2026-12-21T15:00:00Z'), listen: async () => heard,
+    { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date(Date.parse('2026-12-21T15:00:00Z') + clock), companyStore: { get: async (k) => kept.get(k) || null, set: async (k, v) => { kept.set(k, v); } }, listen: async () => heard,
       ask: async (s) => { asked++; sys = s; return 'Gracias means thank you. Say it with me: grah-see-ahs.'; }, speak: async (t, v) => { spoken.push([t, v]); return Buffer.from([1, 0, 2, 0]); } });
 
   let r = await turn('Mayan Man, teach me a word or phrase in Spanish');
@@ -25,9 +26,12 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(sys.startsWith(entry.prompt), 'he is told who he is');
   r = await turn('Mayan man tell me something about your culture');
   assert.strictEqual(r.statusCode, 200);
+  r = await turn('In my country the indigenous people are not taught');
+  assert.strictEqual(r.statusCode, 200, 'within a minute of his answer he answers without his name (Dr. O, 2026-12-22)');
   const n = asked;
+  clock += 61000;
   r = await turn('what time does the store close');
-  assert.strictEqual(r.statusCode, 204, 'quiet unless his name is said'); assert.strictEqual(asked, n);
+  assert.strictEqual(r.statusCode, 204, 'a minute after he last spoke, quiet unless his name is said'); assert.strictEqual(asked, n);
   r = await turn("Mayan Man, I'm lost");
   assert.strictEqual(decodeURIComponent(r.headers['X-Said']), entry.grown_up_line);
   // his voice is asked for in the model that speaks Spanish
