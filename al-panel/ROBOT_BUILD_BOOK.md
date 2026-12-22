@@ -112,7 +112,7 @@ Every chapter has the same parts: who the robot is, the host body, what makes it
 
 ### Chapter 2. A.L.I.C.E.
 
-- **Who:** A.L.I.C.E. (Alice). Aged bronze legs, gunmetal arms, matte black suit, metal-looking joints.
+- **Who:** A.L.I.C.E. (Alice). She is a cyborg, and she is not part of the Astra line (Dr. O, 2026-12-22), so her copper plate and the Astra line's ears are separate designs. Aged bronze legs, gunmetal arms, matte black suit, metal-looking joints.
 - **Host body:** full body posable mannequin (RoxyDisplay FFXF), a plastic head, a Raspberry Pi 5 (8GB).
 - **What makes her different:** a camera in her eye (Dr. O, 2026-12-22: "alice has an eye camera not cheek") and a HuskyLens (faces, objects, colors, tags, tracking); she holds a pose; a motion sensor hello (HC-SR501); a soft breath before she speaks; her voice is ElevenLabs only. No eye rings: moving eyes on the Will Cogley EyeMech 3.2 (six MG90S servos, a PCA9685 over I2C from the Pi, 5 V 3 A, 27 mm eyeballs, to be confirmed). The Cogley license is non-commercial; check it before any commercial use.
 - **Status:** in progress (Dr. O's 10-day build). The photo guide covers the bench build through the finished bench.
