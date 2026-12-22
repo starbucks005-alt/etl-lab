@@ -9,6 +9,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   const entry = JSON.parse(raw).personas['wizard-orb'];
   assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
   assert.ok(!/plainly|David/i.test(raw));
+  assert.ok(/Professor Moonwhistle/.test(entry.prompt) && entry.name === 'Professor Moonwhistle', 'his name, chosen by Dr. O');
   assert.ok(/exactly three questions/.test(entry.prompt) && /never at random/.test(entry.prompt), 'three questions, a house chosen from the answers');
 
   const KEY = 'k-1234';
