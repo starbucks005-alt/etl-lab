@@ -64,7 +64,7 @@ From Dr. O's build book update of 2026-11-12. The full text, with all measuremen
 - **From Dr. O's tape measure photos:** the plate's outline, estimated good to about 4 mm over its length.
 - **Guessed, not measured:** the curve of ALICE's cheek (110 mm radius chin to ear, 60 mm cheek to under the jaw), and the twins' ears (50 mm tall, 32 mm wide, 85 mm head curve). 
 - **Settings:** 0.12 mm layers, 4 walls, 40% infill, supports OFF. Plates stand on the long jaw edge with a brim ON.
-- **Twins' ears (Dr. O's side photos, 2026-12-22):** each ear sits inside a copper arch that joins the copper forehead line and runs down to the jaw. The next ear piece follows that arch. The straps and black strips that hold the back panel come right up to the back of the arch, so the piece must not go past the arch's outer edge there. Waiting on the arch's measurements.
+- **Twins' ears (Dr. O's side photos, 2026-12-22):** each ear sits inside a copper arch that joins the copper forehead line and runs down to the jaw. The arch is tape (Dr. O: "that is tape, and we did not have a 3d printer at the time"). The next ear piece is printed copper that follows the arch and takes the tape's place. The straps and black strips that hold the back panel come right up to the back of the arch, so the piece must not go past the arch's outer edge there. Waiting on the arch's measurements.
 - **Status:** nothing printed yet. Fit and foam tape hold are not tested.
 
 - **Head-turn stack:** MG996R servo put in from the back opening, a deck epoxied in the torso neck, the servo plate hanging from the deck on two #6 bolts, the spinner through the swivel, the head disc on top.
