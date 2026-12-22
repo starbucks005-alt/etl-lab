@@ -143,7 +143,7 @@ function companyCommand(heard, robot) {
 }
 
 const MIN_BYTES = 16000;          // half a second
-const MAX_BYTES = 320000;         // ten seconds
+const MAX_BYTES = 640000;         // twenty seconds. 2026-12-22, Dr. O: a question to Mayan Man was cut off at 8 seconds; boards may now send up to 20
 const DAILY_TURNS = 400;          // a four hour walk-up event is a turn every 36 seconds
 const KEEP = 4;                   // messages kept (two turns)
 const FORGET_MS = 120000;         // two quiet minutes and the next person starts fresh
