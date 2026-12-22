@@ -374,6 +374,18 @@ async function keptSet(robot, value, now, deps, store) {
 /* THE TWINS' PANEL, 2026-12-19, Dr. O: "can we make a panel where we have twin control like quiet company and topic and volume for each?" Its settings are kept beside
    quiet company, under one name for both twins: { volume: { astri, astro }, topic, topic_until, used }. The page is al-panel/twin-control.html, and twin-panel.js writes them.
    Volume is how loud the website makes a live answer (10 to 100; 50 is the strength they have had since 2026-12-01). The lines on their cards are not changed. */
+function todayNote(now) {
+  const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const today = day(now);
+  const [y, m, d] = today.split('-').map(Number);
+  const long = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+  let xmasY = y;
+  if (m === 12 && d > 25) xmasY = y + 1;
+  const left = Math.round((Date.UTC(xmasY, 11, 25) - Date.UTC(y, m - 1, d)) / 86400000);
+  const until = left === 0 ? ' Today is Christmas Day.' : left === 1 ? ' Tomorrow is Christmas Day: one more sleep.' : ' There are ' + left + ' days until Christmas.';
+  return ' Today is ' + long + ' (Eastern time, Dayton, Ohio, where Dr. O lives and works).' + until;
+}
+
 const PANEL_ID = 'twins-panel';
 const panelGet = async (robot, deps, store) => (CALLED[robot] ? (await keptGet(PANEL_ID, deps, store)) || {} : {});
 const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
@@ -749,9 +761,11 @@ exports.handler = async (event, deps = {}) => {
     if (entry.rooms) { try { const k = await store.get(robot + '-rooms', { type: 'json' }); if (Array.isArray(k)) rooms = k.map(String).slice(-40); } catch (_) {} }
     const newRooms = [];
     const unroom = (t) => { if (!entry.rooms) return t; String(t || '').replace(/\[\s*ROOM\s*:\s*([^\]]{1,60})\]/gi, (_, n) => { newRooms.push(n.trim()); return ''; }); return String(t || '').replace(/\[\s*ROOM\s*:[^\]]*\]\s*/gi, ''); };
+    /* 2026-12-22, Dr. O: the Professor and the Christmas Bear are told today's date, in her time zone (Eastern, Dayton, Ohio), and the days left until Christmas. */
+    const dateNote = entry.date_aware ? todayNote(now) : '';
     const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
     const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
 
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));

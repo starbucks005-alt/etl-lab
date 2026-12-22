@@ -2,6 +2,7 @@
   "_about": "The Christmas Bear, a one evening holiday toy on a round board. Kept apart from personalities.json and robots.json on purpose, so no other page or Pi lists it. It holds no family details. Those come from the board's own request (an X-Family header, from a private file on Dr. O's computer), or from a Netlify setting named in family_env if one is ever added. Never from this repository. The voice is an ElevenLabs voice id in robots below (a deep, Santa like male voice, chosen by Dr. O); the bear stays silent (404) if that id is ever removed.",
   "personas": {
     "christmas-bear": {
+      "date_aware": true,
       "name": "Christmas Bear",
       "family_env": "CHRISTMAS_BEAR_FAMILY",
       "family_header": true,

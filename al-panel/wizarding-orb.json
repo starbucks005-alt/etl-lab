@@ -8,6 +8,7 @@
       "keep": 24,
       "forget_ms": 300000,
       "family_header": true,
+      "date_aware": true,
       "houses": true,
       "rooms": true,
       "touch_line": "Ah, I feel a bit of magic in you. Say your name.",
