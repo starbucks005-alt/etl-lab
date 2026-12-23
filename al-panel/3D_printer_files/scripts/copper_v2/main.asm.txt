@@ -1,0 +1,7 @@
+partdown 2
+assembly "Copper face plate" {
+  use plate = part("face_plate.part")
+  use test_plate = part("face_plate_fit_test.part")
+  joint plate_place = fixed(world, plate.seat, same_way: true, offset_a: place(origin: [0, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+  joint test_place = fixed(world, test_plate.seat, same_way: true, offset_a: place(origin: [-115, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+}

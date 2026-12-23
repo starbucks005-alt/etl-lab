@@ -55,17 +55,19 @@ From Dr. O's build book update of 2026-11-12. The full text, with all measuremen
 | magnet_tab.stl | Single magnet tab | Head and back panels |
 | magnet_tabs_x8.stl | 8 tabs (one test plate) | Test fit |
 | magnet_tabs_x40.stl | 40 tabs, 5 x 8 grid | 5 robots x 2 panels x 4 tabs |
-| alice_face_plate_fit_test_v1.stl | Thin plain copy of ALICE's copper plate (1 mm). Print first, any color | ALICE, left side of the face |
-| alice_face_plate_v1.stl | ALICE's copper plate, 88 x 61 mm, 2 mm thick, no camera hole | ALICE, left side of the face |
+| alice_face_plate_fit_test_v2 (.3mf in `3D_printer_files/3mf`, .stl in `stl`) | Thin plain copy of ALICE's copper plate (1 mm), already in print position. Print first, any color | ALICE, left side of the face |
+| alice_face_plate_v2 (.3mf in `3D_printer_files/3mf`, .stl in `stl`) | ALICE's copper plate, 99 x 57 mm, 2 mm thick, seven bolt heads, no camera hole, already in print position. Print after the thin one fits | ALICE, left side of the face |
+| alice_face_plate_fit_test_v1.stl | Old, for filament tests only. The curve was a guess | None |
+| alice_face_plate_v1.stl | DO NOT PRINT. The curve was a guess. Replaced by v2 | None |
 | astra_ear_trim_v1.stl | DO NOT PRINT. Wrong shape: it does not follow the copper arch Dr. O already put around the twins' ears | None. A new one is to follow the arch |
 
 **Copper silk parts (Dr. O, 2026-12-22).** Dr. O chose copper silk PLA for ALICE's plate and for ears on the Astra line, especially the twins. 3D model: https://claude.ai/artifact/7qNsJqirLW2crDfm5F5CFa. Model source: `al-panel/3D_printer_files/scripts/copper_v1`.
 
-- **From Dr. O's tape measure photos:** the plate's outline, estimated good to about 4 mm over its length.
-- **Guessed, not measured:** the curve of ALICE's cheek (110 mm radius chin to ear, 60 mm cheek to under the jaw), and the twins' ears (50 mm tall, 32 mm wide, 85 mm head curve). 
-- **Settings:** 0.12 mm layers, 4 walls, 40% infill, supports OFF. Plates stand on the long jaw edge with a brim ON.
+- **ALICE's plate v2 (2026-12-23), measured from Dr. O's photos:** the outline and the curve, including the turn under the jaw, come from 18 of the photos, with the tape marks setting the size. By calculation the curve is good to about 1 mm (the tip by the ear is the least certain) and the size to about 2 mm over the length. The height of the raised paint edge was not measured; the plate leaves 0.9 mm behind the rim for it. Source: `al-panel/3D_printer_files/scripts/copper_v2`.
+- **Print position:** the v2 files open standing on the jaw edge, on a built-in foot 0.3 mm thick. Do not rotate. After printing, cut the foot off along the jaw edge. Pictures: `al-panel/images/alice_face_plate_v2_on_bed.png` and `al-panel/images/alice_face_plate_fit_test_v2_on_bed.png`.
+- **Settings:** 0.12 mm layers, outer wall 50 mm/s, supports OFF, brim OFF (the foot replaces it). Fit test: 2 walls, 100% infill. Copper plate: 4 walls, 40% infill. The .3mf files are meant to carry these, but they have not been opened in the Snapmaker software yet, so check them on screen. Printer, filament and temperatures are set by hand.
 - **Twins' ears (Dr. O's side photos, 2026-12-22):** each ear sits inside a copper arch that joins the copper forehead line and runs down to the jaw. The arch is tape (Dr. O: "that is tape, and we did not have a 3d printer at the time"). The next ear piece is printed copper that follows the arch and takes the tape's place. **All of the Astra line has the same lines (Dr. O, 2026-12-22)**, so it is one design for Astra-9 Lite, Astra-9, Astrad, Astro and Astri, sized to each head. The straps and black strips that hold the back panel come right up to the back of the arch, so the piece must not go past the arch's outer edge there. Waiting on the arch's measurements.
-- **Status:** nothing printed yet. Fit and foam tape hold are not tested.
+- **Status:** no v2 plate printed yet. Fit and foam tape hold are not tested.
 
 - **Head-turn stack:** MG996R servo put in from the back opening, a deck epoxied in the torso neck, the servo plate hanging from the deck on two #6 bolts, the spinner through the swivel, the head disc on top.
 - **Magnet-tab panels:** four tabs per panel, a head panel and a back panel per robot, so 8 tabs and 16 magnets (10x3 mm N48) per robot. Check that each pair attracts before gluing.
