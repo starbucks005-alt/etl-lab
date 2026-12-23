@@ -1,0 +1,23 @@
+partdown 2
+assembly "Copper face plate" {
+  use screws = part("screw.part", copies: 7)
+  use nuts = part("washer_nut.part", copies: 7)
+  use plate = part("face_plate.part")
+  use test_plate = part("face_plate_fit_test.part")
+  joint plate_place = fixed(world, plate.seat, same_way: true, offset_a: place(origin: [0, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+  joint test_place = fixed(world, test_plate.seat, same_way: true, offset_a: place(origin: [-115, 0, 32], z: [0, -1, 0], x: [1, 0, 0]))
+  joint screw_place_1 = fixed(plate.head_1, screws[0].underside, same_way: true)
+  joint screw_place_2 = fixed(plate.head_2, screws[1].underside, same_way: true)
+  joint screw_place_3 = fixed(plate.head_3, screws[2].underside, same_way: true)
+  joint screw_place_4 = fixed(plate.head_4, screws[3].underside, same_way: true)
+  joint screw_place_5 = fixed(plate.head_5, screws[4].underside, same_way: true)
+  joint screw_place_6 = fixed(plate.head_6, screws[5].underside, same_way: true)
+  joint screw_place_7 = fixed(plate.head_7, screws[6].underside, same_way: true)
+  joint nut_place_1 = fixed(plate.nut_1, nuts[0].face, same_way: true)
+  joint nut_place_2 = fixed(plate.nut_2, nuts[1].face, same_way: true)
+  joint nut_place_3 = fixed(plate.nut_3, nuts[2].face, same_way: true)
+  joint nut_place_4 = fixed(plate.nut_4, nuts[3].face, same_way: true)
+  joint nut_place_5 = fixed(plate.nut_5, nuts[4].face, same_way: true)
+  joint nut_place_6 = fixed(plate.nut_6, nuts[5].face, same_way: true)
+  joint nut_place_7 = fixed(plate.nut_7, nuts[6].face, same_way: true)
+}

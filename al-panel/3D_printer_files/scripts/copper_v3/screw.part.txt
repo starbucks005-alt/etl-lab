@@ -1,0 +1,20 @@
+partdown 2
+part "Button head screw" {
+  material "304 stainless"
+  color "#b8bcc2"
+  bought
+  designation "ISO 7380 M{size:1} x {length:0}"
+  // The one screw size setting: 2, 2.5 or 3. The plate, the drilling guide, the washers and the nuts follow it.
+  param size: length = 2.5 in 2..3 "Screw size (2, 2.5 or 3)"
+  param length: length = 12 in 4..25 "Screw length"
+  let head_d = 1.9 * size
+  let head_h = 0.3 * size + 0.75
+  sketch head_plan on xy { head = circle(d: head_d) }
+  head = extrude(head_plan, head_h)
+  dome = fillet(edges(head.top), head_h * 0.6)
+  sketch key_plan on head.top { key = ngon(6, across: 0.6 * size) }
+  key = cut(key_plan, depth: head_h * 0.6)
+  sketch rod_plan on xy { rod = circle(d: size) }
+  rod = extrude(rod_plan, length, down: true)
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

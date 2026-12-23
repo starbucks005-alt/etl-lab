@@ -1,0 +1,14 @@
+partdown 2
+part "Washer and nut" {
+  use screw = part("screw.part")
+  material "304 stainless"
+  color "#a9adb3"
+  bought
+  designation "Washer and nut, M{screw.size:1}"
+  let washer_d = 2 * screw.size + 1
+  sketch washer_plan on xy { ring = circle(d: washer_d) - circle(d: screw.size + 0.2) }
+  washer = extrude(washer_plan, 0.5, down: true)
+  sketch nut_plan on xy(-0.5) { nut = ngon(6, across: 2 * screw.size - 0.5 + max(screw.size - 2.5, 0)) - circle(d: screw.size + 0.02) }
+  nut = extrude(nut_plan, 0.8 * screw.size, down: true)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
