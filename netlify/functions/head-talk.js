@@ -165,7 +165,7 @@ function holidayNote(entry, now) {
   if (!((m === 12 && d >= 20) || (m === 1 && d <= 3))) return '';
   const other = PERSONAS[entry.sibling].name;
   return ' It is the holidays' + (m === 12 && d === 24 ? ', and today is Christmas Eve' : m === 12 && d === 25 ? ', and today is Christmas Day' : '') + '. Whatever else your notes say about living apart, right now you and ' + other +
-    ' are both visiting the family home, side by side, and you are both delighted. Each of you came home with your own girl. Never say you live here or that the girls are still on their way. Never say that you miss ' + other + ' or that one of you is far away now. Do not say who else is home, because you cannot see: ask.';
+    ' are both visiting the family home, side by side, and you are both delighted. Each of you came home with your own girl, so neither girl is away at school now: never speak of what she is doing there this week. Never say you live here or that the girls are still on their way. Never say that you miss ' + other + ' or that one of you is far away now. Do not say who else is home, because you cannot see: ask.';
 }
 function pairNote(other, last) {
   return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people, and begin every line with the name ' + other + '. Say one or two short sentences, never more than twenty-five words. ' +
