@@ -40,6 +40,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(short.length <= 170 && short.length > 60 && /[.]$/.test(short), 'short, and whole'); assert.ok(/under twenty-five words in all, and stop/.test(sys));
   clock += 1200000; await turn('princess', 'Princess, what is standing in environmental law'); short = spoken.pop()[0];
   assert.ok(short.length > 400 && /about that[.]$/.test(short), 'teaching keeps its length and ends whole'); assert.ok(!/under twenty-five words in all, and stop/.test(sys));
+  // the short "Mmm" while she thinks: neither plushie answers one, and only Princess's own answers tell her board she may hum
+  clock += 1200000; answer = 'I am here.'; assert.strictEqual((await turn('princess', 'Hello Princess')).headers['X-Hum'], '1');
+  assert.strictEqual((await turn('puppy', 'Hello Puppy')).headers['X-Hum'], undefined);
+  for (const id of ['princess', 'puppy']) for (const m1 of ['Mmm...', 'Hmmm.']) assert.strictEqual((await turn(id, m1)).headers['X-Why'], 'hum');
+  assert.strictEqual((await turn('puppy', 'Mm-hmm, I would.')).statusCode, 200);
   // one says the other's name out loud: neither answers the other
   clock += 600000; answer = 'Puppy has been counting her spots again. She lost track at eleven.';
   assert.strictEqual((await turn('princess', 'Princess how is Puppy')).statusCode, 200);

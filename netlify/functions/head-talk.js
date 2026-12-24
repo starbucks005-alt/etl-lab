@@ -753,6 +753,16 @@ exports.handler = async (event, deps = {}) => {
 
   if (q.line) return await gameLine(event, deps, robot, voiceId, String(q.line));
   if (q.peers) return await peers(event, deps);
+  /* 2026-12-24, Dr. O: a robot with "hum_lines" says a short "Mmm..." while she thinks, so nobody waits in silence. The board fetches them once when it is switched on (&hum=0, 1, 2),
+     and plays one only when the last answer had X-Hum: 1, so never while she and her friend are chatting. */
+  if (q.hum !== undefined) {
+    const line = [].concat(entry.hum_lines || [])[Number(q.hum)];
+    if (!line) return json(404, { error: 'no_hum' });
+    try {
+      let st = deps.store; if (!st) st = await openStore(event);
+      return sound(soften(lower(await radioLine(line, voiceId, deps, st), pitchFor(robot, deps.robots || ROBOTS)), robot), '', line);
+    } catch (e) { return json(502, { error: 'voice_failed', detail: String((e && e.message) || e).slice(0, 80) }); }
+  }
   const fs = String(q.fireside || '');
   if (fs) return await fireside(event, deps, fs, robot, entry, voiceId, a, q);
 
@@ -798,6 +808,7 @@ exports.handler = async (event, deps = {}) => {
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
+    if (entry.sibling && /^\W*h*m{2,}\W*$/i.test(heard)) return quiet('hum', heard);      // her friend's "Mmm..."
     let pair = null;
     if (entry.sibling && String(q.asleep || '') !== '1') {
       pair = await keptGet(PAIR_KEY, deps, store);
@@ -1013,6 +1024,7 @@ exports.handler = async (event, deps = {}) => {
     if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
     const out = sound(buf, heard, said, house);
+    if (entry.hum_lines) out.headers['X-Hum'] = turned ? '0' : '1';
     if (entry.houses) out.headers['X-Visit'] = String(history.length);      // how many lines of this visit he could see, printed by the orb's board
     return out;
   } catch (e) {
