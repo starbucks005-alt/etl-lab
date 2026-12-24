@@ -91,6 +91,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   clock += 600000; await says('puppy', 'Can you two talk to each other?', 'x'); await says('princess', 'Can you two talk to each other?', L[0]);
   assert.strictEqual(await says('puppy', 'Puppy, what time is dinner tonight?', 'At six.'), 'At six.');
   assert.ok(await says('puppy', L[0], 'no') !== 'no', 'the chat ended there');
+  // a line is never cut off in the middle of a sentence
+  clock += 600000;
+  assert.strictEqual(await says('princess', START, 'I miss you too, you silly thing. ' + 'We are drowning in cases and '.repeat(12) + 'she is studying in'), 'I miss you too, you silly thing.');
+  clock += 600000;
+  assert.strictEqual(await says('princess', START, "Oh, that is so smart of her! I wonder what they learn. We're"), 'Oh, that is so smart of her! I wonder what they learn.');
   // ordinary talk never starts one
   n = 0;
   for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam']) {

@@ -133,9 +133,16 @@ function soundsLike(heard, line, share) {
   const a = words(heard), b = new Set(words(line));
   return a.length >= 3 && a.filter((w) => b.has(w)).length / a.length >= share;
 }
+/* The first live chat was cut off in the middle of a sentence, so a line always ends where a sentence does. */
+function wholeLine(text, max) {
+  const t = str(text, 2000).replace(/\s+/g, ' '), cut = t.slice(0, max);
+  if (t.length <= max && /[.!?]["']?$/.test(t)) return t;
+  const ends = [...cut.matchAll(/[.!?](?=\s|$)/g)];
+  return ends.length ? cut.slice(0, ends[ends.length - 1].index + 1) : cut.replace(/[\s,]+\S*$/, '') + '.';
+}
 function pairNote(other, last) {
-  return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people. Say one or two short sentences, never more than thirty words, and never pause for long. ' +
-    'Be playful and loving, with some of your own character. Speak of both girls with pride, and make sure each gets a turn. You have no news of either: never say you heard something, or what they did or felt lately, and wonder about it instead. Keep it happy, and nothing private. You may remember family who have died, fondly and gladly, but never speak as them, never make up a memory of them and never say how they died. Do not ask who is there. ' +
+  return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people. Say one or two short sentences, never more than twenty-five words. ' +
+    'Be playful and loving, with some of your own character. Speak of both girls with pride, and make sure each gets a turn. You have no news of either girl: never say what one of them has been doing, saying, thinking or finding hard, not even when ' + other + ' asks. Answer with a guess that is plainly a guess, a wish, or a memory from your notes. Keep it happy, and nothing private. You may remember family who have died, fondly and gladly, but never speak as them, never make up a memory of them and never say how they died. Do not ask who is there. ' +
     (last ? 'This is the last line of the chat: finish it warmly and do not ask a question.' : 'Give ' + other + ' something easy to answer.');
 }
 function pairMessages(pair, robot, other) {
@@ -774,7 +781,7 @@ exports.handler = async (event, deps = {}) => {
         const other = PERSONAS[entry.sibling].name, last = mineNow.lines.length + 1 >= PAIR_LINES;
         let set = deps.saved;
         if (!set) { set = {}; try { set = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
-        const line = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 120 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + pairNote(other, last), pairMessages(mineNow, robot, other)), 300), 260));
+        const line = scrubNames(wholeLine(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 160 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + pairNote(other, last), pairMessages(mineNow, robot, other)), 320));
         if (!line) return quiet('nothing_left', heard);
         const voice = soften(lower(await (deps.speak || elevenPcm)(sayable(line), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
         if (!voice || !voice.length) throw new Error('empty_voice');
