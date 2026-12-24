@@ -296,6 +296,8 @@ function endAtSentence(text, max) {
 /* 2026-12-24, Dr. O: "the time between my talking and her answering is too long". The whole answer is made into sound before any of it plays, so a long answer is a long wait,
    and being told "under twenty-five words" did not hold her. A robot with "chat_chars" stops at the end of the last whole sentence that fits, in ordinary talk. When someone is
    studying she keeps "max_chars", and still ends on a whole sentence. "Dr. O" and a pause written as three dots are not the end of a sentence. */
+/* 2026-12-24: Puppy's subject is medicine, so medical talk, and anyone hurt or unwell, gets her whole answer and not the short chat length. */
+const MEDICAL = /\b(?:medicines?|medical|medications?|drugs?|dos(?:e|es|age)|side effects?|antidotes?|antibiotics?|vaccines?|disease|disorder|syndrome|infections?|bacteria\w*|virus(?:es)?|cancer|tumou?rs?|murmurs?|valves?|arter(?:y|ies)|veins?|nerves?|kidneys?|liver|lungs?|thyroid|pancreas|insulin|diabet\w*|hormones?|enzymes?|genes?|genetics?|patients?|treat(?:ed|ment|s)?|blood|fever|rash|stroke|seizures?|asthma|anatomy|physiology|mechanism|receptors?|labs?|e ?k ?g|hurts?|pain|sick|unwell|bleeding|emergency|\w+(?:itis|osis|emia|ology|opathy|ectomy|uria|cillin|mycin|olol|statins?|sartan))\b/i;
 const SERIOUS = /\b(?:law|laws|legal|lawyers?|courts?|judges?|acts|act (?:do|say|cover|require|mean)|standing in|nepa|cercla|rcra|epa|agency|agencies|regulations?|doctrine|lujan|chevron|versus|teach me|learn|what (?:is|are) the difference|how does .+ work)\b/i;
 function wholeSentences(text, max) {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
@@ -988,7 +990,7 @@ exports.handler = async (event, deps = {}) => {
     const unturn = (t) => { if (!entry.sibling) return t; if (mayTurn && String(t || '').search(FRIEND_TAG) >= 0) turned = true; return String(t || '').replace(FRIEND_TAG, ''); };
     const untag = (t) => { t = unturn(unroom(unhouse(t))); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
     const recent = [heard].concat(history.slice(-2).map((x) => String(x.text || ''))).join(' ');
-    const brief = entry.chat_chars && !pair && !STUDYING.test(recent) && !SERIOUS.test(recent) ? Number(entry.chat_chars) : 0;
+    const brief = entry.chat_chars && !pair && !STUDYING.test(recent) && !SERIOUS.test(recent) && !MEDICAL.test(recent) ? Number(entry.chat_chars) : 0;
     const trim = (t) => {
       if (!entry.chat_chars) return t;
       const i = brief && mayTurn ? String(t || '').search(FRIEND_TAG) : -1;      // her words to her friend are kept, so they can still start talking on their own
@@ -1034,4 +1036,4 @@ exports.handler = async (event, deps = {}) => {
 
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
-exports._test = { wholeSentences, SERIOUS, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
+exports._test = { wholeSentences, SERIOUS, MEDICAL, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };

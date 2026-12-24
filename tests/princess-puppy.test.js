@@ -43,6 +43,12 @@ const gc = require('../netlify/functions/_gc-config.js');
   // the short "Mmm" while she thinks: neither plushie answers one, and only Princess's own answers tell her board she may hum
   clock += 1200000; answer = 'I am here.'; assert.strictEqual((await turn('princess', 'Hello Princess')).headers['X-Hum'], '1');
   assert.strictEqual((await turn('puppy', 'Hello Puppy')).headers['X-Hum'], undefined);
+  // Puppy keeps ordinary talk short too, and medicine keeps its length
+  const { MEDICAL } = require('../netlify/functions/head-talk.js')._test;
+  for (const m2 of ['is the murmur louder when she squats', 'what does metoprolol do', 'my chest hurts', 'tell me about pancreatitis', 'how is anemia treated']) assert.ok(MEDICAL.test(m2), m2);
+  for (const m2 of ['do you like snow', 'what are you doing today', 'who is your best friend', 'there is a squirrel outside', 'do you want to go for a ride']) assert.ok(!MEDICAL.test(m2), m2);
+  { const long = 'Snow! Oh, I love snow. I disappear in it, except for my spots. '.repeat(6); clock += 1200000; answer = long; await turn('puppy', 'Puppy, do you like snow?'); assert.ok(/under twenty-five words in all, and stop/.test(sys));
+    clock += 1200000; await turn('puppy', 'Puppy, tell me about pancreatitis'); assert.ok(!/under twenty-five words in all, and stop/.test(sys)); answer = 'I am here.'; }
   for (const id of ['princess', 'puppy']) for (const m1 of ['Mmm...', 'Hmmm.']) assert.strictEqual((await turn(id, m1)).headers['X-Why'], 'hum');
   assert.strictEqual((await turn('puppy', 'Mm-hmm, I would.')).statusCode, 200);
   // one says the other's name out loud: neither answers the other
