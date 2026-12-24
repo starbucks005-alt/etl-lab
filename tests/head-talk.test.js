@@ -1,5 +1,6 @@
 /* head-talk: a robot head's spoken turn. Run: node tests/head-talk.test.js. Nothing real is heard, said or spent: every service is a stand-in. */
 const assert = require('assert');
+const { noPrivateNames } = require('./_private-names.js');
 const { handler, _test } = require('../netlify/functions/head-talk.js');
 const gc = require('../netlify/functions/_gc-config.js');
 
@@ -291,7 +292,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   // the Christmas Bear (2026-12-12): its own file, no family details in the repository, those come from a private setting, silent until a voice is set
   const bearFile = require('../al-panel/christmas-bear.json');
   const bearText = JSON.stringify(bearFile);
-  assert.ok(!/Charlotte|Owen|Abigail|Rosy|Cupcake/i.test(bearText), 'no family details in the repository');
+  noPrivateNames(bearText); assert.ok(!/Rosy|Cupcake/i.test(bearText), 'no family details in the repository');
   assert.ok(!/[\u2014\u2011]/.test(bearText) && !/plainly/i.test(bearText) && !/David/.test(bearText));
   const bearEntry = bearFile.personas['christmas-bear'];
   delete process.env.CHRISTMAS_BEAR_FAMILY;

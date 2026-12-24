@@ -1,4 +1,4 @@
-/* The walkie-talkie sounds for Yoda's calls to Baby Yoda, 2026-12-19, Dr. O: "bring baby yoda's voice to Char and Owen with a walkie talkie like ability".
+/* The walkie-talkie sounds for Yoda's calls to Baby Yoda, 2026-12-19, Dr. O: "bring baby yoda's voice to the children with a walkie talkie like ability".
    Everything is made here from arithmetic, as raw 16 bit mono sound at 16000 samples a second. No recordings are used. */
 const RATE = 16000;
 const toBuf = (f) => { const b = Buffer.alloc(f.length * 2); for (let i = 0; i < f.length; i++) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(f[i]))), i * 2); return b; };

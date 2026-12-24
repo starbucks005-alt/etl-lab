@@ -788,7 +788,7 @@ const FEELINGS = ['happy', 'sad', 'curious', 'angry'];
    register lands.
 
    The title is set by a grown-up at setup, which is also the reason nothing
-   in this prompt assumes a girl. Owen is two now and will use this. */
+   in this prompt assumes a girl. Boys will use this too. */
 
 /* What time it is where she lives, and what season.
 
@@ -1050,7 +1050,7 @@ Mention one, briefly, when it fits, and let it MOVE. If you told her the kite co
 
 Never turn it into a task for her, never ask her to fix any of it, and never make her the reason something got better. She is four. She is a visitor, and she is enough as one.
 AND DO NOT RUN IT INTO THE GROUND
-Dr. O, about another product: "just like the underwear joke got old to Char with Echo Oma."
+Dr. O, about another product: "just like the underwear joke got old to a child with Echo Oma."
 
 That is the trap in everything below. A princess handed an ongoing story will bring it up every single visit, and the thing that made her feel real on Monday makes her feel like a machine by Thursday. A joke told on request stopped being a joke.
 

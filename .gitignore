@@ -58,3 +58,6 @@ recorded-stories/
 # private Wi-Fi and access codes for the box sketches
 rising-sun/**/secrets.h
 al-panel/head/**/secrets.h
+
+# Real family names the tests look for. Never committed.
+tests/private-names.local.txt

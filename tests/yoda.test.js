@@ -1,5 +1,6 @@
 /* yoda: the plush who hears what the quiet plushies whisper. Run: node tests/yoda.test.js. Nothing real is heard, said or spent. */
 const assert = require('assert');
+const { noPrivateNames } = require('./_private-names.js');
 const fs = require('fs');
 const path = require('path');
 const { handler, _test } = require('../netlify/functions/head-talk.js');
@@ -11,7 +12,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
   assert.ok(/WHISPER GAME/.test(entry.prompt) && /never has a secret to keep from grown-ups/.test(entry.prompt));
 
-  assert.ok(!/Charlotte|Owen|Abigail|Tenderheart|Wish Bear/i.test(raw), 'no family details in the repository');
+  noPrivateNames(raw); assert.ok(!/Tenderheart|Wish Bear/i.test(raw), 'no family details in the repository');
 
   const KEY = 'k-1234';
   const m = new Map();
@@ -32,7 +33,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     assert.strictEqual(asked, n, 'no model decides it');
   }
   assert.ok(/Harry, Ron and Hermione belonged to it/.test(entry.prompt) && /Luna Lovegood belonged to it/.test(entry.prompt), 'he knows both houses');
-  for (const h of ["Yoda, see Owen's Harry Potter plushie", 'my plushie is scared of the dark', 'he whispered to me', 'what did he say', "I can't hear him, Yoda", 'shh he is whispering', 'tell me a story', 'he told me he loves me', 'I cut the cake']) {
+  for (const h of ["Yoda, see Sam's Harry Potter plushie", 'my plushie is scared of the dark', 'he whispered to me', 'what did he say', "I can't hear him, Yoda", 'shh he is whispering', 'tell me a story', 'he told me he loves me', 'I cut the cake']) {
     const n = asked; r = await turn(h);
     assert.strictEqual(r.statusCode, 200, h); assert.strictEqual(asked, n + 1, h);
   }
@@ -106,7 +107,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   await call('Baby Yoda!'); clock = new Date(clock.getTime() + 180000);
   voices = []; await call('hello again, Yoda'); assert.deepStrictEqual(voices, [BIG], 'two quiet minutes end the call');
   for (const h of ['Yoda, call Baby Yoda', 'can we talk to Baby Yoda?', 'hi baby yoda', 'use the walkie talkie', 'call Grogu', 'Yoda, call Grow Goo', 'Grogu!', 'can I talk to Grogoo']) assert.ok(_test.RADIO_CALL.test(h), h);
-  for (const h of ['I love Baby Yoda', 'talk to the baby', 'is Abigail a baby', 'call Daddy', 'where is baby yoda', 'what is baby yoda\'s real name', 'I love Grogu', 'call Daddy to go home']) assert.ok(!_test.RADIO_CALL.test(h), h);
+  for (const h of ['I love Baby Yoda', 'talk to the baby', 'is Rosie a baby', 'call Daddy', 'where is baby yoda', 'what is baby yoda\'s real name', 'I love Grogu', 'call Daddy to go home']) assert.ok(!_test.RADIO_CALL.test(h), h);
   assert.ok(/real name is Grogu/.test(entry.prompt) && /real name is Grogu/.test(entry.reminder) && /real name is Grogu/.test(radio.prompt) && /Grogu/.test(radio.call_line), 'both of them know his real name');
   for (const h of ['over and out', 'bye bye', 'bye baby yoda']) assert.ok(_test.RADIO_END.test(h), h);
   // Star Wars trivia

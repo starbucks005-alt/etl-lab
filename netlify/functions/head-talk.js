@@ -547,7 +547,7 @@ function scrubNames(said) {
   return parts.filter((s) => !CORRECTS.some((re) => re.test(s))).join('').trim();
 }
 
-/* YODA'S RADIO, 2026-12-19, Dr. O: "he can bring baby yoda's voice to Char and Owen with a 'walkie talkie' like ability". A robot with a "radio" in its entry can call a second
+/* YODA'S RADIO, 2026-12-19, Dr. O: "he can bring baby yoda's voice to the children with a 'walkie talkie' like ability". A robot with a "radio" in its entry can call a second
    character: "Yoda, call Baby Yoda" puts that one on, "over and out" or "bye bye" ends the call, and it ends by itself after FORGET_MS with nobody talking. Only one of them
    answers at a time. The call and its few last words are kept together in the same quick place as quiet company, because Blobs can be a minute behind. The four set lines are
    made once and kept, so a call itself costs nothing more than hearing the words. */

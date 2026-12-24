@@ -1,5 +1,6 @@
 /* wizarding-orb: the crystal orb that wakes by touch and places a child in a house. Run: node tests/wizarding-orb.test.js. Nothing real is heard, said or spent. */
 const assert = require('assert');
+const { noPrivateNames } = require('./_private-names.js');
 const fs = require('fs');
 const path = require('path');
 const { handler } = require('../netlify/functions/head-talk.js');
@@ -9,7 +10,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   const entry = JSON.parse(raw).personas['wizard-orb'];
   assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
   assert.ok(!/plainly|David/i.test(raw));
-  assert.ok(!/Charlotte|Owen/i.test(raw), 'no family names in the repository: they come from the board');
+  noPrivateNames(raw);      // family names come from the board
   assert.ok(/Harry Potter books and movies/.test(entry.prompt) && /every age/.test(entry.prompt), 'Harry Potter in every visit, for every age (Dr. O)');
   assert.ok(/Professor Moonwhistle/.test(entry.prompt) && entry.name === 'Professor Moonwhistle', 'his name, chosen by Dr. O');
   assert.ok(/exactly three questions/.test(entry.prompt) && /never at random/.test(entry.prompt), 'three questions, a house chosen from the answers');
