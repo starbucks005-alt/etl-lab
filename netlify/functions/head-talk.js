@@ -82,6 +82,21 @@ const nameAt = (entry, heard) => {
   const at = [].concat((entry && entry.only_when_called) || []).map((name) => plain(heard).indexOf(' ' + plain(name).trim() + ' ')).filter((i) => i >= 0);
   return at.length ? Math.min(...at) : -1;
 };
+/* A student answering a quiz uses the plushie's own words ("the murmur is during systole"), so shared words alone do not prove it was the plushie's voice. Only whole stretches
+   in the same order do. A few words can only be the sibling talking: this plushie's own board is not listening while it speaks. */
+function repeats(heard, said, isSibling) {
+  const a = words(heard), b = ' ' + words(said).join(' ') + ' ';
+  if (a.length < 3) return false;
+  if (a.length < 6) return isSibling && b.includes(' ' + a.join(' ') + ' ');
+  let same = 0;
+  for (let i = 0; i < a.length;) {
+    let n = 0;
+    while (i + n < a.length && b.includes(' ' + a.slice(i, i + n + 1).join(' ') + ' ')) n++;
+    if (n >= 4) same += n;
+    i += n >= 4 ? n : 1;
+  }
+  return same / a.length >= 0.75;
+}
 async function siblingTurn(entry, heard, robot, store, now, saidStore) {
   if (!entry.sibling) return false;
   const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
@@ -92,7 +107,7 @@ async function siblingTurn(entry, heard, robot, store, now, saidStore) {
     let last = null;
     try { last = await store.get(id + '-said', { type: 'json' }); } catch (_) {}
     if (kept[id] && (!last || Number(kept[id].at || 0) >= Number(last.at || 0))) last = kept[id];
-    if (last && now.getTime() - Number(last.at || 0) <= HEARD_MS && overlap(heard, last.text) >= 0.6) return true;
+    if (last && now.getTime() - Number(last.at || 0) <= HEARD_MS && repeats(heard, last.text, id !== robot)) return true;
   }
   return false;
 }
@@ -514,10 +529,11 @@ async function radioLine(text, voiceId, deps, store) {
   return even;
 }
 
+// X-Bytes: how long the answer is, so a board on slow Wi-Fi knows when it can start to speak without running dry
 function sound(buf, heard, said, house) {
   return {
     statusCode: 200,
-    headers: Object.assign({ 'Content-Type': 'audio/L16; rate=16000; channels=1', 'Cache-Control': 'no-store', 'X-Heard': encodeURIComponent(heard || ''), 'X-Said': encodeURIComponent(said || '') }, house ? { 'X-House': house } : {}, CORS),
+    headers: Object.assign({ 'Content-Type': 'audio/L16; rate=16000; channels=1', 'Cache-Control': 'no-store', 'X-Heard': encodeURIComponent(heard || ''), 'X-Said': encodeURIComponent(said || ''), 'X-Bytes': String(buf.length) }, house ? { 'X-House': house } : {}, CORS),
     body: buf.toString('base64'),
     isBase64Encoded: true,
   };

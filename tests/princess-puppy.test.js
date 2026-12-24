@@ -44,6 +44,14 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(asked, n, 'no answer was asked for');
   answer = 'I am right here.';
   assert.strictEqual((await turn('puppy', 'Puppy where is Princess')).statusCode, 200);
+  // a quiz answer in the plushie's own words is answered, not taken for an echo
+  clock += 600000; answer = 'A murmur happens during systole or diastole depending on what is wrong. What is the difference between a systolic murmur and a diastolic murmur?';
+  assert.strictEqual((await turn('puppy', 'Puppy, quiz me on heart murmurs.')).statusCode, 200);
+  clock += 15000;
+  assert.strictEqual((await turn('princess', 'what is the difference between a systolic murmur and a diastolic murmur')).statusCode, 204);
+  for (const mine of ['a systolic murmur happens during systole and a diastolic murmur happens during diastole', 'during systole', 'Puppy, quiz me on heart murmurs.']) {
+    const a = await turn('puppy', mine); assert.strictEqual(a.statusCode, 200, mine); assert.ok(Number(a.headers['X-Bytes']) > 0); clock += 15000;
+  }
   // the owner's own ElevenLabs account, for hearing and for speaking, and only for these two
   const seen = [];
   const owned = (robot, env) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
