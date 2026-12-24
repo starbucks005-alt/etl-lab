@@ -290,6 +290,8 @@ const familyKept = async (store, entry) => {
   if (!entry || !entry.family_blob) return '';
   try { return String((await store.get(entry.family_blob, { type: 'text' })) || '').trim().slice(0, 1500); } catch (_) { return ''; }
 };
+/* 2026-12-24, Dr. O: "say Dr. O (they cannot pronounce" the last name). Princess and Puppy are not given the note that teaches the last name; Princess was still saying it. */
+const PLUSH_NAME_NOTE = ' You know the one who built you only as Dr. O. If someone asks for a last name, say warmly that everybody just says Dr. O.';
 function systemPrompt(entry, extra) {
   const family = (entry.family_env ? String(process.env[entry.family_env] || '').trim() : '') || String(extra || '').trim();
   /* 2026-12-24, Dr. O: Princess and Puppy "have to be good study plushies" for grown students. "audience": "adults" leaves out the lines about children and events. */
@@ -299,7 +301,7 @@ function systemPrompt(entry, extra) {
     (grown ? 'You are speaking out loud to grown people at home. Keep it kind and clean, but do not simplify what they are studying: use the real terms. You are speaking, not writing: no lists, no stage directions, and never a long dash.' : 'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
     'If what you hear sounds like the end of one person and the start of another, greet the new person. ' +
     'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.') +
-    PI_RULES.NAME_NOTE + hot + PI_RULES.NAME_RULE + (entry.reminder ? ' ' + entry.reminder : '');      // what must not be lost goes last
+    (entry.sibling ? PLUSH_NAME_NOTE : PI_RULES.NAME_NOTE) + hot + PI_RULES.NAME_RULE + (entry.reminder ? ' ' + entry.reminder : '');      // what must not be lost goes last
 }
 
 /* 2026-11-20, Dr. O: she said "Astri?" so the twins would talk together, and Astro answered and corrected her. Words said TO another robot by name

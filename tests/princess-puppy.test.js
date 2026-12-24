@@ -49,6 +49,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   clock += 1200000; answer = 'Who is home?'; await turn('princess', 'hello Princess'); const slow = new Map(m);
   answer = 'Lovely to hear you.'; clock += 8000; await turn('princess', 'it is Terry'); m.clear(); for (const [k, v] of slow) m.set(k, v);
   clock += 8000; await turn('princess', 'what shall we talk about'); assert.ok(past.some((x) => x.text === 'it is Terry'), 'remembers who is there');
+  assert.ok(!/oroszi|or-zee/i.test(sys) && /everybody just says Dr\. O/.test(sys), 'only Dr. O');
   // both named: both do it. The other one named: not mine. A study question with those words in it is a question.
   clock += 600000; answer = 'Yes, squatting makes it louder.';
   for (const id of ['princess', 'puppy']) assert.strictEqual((await turn(id, 'Princess and Puppy, volume up')).headers['X-Do'], 'volume_up');
