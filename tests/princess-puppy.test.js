@@ -24,19 +24,20 @@ const gc = require('../netlify/functions/_gc-config.js');
     assert.ok(/TEST FAMILY NOTE/.test(sys), 'the private notes reach the plushie');
     // study help for grown students: the subject is there, and nothing tells the plushie to simplify for a child
     assert.ok(id === 'puppy' ? /MEDICINE IS YOUR SUBJECT/.test(sys) : /ENVIRONMENTAL LAW IS YOUR SUBJECT/.test(sys), 'knows the subject');
+    assert.ok(/are both girls/.test(sys) && !/\b(?:he|him|his)\b/i.test(JSON.parse(raw).personas[id].prompt), 'both are she');
     assert.ok(/One quiz question at a time/.test(sys) && /never make up a fact/.test(sys));
     assert.ok(!/young child|small children|child talks like/.test(sys), 'no child lines for grown students');
     const said = answer; answer = 'This is one sentence of a longer answer. '.repeat(13).trim(); clock += 1000;
     await turn(id, id + ' explain that to me again'); assert.strictEqual(spoken.pop()[0], answer, 'a teaching answer is not cut short'); answer = said;
     r = await turn(id, 'I had a very long drive today'); assert.strictEqual(r.statusCode, 200, 'chats on for a minute without the name');
-    assert.strictEqual((await turn(id, id + ' louder please')).headers['X-Do'], 'volume_up');
+    for (const [w,x] of [[' louder please','volume_up'],[' volume up','volume_up'],[' volume down','volume_down'],[' nap time','sleep'],[' wake up','wake'],[', can you turn it down a little please?','volume_down'],[' it\'s nap time','sleep']]) assert.strictEqual((await turn(id, id + w)).headers['X-Do'], x, w);
   }
-  // she says his name out loud: he must not answer her, nor she him
-  clock += 600000; answer = 'Puppy has been counting his spots again. He lost track at eleven.';
+  // one says the other's name out loud: neither answers the other
+  clock += 600000; answer = 'Puppy has been counting her spots again. She lost track at eleven.';
   assert.strictEqual((await turn('princess', 'Princess how is Puppy')).statusCode, 200);
   let n = asked;
-  assert.strictEqual((await turn('puppy', 'puppy has been counting his spots again he lost track at eleven')).statusCode, 204, 'he does not answer her voice');
-  assert.strictEqual((await turn('princess', 'has been counting his spots again')).statusCode, 204, 'nor her own echo');
+  assert.strictEqual((await turn('puppy', 'puppy has been counting her spots again she lost track at eleven')).statusCode, 204, 'Puppy does not answer her voice');
+  assert.strictEqual((await turn('princess', 'has been counting her spots again')).statusCode, 204, 'nor her own echo');
   // naming both: the first one named answers, the other stays quiet
   assert.strictEqual((await turn('puppy', 'Princess how is Puppy')).statusCode, 204);
   assert.strictEqual((await turn('princess', 'Puppy where is Princess')).statusCode, 204);
@@ -44,6 +45,11 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(asked, n, 'no answer was asked for');
   answer = 'I am right here.';
   assert.strictEqual((await turn('puppy', 'Puppy where is Princess')).statusCode, 200);
+  // both named: both do it. The other one named: not mine. A study question with those words in it is a question.
+  clock += 600000; answer = 'Yes, squatting makes it louder.';
+  for (const id of ['princess', 'puppy']) assert.strictEqual((await turn(id, 'Princess and Puppy, volume up')).headers['X-Do'], 'volume_up');
+  assert.strictEqual((await turn('princess', 'Puppy, volume up')).headers['X-Do'], undefined);
+  assert.strictEqual((await turn('puppy', 'Puppy, is the murmur louder when she squats?')).statusCode, 200);
   // a quiz answer in the plushie's own words is answered, not taken for an echo
   clock += 600000; answer = 'A murmur happens during systole or diastole depending on what is wrong. What is the difference between a systolic murmur and a diastolic murmur?';
   assert.strictEqual((await turn('puppy', 'Puppy, quiz me on heart murmurs.')).statusCode, 200);

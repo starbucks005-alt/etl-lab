@@ -150,6 +150,23 @@ const voiceCommand = (heard, robot) => {
   for (const [what, re] of COMMANDS) if (re.test(text)) return what;
   return '';
 };
+/* 2026-12-24, Dr. O: "we can also say princess (or puppy) volume up/volume down as we do the twins". For a robot with a "sibling". The whole sentence has to be the command, because
+   a student may well ask "is the murmur louder when she squats". Naming both does it for both. */
+const PLUSH_COMMANDS = [
+  ['wake', /^(?:wake up|wakey wakey)$/],
+  ['sleep', /^(?:(?:it is |its |time for (?:a )?|take a )?nap(?: ?time)?|go to sleep)$/],
+  ['volume_up', /^(?:(?:be |talk |speak )?louder|(?:turn (?:the |your )?)?volume up|turn (?:it |yourself |the volume |your volume )?up|speak up)$/],
+  ['volume_down', /^(?:(?:be |talk |speak )?(?:quieter|softer)|(?:turn (?:the |your )?)?volume down|turn (?:it |yourself |the volume |your volume )?down|quiet down)$/],
+];
+const plushCommand = (entry, heard) => {
+  const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
+  if (his >= 0 && mine < 0) return '';
+  const names = [].concat(entry.only_when_called, PERSONAS[entry.sibling].only_when_called).map((n) => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ')).sort((a, b) => b.length - a.length);
+  const said = String(heard || '').toLowerCase().replace(/it['\u2019]s/g, 'its').replace(/[^a-z0-9]+/g, ' ')
+    .replace(new RegExp('\\b(?:' + names.join('|') + ')\\b', 'g'), ' ').replace(/\b(?:hey|hi|ok|okay|now|and|please|can you|could you|a little|a bit|a little bit|just)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const [what, re] of PLUSH_COMMANDS) if (re.test(said)) return what;
+  return '';
+};
 /* QUIET COMPANY, 2026-12-19, Dr. O: "we want them on but not talking constantly", for evenings with the family and the TV. The twin stays awake and listening and
    answers only when its name is said ("Astri", or "Teddy" or "Astro"), then without the name until COMPANY_OPEN_MS after it has finished that answer. Only a turn with the name
    in it opens that time, so talk from a TV cannot keep it open. It ends when told, or by itself after COMPANY_MS. "Twins, quiet company" sets both.
@@ -706,9 +723,10 @@ exports.handler = async (event, deps = {}) => {
       following = !!(entry.only_when_called && lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.follow_ms));
     }
     if (!following && notCalled(entry, heard)) return quiet('not_called', heard);
-    if (await siblingTurn(entry, heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env))) return quiet('for_someone_else', heard);
+    const plush = entry.sibling ? plushCommand(entry, heard) : '';
+    if (!plush && await siblingTurn(entry, heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env))) return quiet('for_someone_else', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
-    const command = voiceCommand(heard, robot);
+    const command = plush || voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
     const asked = companyCommand(heard, robot);
     if (asked) {
@@ -731,7 +749,7 @@ exports.handler = async (event, deps = {}) => {
       if (entry.radio) await keptSet(robot + '-radio', { on: false }, now, deps, store);      // big Yoda takes over
       return sound(help, heard, entry.grown_up_line);
     }
-    const volume = entry.voice_volume ? volumeCommand(heard) : '';
+    const volume = entry.voice_volume && !entry.sibling ? volumeCommand(heard) : '';
     if (volume) return doIt(volume, heard);
     const playing = entry.trivia ? await keptGet(robot + '-trivia', deps, store) : null;
     const playOn = !!(playing && playing.on && now.getTime() < Number(playing.until || 0));
