@@ -117,6 +117,16 @@ async function siblingTurn(entry, heard, robot, store, now, saidStore) {
 const PAIR_LINES = 6;
 const PAIR_MS = 90000;
 const PAIR_KEY = 'plush-pair';
+/* 2026-12-24, Dr. O: "I do NOT have to do this with astri/astro... they just talk to each other a LOT." While somebody is talking with one of them, she now turns to the other by
+   herself at the end of a light answer, and they go on for AUTO_LINES lines. Never on the first answer of a visit, never while studying, and not again for AUTO_GAP_MS. "That's enough,
+   girls" keeps them from starting one for AUTO_REST_MS. They never start one in an empty room, because it always follows an answer to a person. */
+const AUTO_KEY = 'plush-auto';
+const AUTO_LINES = 4;
+const AUTO_GAP_MS = 5 * 60000;
+const AUTO_REST_MS = 60 * 60000;
+const STUDYING = /\b(?:quiz|quizzes|exams?|tests?|study|studying|explain|define|definition|flash ?cards?|practice|diagnos\w*|symptoms?|statutes?|cases?|homework|board question|step one)\b/i;
+const FRIEND_TAG = /\[\s*TO FRIEND\s*\]\s*/gi;
+const turnNote = (other) => ' ' + other + ' is right beside you and listening. If this moment is light and friendly, answer the person in one or two short sentences without asking them anything, then write [TO FRIEND] and turn to ' + other + ' with one short sentence that begins with the name ' + other + ' and gives ' + other + ' something fun to answer. If the person is studying, sad, worried, unwell, asking for help, or talking about someone they miss, do not do this and never write that tag.';
 const PAIR_STOP = /\b(?:that['\u2019]?s enough|that is enough|stop (?:talking|chatting)|you (?:can|may) stop)\b/i;
 function pairStart(entry, heard, robot) {
   const text = String(heard || '').toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -163,7 +173,7 @@ function pairNote(other, last) {
     (last ? 'This is the last line of the chat: finish it warmly and do not ask a question.' : 'Give ' + other + ' something easy to answer.');
 }
 function pairMessages(pair, robot, other) {
-  const out = [{ role: 'user', text: '[Someone at home just asked you and ' + other + ' to chat together' + (pair.topic ? ' about this: ' + pair.topic : ', and you both love talking about your girls') + '.]' }];
+  const out = [{ role: 'user', text: pair.auto ? '[Someone at home was talking with one of you, and now you and ' + other + ' are chatting together while they listen.]' : '[Someone at home just asked you and ' + other + ' to chat together' + (pair.topic ? ' about this: ' + pair.topic : ', and you both love talking about your girls') + '.]' }];
   for (const l of pair.lines) {
     if (l.id === robot) out.push({ role: 'assistant', text: l.text });
     else if (out[out.length - 1].role === 'user') out[out.length - 1].text += ' [' + other + ' says:] ' + l.text;
@@ -787,7 +797,9 @@ exports.handler = async (event, deps = {}) => {
       if (start) {
         if (start.first !== robot) return quiet('pair_waiting', heard);
         mineNow = { on: true, id: String(now.getTime()), topic: start.topic, lines: [] };
+        await keptSet(AUTO_KEY, { next: now.getTime() + AUTO_GAP_MS }, now, deps, store);
       } else if ((on || recent) && PAIR_STOP.test(heard) && !(lastLine && PAIR_STOP.test(lastLine.text))) {
+        await keptSet(AUTO_KEY, { next: now.getTime() + AUTO_REST_MS }, now, deps, store);
         if (on) await keptSet(PAIR_KEY, Object.assign({}, pair, { on: false }), now, deps, store);
         return quiet('pair_stopped', heard);
       } else if (on && lines.some((l) => soundsLike(heard, l.text, 0.5))) {
@@ -795,7 +807,7 @@ exports.handler = async (event, deps = {}) => {
         mineNow = pair;
       } else if (recent && lastLine && soundsLike(heard, lastLine.text, 0.7)) return quiet('pair_over', heard);
       if (mineNow) {
-        const other = PERSONAS[entry.sibling].name, last = mineNow.lines.length + 1 >= PAIR_LINES;
+        const other = PERSONAS[entry.sibling].name, last = mineNow.lines.length + 1 >= (mineNow.auto ? AUTO_LINES : PAIR_LINES);
         let set = deps.saved;
         if (!set) { set = {}; try { set = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
         let line = scrubNames(wholeLine(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 160 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + holidayNote(entry, now) + pairNote(other, last), pairMessages(mineNow, robot, other)), 320));
@@ -808,7 +820,7 @@ exports.handler = async (event, deps = {}) => {
           if (!still || !still.on || still.id !== mineNow.id || (still.lines || []).length !== mineNow.lines.length) return quiet('pair_stopped', heard);
         }
         const then = deps.now ? deps.now() : new Date();
-        await keptSet(PAIR_KEY, { on: !last, id: mineNow.id, topic: mineNow.topic, lines: mineNow.lines.concat([{ id: robot, text: line }]), until: then.getTime() + PAIR_MS }, then, deps, store);
+        await keptSet(PAIR_KEY, { on: !last, id: mineNow.id, topic: mineNow.topic, auto: !!mineNow.auto, lines: mineNow.lines.concat([{ id: robot, text: line }]), until: then.getTime() + PAIR_MS }, then, deps, store);
         await rememberSaid(robot, line, deps, store);
         try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}
         return sound(voice, heard, line);
@@ -948,8 +960,12 @@ exports.handler = async (event, deps = {}) => {
     /* 2026-12-22, Dr. O: the Professor and the Christmas Bear are told today's date, in her time zone (Eastern, Dayton, Ohio), and the days left until Christmas. */
     const dateNote = entry.date_aware ? todayNote(now) : '';
     const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
-    const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let turned = false;
+    const next = entry.sibling && history.length ? await keptGet(AUTO_KEY, deps, store) : null;
+    const mayTurn = !!(entry.sibling && history.length && !(next && now.getTime() < Number(next.next || 0)) && !STUDYING.test(heard) && !STUDYING.test(String((history[history.length - 1] || {}).text || '')));
+    const unturn = (t) => { if (!entry.sibling) return t; if (mayTurn && String(t || '').search(FRIEND_TAG) >= 0) turned = true; return String(t || '').replace(FRIEND_TAG, ''); };
+    const untag = (t) => { t = unturn(unroom(unhouse(t))); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
+    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : ''), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;
@@ -958,6 +974,11 @@ exports.handler = async (event, deps = {}) => {
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     if (pair) await keptSet(PAIR_KEY, Object.assign({}, pair, { on: false }), now, deps, store);      // a person was answered, so the plushies' own chat is over
+    if (turned && nameAt(PERSONAS[entry.sibling], said.split(/(?<=[.!?])\s+/).slice(-2).join(' ')) >= 0) {
+      const then = deps.now ? deps.now() : new Date();
+      await keptSet(PAIR_KEY, { on: true, auto: true, id: String(then.getTime()), topic: '', lines: [{ id: robot, text: said }], until: then.getTime() + PAIR_MS }, then, deps, store);
+      await keptSet(AUTO_KEY, { next: then.getTime() + AUTO_GAP_MS }, then, deps, store);
+    }
     if (entry.follow_ms) await keptSet(robot + '-spoke', {}, now, deps, store);
     if (entry.houses || entry.sibling) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
     else { try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }); } catch (_) {} }

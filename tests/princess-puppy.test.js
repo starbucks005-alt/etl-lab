@@ -109,6 +109,22 @@ const gc = require('../netlify/functions/_gc-config.js');
     const first = PERSON[b] + ', hello from me to you today.'; assert.strictEqual(await says(a, ask, first), first, ask); assert.ok(/chatting together out loud/.test(sys));
     assert.strictEqual(await says(b, first, PERSON[a] + ', hello right back.'), PERSON[a] + ', hello right back.', ask);
   }
+  // on their own, like the twins: she turns to her friend at the end of a light answer, and they go on for four lines
+  {
+    clock += 7200000; const T = 'We had cookies, and I approve. [TO FRIEND] Puppy, how many cookies could you guard at once?', plain = T.replace('[TO FRIEND] ', '');
+    assert.strictEqual(await says('princess', 'Princess, hello there', T), plain, 'the tag is never spoken'); assert.ok(!/TO FRIEND/.test(sys), 'never on the first answer');
+    assert.strictEqual(await says('puppy', plain, 'no'), 'for_someone_else', 'so nothing began');
+    assert.strictEqual(await says('princess', 'we baked cookies this morning', T), plain); assert.ok(/TO FRIEND/.test(sys));
+    const P = 'Princess, all of them, every last one!', Q = 'Puppy, you would eat half of them.', Z = 'Princess, only the broken ones, I promise.';
+    assert.strictEqual(await says('puppy', plain, P), P); assert.strictEqual(await says('princess', P, Q), Q); assert.strictEqual(await says('puppy', Q, Z), Z); assert.ok(/last line of the chat/.test(sys));
+    assert.strictEqual(await says('princess', Z, 'no'), 'pair_over', 'four lines and it is over');
+    await says('princess', 'Princess, that was funny', 'Thank you.'); assert.ok(!/TO FRIEND/.test(sys), 'not again for five minutes');
+    clock += 310000; await says('princess', 'Princess, quiz me on standing', T); assert.ok(!/TO FRIEND/.test(sys), 'never while studying');
+    await says('princess', 'Princess, thank you, what a nice day', T); assert.ok(/TO FRIEND/.test(sys));
+    assert.strictEqual(await says('puppy', "That's enough, girls", 'no'), 'pair_stopped'); clock += 600000;
+    await says('princess', 'Princess, hello', 'Hello.'); await says('princess', 'it is a nice day', 'It is.'); assert.ok(!/TO FRIEND/.test(sys), 'they rest for an hour');
+    clock += 7200000;
+  }
   // ordinary talk never starts one
   n = 0;
   for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam', 'Princess, tell me about Puppy', 'Puppy, did you ask Princess?', 'Puppy, should I tell Princess about it?', 'Princess, do you miss Puppy?']) {
