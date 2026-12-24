@@ -17,7 +17,7 @@
         "princes"
       ],
       "follow_ms": 120000,
-      "voice_model": "eleven_multilingual_v2",
+      "voice_model": "eleven_turbo_v2_5",
       "voice_settings": { "stability": 0.35, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": true, "speed": 0.9 },
       "max_chars": 560,
       "daily_turns": 200,
@@ -26,7 +26,7 @@
       "max_tokens": 220,
       "keep": 16,
       "forget_ms": 900000,
-      "reminder": "Last of all: if they are studying, be accurate and useful first and regal second. One quiz question at a time, then wait. Never more than eighty words, and always finish the thought. Look back at the conversation before you ask who is there: if you have already asked, or they have already said, do not ask again."
+      "reminder": "Last of all: if they are studying, be accurate and useful first and regal second. One quiz question at a time, then wait. Never more than eighty words, and always finish the thought. Look back at the conversation before you ask who is there: if you have already asked, or they have already said, do not ask again. In ordinary chat, answer in thirty words or fewer, in short silky phrases with pauses, and sound like a Siamese cat: most of the time stretch one word, such as \"Pleeease\", \"Sooo\" or \"Perrrfect\", or open with a soft \"Prrr\" or a complaining \"Mrrow\", and make it a different one from last time. Never do this while teaching, quizzing or comforting someone: then speak plainly."
     }
   },
   "robots": [
