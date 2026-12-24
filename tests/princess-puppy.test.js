@@ -34,6 +34,12 @@ const gc = require('../netlify/functions/_gc-config.js');
     r = await turn(id, 'I had a very long drive today'); assert.strictEqual(r.statusCode, 200, 'chats on for a minute without the name');
     for (const [w,x] of [[' louder please','volume_up'],[' volume up','volume_up'],[' volume down','volume_down'],[' nap time','sleep'],[' wake up','wake'],[', can you turn it down a little please?','volume_down'],[' it\'s nap time','sleep']]) assert.strictEqual((await turn(id, id + w)).headers['X-Do'], x, w);
   }
+  // ordinary talk with Princess stops after a couple of whole sentences, so nobody waits for a speech; a law question keeps the longer answer, and it ends on a whole sentence
+  clock += 1200000; answer = 'A bird, Dr. O. How marrrvelous for it. ' + 'I have a great many things to say about that. '.repeat(12) + 'And then I was cut';
+  await turn('princess', 'Princess, there is a bird outside'); let short = spoken.pop()[0];
+  assert.ok(short.length <= 170 && short.length > 60 && /[.]$/.test(short), 'short, and whole'); assert.ok(/under twenty-five words in all, and stop/.test(sys));
+  clock += 1200000; await turn('princess', 'Princess, what is standing in environmental law'); short = spoken.pop()[0];
+  assert.ok(short.length > 400 && /about that[.]$/.test(short), 'teaching keeps its length and ends whole'); assert.ok(!/under twenty-five words in all, and stop/.test(sys));
   // one says the other's name out loud: neither answers the other
   clock += 600000; answer = 'Puppy has been counting her spots again. She lost track at eleven.';
   assert.strictEqual((await turn('princess', 'Princess how is Puppy')).statusCode, 200);

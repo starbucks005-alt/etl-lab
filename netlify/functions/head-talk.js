@@ -293,6 +293,17 @@ function endAtSentence(text, max) {
   const at = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), /[.!?]$/.test(cut) ? cut.length - 1 : -1);
   return at > max * 0.4 ? cut.slice(0, at + 1) : cut;
 }
+/* 2026-12-24, Dr. O: "the time between my talking and her answering is too long". The whole answer is made into sound before any of it plays, so a long answer is a long wait,
+   and being told "under twenty-five words" did not hold her. A robot with "chat_chars" stops at the end of the last whole sentence that fits, in ordinary talk. When someone is
+   studying she keeps "max_chars", and still ends on a whole sentence. "Dr. O" and a pause written as three dots are not the end of a sentence. */
+const SERIOUS = /\b(?:law|laws|legal|lawyers?|courts?|judges?|acts|act (?:do|say|cover|require|mean)|standing in|nepa|cercla|rcra|epa|agency|agencies|regulations?|doctrine|lujan|chevron|versus|teach me|learn|what (?:is|are) the difference|how does .+ work)\b/i;
+function wholeSentences(text, max) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const ends = [...t.matchAll(/(?<!\b(?:Dr|Mr|Mrs|Ms|vs|St))(?<!\.)[.!?]["']?(?=\s+["']?[A-Z\[]|$)/g)].map((m) => m.index + m[0].length);
+  const fit = ends.filter((e) => e <= max);
+  if (fit.length) return t.slice(0, fit[fit.length - 1]);
+  return ends.length && ends[0] <= max * 2 ? t.slice(0, ends[0]) : t.slice(0, max);
+}
 function str(v, max) { return typeof v === 'string' ? v.replace(/[\u2013\u2014]/g, ',').trim().slice(0, max) : ''; }
 
 /* 2026-11-29, Dr. O: "astri is calling her bow a bough". The words a voice is handed are respelled where it reads them wrong; what the board prints, and what
@@ -965,7 +976,14 @@ exports.handler = async (event, deps = {}) => {
     const mayTurn = !!(entry.sibling && history.length && !(next && now.getTime() < Number(next.next || 0)) && !STUDYING.test(heard) && !STUDYING.test(String((history[history.length - 1] || {}).text || '')));
     const unturn = (t) => { if (!entry.sibling) return t; if (mayTurn && String(t || '').search(FRIEND_TAG) >= 0) turned = true; return String(t || '').replace(FRIEND_TAG, ''); };
     const untag = (t) => { t = unturn(unroom(unhouse(t))); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : ''), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    const recent = [heard].concat(history.slice(-2).map((x) => String(x.text || ''))).join(' ');
+    const brief = entry.chat_chars && !pair && !STUDYING.test(recent) && !SERIOUS.test(recent) ? Number(entry.chat_chars) : 0;
+    const trim = (t) => {
+      if (!entry.chat_chars) return t;
+      const i = brief && mayTurn ? String(t || '').search(FRIEND_TAG) : -1;      // her words to her friend are kept, so they can still start talking on their own
+      return i >= 0 ? wholeSentences(t.slice(0, i), 110) + ' [TO FRIEND] ' + wholeSentences(t.slice(i).replace(FRIEND_TAG, ''), 150) : wholeSentences(t, brief || entry.max_chars || 400);
+    };
+    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;
@@ -1004,4 +1022,4 @@ exports.handler = async (event, deps = {}) => {
 
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
-exports._test = { topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
+exports._test = { wholeSentences, SERIOUS, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
