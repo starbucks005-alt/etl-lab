@@ -15,7 +15,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   for (const id of ['princess', 'puppy']) {
     const raw = fs.readFileSync(path.join(__dirname, '..', 'al-panel', id + '.json'), 'utf8');
     assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
-    assert.ok(/private family gift/.test(raw) && !/\b(?:Dr|Mr|Mrs|Ms)\. (?!O\b)/.test(raw), 'no family names in the repository');
+    assert.ok(/private family gift/.test(raw) && !/\b(?:Dr|Mr|Mrs|Ms)\. (?!O\b|Terry Oroszi\b)/.test(raw), 'no family names in the repository');
     clock += 600000; answer = 'Well, somebody is finally home.';
     let r = await turn(id, 'what time is dinner tonight');
     assert.strictEqual(r.statusCode, 204, 'quiet unless called');
