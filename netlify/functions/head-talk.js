@@ -135,7 +135,7 @@ function soundsLike(heard, line, share) {
 }
 function pairNote(other, last) {
   return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people. Say one or two short sentences, never more than thirty words, and never pause for long. ' +
-    'Be playful and loving, with some of your own character. Speak of the girls with pride, only from what you know, and never make up news about them. Keep it happy: never bring up anyone who has died, or anything sad or private. Do not ask who is there. ' +
+    'Be playful and loving, with some of your own character. Speak of both girls with pride, and make sure each gets a turn. You have no news of either: never say you heard something, or what they did or felt lately, and wonder about it instead. Keep it happy, and nothing private. You may remember family who have died, fondly and gladly, but never speak as them, never make up a memory of them and never say how they died. Do not ask who is there. ' +
     (last ? 'This is the last line of the chat: finish it warmly and do not ask a question.' : 'Give ' + other + ' something easy to answer.');
 }
 function pairMessages(pair, robot, other) {

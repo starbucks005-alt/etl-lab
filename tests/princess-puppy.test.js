@@ -25,6 +25,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     // study help for grown students: the subject is there, and nothing tells the plushie to simplify for a child
     assert.ok(id === 'puppy' ? /MEDICINE IS YOUR SUBJECT/.test(sys) : /ENVIRONMENTAL LAW IS YOUR SUBJECT/.test(sys), 'knows the subject');
     assert.ok(/are both girls/.test(sys) && !/\b(?:he|him|his)\b/i.test(JSON.parse(raw).personas[id].prompt), 'both are she');
+    assert.ok(/It is always WE/.test(sys) && /firehouse dogs/.test(sys) && /never makes you a real doctor or lawyer/.test(sys));
     assert.ok(/One quiz question at a time/.test(sys) && /never make up a fact/.test(sys));
     assert.ok(!/young child|small children|child talks like/.test(sys), 'no child lines for grown students');
     const said = answer; answer = 'This is one sentence of a longer answer. '.repeat(13).trim(); clock += 1000;
