@@ -219,9 +219,9 @@ const PLUSH_COMMANDS = [
   ['volume_down', /^(?:(?:be |talk |speak )?(?:quieter|softer)|(?:turn (?:the |your )?)?volume down|turn (?:it |yourself |the volume |your volume )?down|quiet down)$/],
 ];
 const plushCommand = (entry, heard) => {
-  const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
+  const her = entry.sibling ? PERSONAS[entry.sibling] : null, his = her ? nameAt(her, heard) : -1, mine = nameAt(entry, heard);
   if (his >= 0 && mine < 0) return '';
-  const names = [].concat(entry.only_when_called, PERSONAS[entry.sibling].only_when_called).map((n) => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ')).sort((a, b) => b.length - a.length);
+  const names = [].concat(entry.only_when_called, her ? her.only_when_called : []).map((n) => n.toLowerCase().replace(/[^a-z0-9]+/g, ' ')).sort((a, b) => b.length - a.length);
   const said = String(heard || '').toLowerCase().replace(/it['\u2019]s/g, 'its').replace(/[^a-z0-9]+/g, ' ')
     .replace(new RegExp('\\b(?:' + names.join('|') + ')\\b', 'g'), ' ').replace(/\b(?:hey|hi|ok|okay|now|and|please|can you|could you|a little|a bit|a little bit|just)\b/g, ' ').replace(/\s+/g, ' ').trim();
   for (const [what, re] of PLUSH_COMMANDS) if (re.test(said)) return what;
@@ -822,12 +822,17 @@ exports.handler = async (event, deps = {}) => {
       lastSpoke = await keptGet(robot + '-spoke', deps, store);
       following = !!(entry.only_when_called && lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.follow_ms));
     }
-    if (!following && notCalled(entry, heard)) return quiet('not_called', heard);
-    const plush = entry.sibling ? plushCommand(entry, heard) : '';
-    if (!plush && await siblingTurn(entry, heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env))) return quiet('for_someone_else', heard);
+    const needsHelp = !!(entry.grown_up_line && NEEDS_GROWN_UP.test(heard));      // a child who is hurt or scared is answered without a name, and at nap time too
+    if (!following && !needsHelp && notCalled(entry, heard)) return quiet('not_called', heard);
+    /* 2026-12-24, Dr. O: Yoda's card. A robot with "nap_words" and no sibling takes "Yoda, volume up", "Yoda, nap time" and "Yoda, wake up", as the plushies do. Nap time needs his
+       name, because children put their own plushies to bed. "Wake up" is a command only while he naps; the rest of the time it is something to answer. */
+    let plush = entry.sibling || entry.nap_words ? plushCommand(entry, heard) : '';
+    if (entry.nap_words && ((plush === 'wake' && String(q.asleep || '') !== '1') || (plush === 'sleep' && nameAt(entry, heard) < 0))) plush = '';
+    if (entry.radio && entry.follow_ms && String(q.asleep || '') !== '1' && !plush) await keptSet(robot + '-spoke', {}, now, deps, store);      // his radio and trivia answers keep the talk open too
+    if (entry.sibling && !plush && await siblingTurn(entry, heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env))) return quiet('for_someone_else', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = plush || voiceCommand(heard, robot);
-    if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
+    if (String(q.asleep || '') === '1' && !needsHelp) return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
     const asked = companyCommand(heard, robot);
     if (asked) {
       for (const id of asked.who) {

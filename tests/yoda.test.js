@@ -21,7 +21,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date('2026-12-20T15:00:00Z'), listen: async () => heard,
       ask: async (s) => { asked++; sys = s; return 'Hmm. Missed you, this one has.'; }, speak: async (t, v) => { spoken.push([t, v]); return Buffer.from([1, 0, 2, 0]); } });
 
-  let r = await turn('my plushie wants to tell you something');
+  let r = await turn('Yoda, my plushie wants to tell you something');
   assert.strictEqual(r.statusCode, 200);
   assert.strictEqual(spoken[0][1], 'IkOjqBJm9mcWvJ4XyuaB', 'the voice Dr. O made');
   assert.ok(sys.startsWith(entry.prompt) && /TEST PLUSHIE NOTE/.test(sys), 'the private notes reach him');
@@ -40,6 +40,24 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await turn('that is too loud')).headers['X-Do'], 'volume_down');
   asked = 0; await turn("Christmas Bear, I'm scared", 'christmas-bear');
   assert.strictEqual(asked, 1, 'every other robot answers as before');
+  // his name, volume, nap time (2026-12-24)
+  {
+    let clock = Date.parse('2026-12-26T15:00:00Z'), n = 0; const box = new Map();
+    const s = { get: async (k) => (box.has(k) ? box.get(k) : null), set: async (k, v) => { box.set(k, v); }, setJSON: async (k, v) => { box.set(k, v); } };
+    const hear = async (heard, asleep) => { const x = await handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: Object.assign({ robot: 'yoda' }, asleep ? { asleep: '1' } : {}), body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
+      { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store: s, companyStore: s, saved: {}, saidStore: s, now: () => new Date(clock), listen: async () => heard, ask: async () => 'Hmm. Answer ' + (++n) + ', this is.', speak: async () => Buffer.from([1, 0, 2, 0]) });
+      return x.statusCode === 200 ? decodeURIComponent(x.headers['X-Said']) : x.headers['X-Do'] || x.headers['X-Why']; };
+    const later = () => { clock += 600000; };
+    assert.strictEqual(await hear('what is for dinner'), 'not_called');
+    assert.strictEqual(await hear("I'm scared"), entry.grown_up_line, 'a scared child never needs his name'); later();
+    assert.ok(/Answer/.test(await hear('Hello Yoda'))); clock += 60000; assert.ok(/Answer/.test(await hear('what do you eat'))); clock += 100000; assert.ok(/Answer/.test(await hear('do you like soup')), 'two minutes from his last answer'); clock += 130000;
+    assert.strictEqual(await hear('do you like frogs'), 'not_called'); later();
+    for (const [w, d] of [['Yoda, volume up', 'volume_up'], ['Yoda, volume down.', 'volume_down'], ['Yoda, louder', 'volume_up'], ['Yoda, quieter please', 'volume_down'], ['Yoda, nap time', 'sleep']]) { assert.strictEqual(await hear(w), d, w); later(); }
+    assert.strictEqual(await hear('Yoda, wake up', true), 'wake'); assert.strictEqual(await hear('Yoda, tell me a joke', true), 'asleep'); assert.strictEqual(await hear("I'm really hurt", true), entry.grown_up_line); later();
+    assert.ok(/Answer/.test(await hear('Wake up, Yoda!')), 'awake already, so he answers'); assert.ok(/Answer/.test(await hear('nap time')), 'only a plushie is going to bed'); later();
+    assert.ok(/Answer/.test(await hear('Yoda, my bunny needs a nap'))); later();
+    assert.notStrictEqual(await hear('Yoda, call Grogu'), 'not_called'); clock += 60000; assert.notStrictEqual(await hear('what are you eating'), 'not_called', 'the radio stays open without a name');
+  }
   assert.ok(_test.systemPrompt(entry, 'x').endsWith(entry.reminder), 'his way of talking is the last thing he is told');
   // his voice is asked for in the model that keeps the accent; every other robot's voice is asked for as before
   {
@@ -48,7 +66,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     const real = (robot, heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
       { env: { ELEVENLABS_API_KEY: 'x' }, fetchFn, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store: { get: async () => null, set: async () => {}, setJSON: async () => {} }, saved: {}, saidStore: { get: async () => null, set: async () => {} },
         companyStore: { get: async () => null, set: async () => {} }, now: () => new Date('2026-12-20T15:00:00Z'), listen: async () => heard, ask: async () => 'Hmm. Glad, I am.' });
-    assert.strictEqual((await real('yoda', 'hello')).statusCode, 200);
+    assert.strictEqual((await real('yoda', 'hello Yoda')).statusCode, 200);
     assert.strictEqual((await real('yoda', 'call Grogu')).statusCode, 200);
     assert.strictEqual(bodies.length, 3);
     for (const [, b] of bodies) { assert.strictEqual(b.model_id, 'eleven_multilingual_v2'); assert.strictEqual(b.voice_settings.style, 0); }
@@ -86,7 +104,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   voices = []; r = await call("I'm scared"); assert.strictEqual(saidOf(r), entry.grown_up_line); assert.deepStrictEqual(voices, [BIG]);
   voices = []; await call('hello'); assert.deepStrictEqual(voices, [BIG], 'and big Yoda stays on');
   await call('Baby Yoda!'); clock = new Date(clock.getTime() + 180000);
-  voices = []; await call('hello again'); assert.deepStrictEqual(voices, [BIG], 'two quiet minutes end the call');
+  voices = []; await call('hello again, Yoda'); assert.deepStrictEqual(voices, [BIG], 'two quiet minutes end the call');
   for (const h of ['Yoda, call Baby Yoda', 'can we talk to Baby Yoda?', 'hi baby yoda', 'use the walkie talkie', 'call Grogu', 'Yoda, call Grow Goo', 'Grogu!', 'can I talk to Grogoo']) assert.ok(_test.RADIO_CALL.test(h), h);
   for (const h of ['I love Baby Yoda', 'talk to the baby', 'is Abigail a baby', 'call Daddy', 'where is baby yoda', 'what is baby yoda\'s real name', 'I love Grogu', 'call Daddy to go home']) assert.ok(!_test.RADIO_CALL.test(h), h);
   assert.ok(/real name is Grogu/.test(entry.prompt) && /real name is Grogu/.test(entry.reminder) && /real name is Grogu/.test(radio.prompt) && /Grogu/.test(radio.call_line), 'both of them know his real name');
@@ -95,7 +113,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   clock = new Date(clock.getTime() + 600000); quick.clear(); reply = 'Ready, are you?';
   const T = entry.trivia, kept = () => { const v = quick.get('yoda-trivia'); return typeof v === 'string' ? JSON.parse(v) : v; };
   assert.ok(T.easy.length >= 15 && T.hard.length >= 20 && T.easy.concat(T.hard).every((x) => x.length === 2 && x[0] && x[1]));
-  await call('hello'); assert.ok(!/trivia game is on\. /.test(rsys.slice(-900)), 'no game until asked');
+  await call('hello Yoda'); assert.ok(!/trivia game is on\. /.test(rsys.slice(-900)), 'no game until asked');
   r = await call('Yoda, play trivia!'); let g1 = kept();
   assert.ok(g1.on && g1.level === 'easy' && rsys.includes('"' + T.easy[Number(g1.key.slice(1))][0] + '"'), 'an easy question first');
   reply = '[STAY] Close, you are. Try again, will you?'; r = await call('purple');
@@ -119,7 +137,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   voices = []; await call('Yoda, call Grogu'); assert.strictEqual(voices.length >= 0 && kept().on, true); await call('bye bye');
   reply = 'Fun, that was.'; await call('no more trivia'); assert.strictEqual(kept().on, false); await call('green'); assert.ok(!/The right answer is/.test(rsys));
   voices = []; await call('I want to play trivia for daddy'); assert.strictEqual(kept().level, 'hard');
-  clock = new Date(clock.getTime() + 400000); await call('hello'); assert.ok(!/The right answer is/.test(rsys), 'a forgotten game ends by itself');
+  clock = new Date(clock.getTime() + 400000); await call('hello Yoda'); assert.ok(!/The right answer is/.test(rsys), 'a forgotten game ends by itself');
   for (const h of ['over six million', 'I think Endor', 'Hoth']) assert.ok(!_test.TRIVIA_STOP.test(h), h);
   const snd = require('../netlify/functions/_radio-sound.js');
   const peak = (b) => { let m = 0; for (let i = 0; i + 1 < b.length; i += 2) m = Math.max(m, Math.abs(b.readInt16LE(i))); return m; };
