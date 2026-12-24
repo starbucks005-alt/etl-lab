@@ -5,7 +5,7 @@ const path = require('path');
 const { handler } = require('../netlify/functions/head-talk.js');
 const gc = require('../netlify/functions/_gc-config.js');
 (async () => {
-  const VOICE = { princess: 'mv4hoCChZ0vIYiBWzuBk', puppy: 'pmnCDUdRH1EkqUxa9yxw' };
+  const VOICE = { princess: 'D36uNKuTc4VT3tviUjoD', puppy: 'pmnCDUdRH1EkqUxa9yxw' };
   const KEY = 'k-1234', m = new Map(), kept = new Map();
   const store = { get: async (k) => (m.has(k) ? m.get(k) : null), set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, v); } };
   let clock = 0, asked = 0, sys = '', past = [], spoken = [], answer = '';
