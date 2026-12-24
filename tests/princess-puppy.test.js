@@ -8,10 +8,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   const VOICE = { princess: 'mv4hoCChZ0vIYiBWzuBk', puppy: 'pmnCDUdRH1EkqUxa9yxw' };
   const KEY = 'k-1234', m = new Map(), kept = new Map();
   const store = { get: async (k) => (m.has(k) ? m.get(k) : null), set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, v); } };
-  let clock = 0, asked = 0, sys = '', spoken = [], answer = '';
+  let clock = 0, asked = 0, sys = '', past = [], spoken = [], answer = '';
   const turn = (robot, heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST FAMILY NOTE') }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
     { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date(Date.parse('2026-12-24T15:00:00Z') + clock), companyStore: { get: async (k) => kept.get(k) || null, set: async (k, v) => { kept.set(k, v); } },
-      listen: async () => heard, ask: async (s) => { asked++; sys = s; return answer; }, speak: async (t, v) => { spoken.push([t, v]); return Buffer.from([1, 0, 2, 0]); } });
+      listen: async () => heard, ask: async (s, m) => { asked++; sys = s; past = m; return answer; }, speak: async (t, v) => { spoken.push([t, v]); return Buffer.from([1, 0, 2, 0]); } });
   for (const id of ['princess', 'puppy']) {
     const raw = fs.readFileSync(path.join(__dirname, '..', 'al-panel', id + '.json'), 'utf8');
     assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
@@ -45,6 +45,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(asked, n, 'no answer was asked for');
   answer = 'I am right here.';
   assert.strictEqual((await turn('puppy', 'Puppy where is Princess')).statusCode, 200);
+  // the slow storage still shows the time before the name was said: she must remember it anyway
+  clock += 1200000; answer = 'Who is home?'; await turn('princess', 'hello Princess'); const slow = new Map(m);
+  answer = 'Lovely to hear you.'; clock += 8000; await turn('princess', 'it is Terry'); m.clear(); for (const [k, v] of slow) m.set(k, v);
+  clock += 8000; await turn('princess', 'what shall we talk about'); assert.ok(past.some((x) => x.text === 'it is Terry'), 'remembers who is there');
   // both named: both do it. The other one named: not mine. A study question with those words in it is a question.
   clock += 600000; answer = 'Yes, squatting makes it louder.';
   for (const id of ['princess', 'puppy']) assert.strictEqual((await turn(id, 'Princess and Puppy, volume up')).headers['X-Do'], 'volume_up');

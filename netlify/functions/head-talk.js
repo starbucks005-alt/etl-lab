@@ -816,7 +816,9 @@ exports.handler = async (event, deps = {}) => {
        The orb's visit is now kept in the same quick place as Yoda's radio, and lasts "forget_ms" (five quiet minutes for the orb) instead of two. */
     const forget = Number(entry.forget_ms) || FORGET_MS;
     try {
-      const h = entry.houses ? await keptGet(robot + '-visit', deps, store) : await store.get(robot + '-chat', { type: 'json' });
+      /* 2026-12-24, Dr. O: "She asked me who I am several times within a conversation." Princess read her last turns from the slow storage, so she could miss what was just said.
+         She and Puppy now use the same quick place as the orb. */
+      const h = entry.houses || entry.sibling ? await keptGet(robot + '-visit', deps, store) : await store.get(robot + '-chat', { type: 'json' });
       if (h && Array.isArray(h.messages) && now.getTime() - Number(h.at || 0) < forget) { history = h.messages; house = entry.houses ? String(h.house || '') : ''; }
     } catch (_) {}
     let saved = deps.saved;
@@ -851,7 +853,7 @@ exports.handler = async (event, deps = {}) => {
     if (!buf || !buf.length) throw new Error('empty_voice');
 
     if (entry.follow_ms) await keptSet(robot + '-spoke', {}, now, deps, store);
-    if (entry.houses) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
+    if (entry.houses || entry.sibling) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
     else { try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }); } catch (_) {} }
     await rememberSaid(robot, said, deps, store);
     if (newRooms.length) { try { await store.setJSON(robot + '-rooms', rooms.concat(newRooms.filter((n) => !rooms.includes(n))).slice(-40)); } catch (_) {} }
