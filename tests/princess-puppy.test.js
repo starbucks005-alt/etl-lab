@@ -63,6 +63,38 @@ const gc = require('../netlify/functions/_gc-config.js');
   for (const mine of ['a systolic murmur happens during systole and a diastolic murmur happens during diastole', 'during systole', 'Puppy, quiz me on heart murmurs.']) {
     const a = await turn('puppy', mine); assert.strictEqual(a.statusCode, 200, mine); assert.ok(Number(a.headers['X-Bytes']) > 0); clock += 15000;
   }
+  // chatting together: the first one named begins, three lines each, and then they ignore each other again
+  const L = ['Puppy, do you remember when the girls were tiny and never slept?', 'Oh yes, and I guarded the crib with all of my spots!', 'You snored louder than anybody in that whole house.', 'I was only keeping them company, and look at them now!', 'They are brilliant, and they surely get it from us.', 'We are the luckiest plushies in the world, Princess.'];
+  const says = async (id, heard, line) => { answer = line; clock += 9000; const r = await turn(id, heard); return r.statusCode === 200 ? decodeURIComponent(r.headers['X-Said']) : r.headers['X-Why']; };
+  const START = 'Princess and Puppy, talk to each other about when the girls were little.';
+  clock += 1200000;
+  assert.strictEqual(await says('puppy', START, 'no'), 'pair_waiting');
+  assert.strictEqual(await says('princess', START, L[0]), L[0]);
+  assert.ok(/when the girls were little/.test(past[0].text) && /chatting together out loud/.test(sys) && /TEST FAMILY NOTE/.test(sys), 'knows the topic');
+  assert.strictEqual(await says('puppy', 'puppy do you remember when the curls were tiny and never slept', L[1]), L[1], 'heard a little wrong is still heard');
+  assert.ok(/Princess says:\] Puppy, do you remember when the girls/.test(past[past.length - 1].text), 'and is given the real words');
+  assert.strictEqual(await says('puppy', L[1], 'no'), 'pair_waiting', 'never answers herself');
+  for (let i = 2; i < 6; i++) assert.strictEqual(await says(i % 2 ? 'puppy' : 'princess', L[i - 1], L[i]), L[i]);
+  assert.ok(/last line of the chat/.test(sys) && past.every((x, i) => x.role === (i % 2 ? 'assistant' : 'user')), 'the last line, and the turns alternate');
+  n = asked;
+  assert.strictEqual(await says('princess', L[5], 'no'), 'pair_over', 'six lines and it is over');
+  assert.strictEqual(asked, n);
+  assert.strictEqual(await says('puppy', 'I am going to make some tea', 'no'), 'not_called', 'afterwards they wait for their names');
+  // that's enough: both boards hear it, and neither goes on
+  clock += 600000; await says('puppy', 'Puppy, talk to Princess', 'Princess, I counted my spots again this morning!');
+  assert.strictEqual(await says('princess', "That's enough, girls.", 'no'), 'pair_stopped');
+  assert.strictEqual(await says('puppy', "That's enough, girls.", 'no'), 'pair_stopped');
+  assert.ok(!['no'].includes(await says('princess', 'Princess, I counted my spots again this morning!', 'no')), 'no answer once stopped');
+  // a person who calls one of them is answered, and that ends it
+  clock += 600000; await says('princess', 'girls, talk to each other', L[0]).catch(() => {});
+  clock += 600000; await says('puppy', 'Can you two talk to each other?', 'x'); await says('princess', 'Can you two talk to each other?', L[0]);
+  assert.strictEqual(await says('puppy', 'Puppy, what time is dinner tonight?', 'At six.'), 'At six.');
+  assert.ok(await says('puppy', L[0], 'no') !== 'no', 'the chat ended there');
+  // ordinary talk never starts one
+  n = 0;
+  for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam']) {
+    clock += 600000; for (const id of ['princess', 'puppy']) { await says(id, talk, 'Hm.'); assert.ok(!/chatting together out loud/.test(sys), talk); }
+  }
   // the owner's own ElevenLabs account, for hearing and for speaking, and only for these two
   const seen = [];
   const owned = (robot, env) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },

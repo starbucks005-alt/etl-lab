@@ -111,6 +111,42 @@ async function siblingTurn(entry, heard, robot, store, now, saidStore) {
   }
   return false;
 }
+/* TWO PLUSHIES CHATTING, 2026-12-24, Dr. O: "best friends and love to get together and talk about their girls", and "they cannot hear each other". Asked to ("Princess and Puppy, talk
+   to each other", with "about ..." if you like), the one named first begins, and each answers when her board hears the other's voice in the room. After PAIR_LINES lines, or at
+   "that's enough, girls", or when a person is answered, it is over, and they ignore each other's words again. If one cannot hear the other, the chat simply stops. */
+const PAIR_LINES = 6;
+const PAIR_MS = 90000;
+const PAIR_KEY = 'plush-pair';
+const PAIR_STOP = /\b(?:that['\u2019]?s enough|that is enough|stop (?:talking|chatting)|you (?:can|may) stop)\b/i;
+function pairStart(entry, heard, robot) {
+  const text = String(heard || '').toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
+  if (!(his >= 0 && mine >= 0) && !/\b(?:each other|one another|you two)\b|^(?:(?:hey|hi|ok|okay) )?girls\b/.test(text)) return null;
+  const names = [].concat(entry.only_when_called, PERSONAS[entry.sibling].only_when_called).map((n) => n.toLowerCase()).sort((a, b) => b.length - a.length);
+  const bare = text.replace(new RegExp('\\b(?:' + names.join('|') + ')\\b', 'g'), ' ').replace(/^(?:\s*(?:hey|hi|ok|okay|and|now|please|girls|go ahead and|why don't you|i want you to|(?:can|could|will|would) you|two|both|you two)\b)+/, ' ').replace(/\s+/g, ' ').trim();
+  if (!/^(?:talk|chat|speak|gossip|have a (?:little )?(?:chat|talk))(?: together)?(?: to| with)?(?: each other| one another)?(?: now| please| for (?:a|me)\b(?: \w+)?)*(?: about .+)?$/.test(bare)) return null;
+  const about = /\babout\s+(.+?)[\s.?!]*$/i.exec(heard);
+  return { first: his < 0 && mine < 0 ? [robot, entry.sibling].sort()[0] : his < 0 || (mine >= 0 && mine < his) ? robot : entry.sibling, topic: about ? about[1].slice(0, 120) : '' };
+}
+/* Speech heard across a room is never word for word, so half of the words is enough while a chat is on. */
+function soundsLike(heard, line, share) {
+  const a = words(heard), b = new Set(words(line));
+  return a.length >= 3 && a.filter((w) => b.has(w)).length / a.length >= share;
+}
+function pairNote(other, last) {
+  return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people. Say one or two short sentences, never more than thirty words, and never pause for long. ' +
+    'Be playful and loving, with some of your own character. Speak of the girls with pride, only from what you know, and never make up news about them. Keep it happy: never bring up anyone who has died, or anything sad or private. Do not ask who is there. ' +
+    (last ? 'This is the last line of the chat: finish it warmly and do not ask a question.' : 'Give ' + other + ' something easy to answer.');
+}
+function pairMessages(pair, robot, other) {
+  const out = [{ role: 'user', text: '[Someone at home just asked you and ' + other + ' to chat together' + (pair.topic ? ' about this: ' + pair.topic : ', and you both love talking about your girls') + '.]' }];
+  for (const l of pair.lines) {
+    if (l.id === robot) out.push({ role: 'assistant', text: l.text });
+    else if (out[out.length - 1].role === 'user') out[out.length - 1].text += ' [' + other + ' says:] ' + l.text;
+    else out.push({ role: 'user', text: '[' + other + ' says:] ' + l.text });
+  }
+  return out;
+}
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
@@ -717,6 +753,43 @@ exports.handler = async (event, deps = {}) => {
   try {
     const heard = fixHeard(str(await (deps.listen || boxTest.listen)(pcm, deps), 400), robot);
     if (!heard || heard.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return quiet('didnt_hear', heard);
+    let pair = null;
+    if (entry.sibling && String(q.asleep || '') !== '1') {
+      pair = await keptGet(PAIR_KEY, deps, store);
+      const on = !!(pair && pair.on && now.getTime() < Number(pair.until || 0)), recent = !!(pair && now.getTime() - Number(pair.at || 0) < PAIR_MS);
+      const lines = (pair && pair.lines) || [], lastLine = lines[lines.length - 1];
+      const start = pairStart(entry, heard, robot);
+      let mineNow = null;
+      if (start) {
+        if (start.first !== robot) return quiet('pair_waiting', heard);
+        mineNow = { on: true, id: String(now.getTime()), topic: start.topic, lines: [] };
+      } else if ((on || recent) && PAIR_STOP.test(heard) && !(lastLine && PAIR_STOP.test(lastLine.text))) {
+        if (on) await keptSet(PAIR_KEY, Object.assign({}, pair, { on: false }), now, deps, store);
+        return quiet('pair_stopped', heard);
+      } else if (on && lines.some((l) => soundsLike(heard, l.text, 0.5))) {
+        if (!lastLine || lastLine.id === robot || !soundsLike(heard, lastLine.text, 0.5)) return quiet('pair_waiting', heard);
+        mineNow = pair;
+      } else if (recent && lastLine && soundsLike(heard, lastLine.text, 0.7)) return quiet('pair_over', heard);
+      if (mineNow) {
+        const other = PERSONAS[entry.sibling].name, last = mineNow.lines.length + 1 >= PAIR_LINES;
+        let set = deps.saved;
+        if (!set) { set = {}; try { set = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
+        const line = scrubNames(str(endAtSentence(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 120 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + pairNote(other, last), pairMessages(mineNow, robot, other)), 300), 260));
+        if (!line) return quiet('nothing_left', heard);
+        const voice = soften(lower(await (deps.speak || elevenPcm)(sayable(line), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
+        if (!voice || !voice.length) throw new Error('empty_voice');
+        if (!start) {      // stopped, or already answered, while she was thinking
+          const still = await keptGet(PAIR_KEY, deps, store);
+          if (!still || !still.on || still.id !== mineNow.id || (still.lines || []).length !== mineNow.lines.length) return quiet('pair_stopped', heard);
+        }
+        const then = deps.now ? deps.now() : new Date();
+        await keptSet(PAIR_KEY, { on: !last, id: mineNow.id, topic: mineNow.topic, lines: mineNow.lines.concat([{ id: robot, text: line }]), until: then.getTime() + PAIR_MS }, then, deps, store);
+        await rememberSaid(robot, line, deps, store);
+        try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}
+        return sound(voice, heard, line);
+      }
+      if (!on) pair = null;
+    }
     /* 2026-12-22, Dr. O's Serial Monitor: Mayan Man asked "What else would you like to know?" and her answer was ignored (not_called) because it did not
        say his name. A robot with "follow_ms" answers without its name for that long after it last spoke. */
     let following = false, lastSpoke = null;
@@ -854,6 +927,7 @@ exports.handler = async (event, deps = {}) => {
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
 
+    if (pair) await keptSet(PAIR_KEY, Object.assign({}, pair, { on: false }), now, deps, store);      // a person was answered, so the plushies' own chat is over
     if (entry.follow_ms) await keptSet(robot + '-spoke', {}, now, deps, store);
     if (entry.houses || entry.sibling) await keptSet(robot + '-visit', { house, messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }, now, deps, store);
     else { try { await store.setJSON(robot + '-chat', { at: now.getTime(), messages: messages.concat([{ role: 'assistant', text: said }]).slice(-keep) }); } catch (_) {} }
