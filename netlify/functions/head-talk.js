@@ -121,6 +121,14 @@ const PAIR_STOP = /\b(?:that['\u2019]?s enough|that is enough|stop (?:talking|ch
 function pairStart(entry, heard, robot) {
   const text = String(heard || '').toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
+  /* "Princess, say hello to Puppy", "Puppy, ask Princess about the big city", "Princess, tell Puppy you missed her": the one named first does it, and it goes on from there. */
+  const list = (e) => [].concat(e.only_when_called).map((n) => n.toLowerCase()).sort((a, b) => b.length - a.length).join('|');
+  const LEAD = "^(?:(?:hey|hi|hello|ok|okay|now|so|and) )*(?:", MID = ") (?:(?:please|now|can you|could you|will you|would you|go|go ahead and|why don't you|i want you to) )*(?:(?:say|sing) (?:[a-z']+ ){1,4}to|wish|greet|ask|tell|answer|introduce yourself to|talk|talk to|talk with|chat with|speak to) (?:your (?:best )?friend |your sister )?(?:";
+  const asks = (from, to) => new RegExp(LEAD + list(from) + MID + list(to) + ")\\b").test(text);
+  const me = PERSONAS[robot] || entry, her = PERSONAS[entry.sibling];
+  if (asks(me, her)) return { first: robot, topic: 'they said to you, "' + String(heard).slice(0, 160) + '", so do exactly that first' };
+  if (asks(her, me)) return { first: entry.sibling, topic: '' };
+  if (/\b(?:say (?:hi|hello|hey|good morning|good night|merry christmas|something) to|introduce yourselves to|meet) each other\b/.test(text)) return { first: his < 0 && mine < 0 ? [robot, entry.sibling].sort()[0] : mine >= 0 && (his < 0 || mine < his) ? robot : entry.sibling, topic: 'say hello to each other' };
   if (!(his >= 0 && mine >= 0) && !/\b(?:each other|one another|you two)\b|^(?:(?:hey|hi|ok|okay) )?girls\b/.test(text)) return null;
   const names = [].concat(entry.only_when_called, PERSONAS[entry.sibling].only_when_called).map((n) => n.toLowerCase()).sort((a, b) => b.length - a.length);
   const bare = text.replace(new RegExp('\\b(?:' + names.join('|') + ')\\b', 'g'), ' ').replace(/^(?:\s*(?:hey|hi|ok|okay|and|now|please|girls|go ahead and|why don't you|i want you to|(?:can|could|will|would) you|two|both|you two)\b)+/, ' ').replace(/\s+/g, ' ').trim();
@@ -139,6 +147,15 @@ function wholeLine(text, max) {
   if (t.length <= max && /[.!?]["']?$/.test(t)) return t;
   const ends = [...cut.matchAll(/[.!?](?=\s|$)/g)];
   return ends.length ? cut.slice(0, ends[ends.length - 1].index + 1) : cut.replace(/[\s,]+\S*$/, '') + '.';
+}
+/* 2026-12-24, Dr. O: "they are both in Ohio for the holidays". From December 20 to January 3, Eastern time, they are together at home; the rest of the year Princess is away. */
+function holidayNote(entry, now) {
+  if (!entry.sibling) return '';
+  const [m, d] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', day: 'numeric' }).format(now).split('/').map(Number);
+  if (!((m === 12 && d >= 20) || (m === 1 && d <= 3))) return '';
+  const other = PERSONAS[entry.sibling].name;
+  return ' It is the holidays' + (m === 12 && d === 24 ? ', and today is Christmas Eve' : m === 12 && d === 25 ? ', and today is Christmas Day' : '') + '. Whatever else your notes say about living apart, right now you and ' + other +
+    ' are both visiting the family home, side by side, and you are both delighted. Each of you came home with your own girl. Never say you live here or that the girls are still on their way. Never say that you miss ' + other + ' or that one of you is far away now. Do not say who else is home, because you cannot see: ask.';
 }
 function pairNote(other, last) {
   return ' Right now you and ' + other + ' are chatting together out loud, and the people in the room are enjoying listening. Speak to ' + other + ', not to the people, and begin every line with the name ' + other + '. Say one or two short sentences, never more than twenty-five words. ' +
@@ -781,7 +798,7 @@ exports.handler = async (event, deps = {}) => {
         const other = PERSONAS[entry.sibling].name, last = mineNow.lines.length + 1 >= PAIR_LINES;
         let set = deps.saved;
         if (!set) { set = {}; try { set = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
-        let line = scrubNames(wholeLine(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 160 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + pairNote(other, last), pairMessages(mineNow, robot, other)), 320));
+        let line = scrubNames(wholeLine(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved: set, maxTokens: 160 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + holidayNote(entry, now) + pairNote(other, last), pairMessages(mineNow, robot, other)), 320));
         if (!line) return quiet('nothing_left', heard);
         if (nameAt(PERSONAS[entry.sibling], line.split(/\s+/).slice(0, 4).join(' ')) < 0) line = other + ', ' + line;      // Dr. O: they say the name first
         const voice = soften(lower(await (deps.speak || elevenPcm)(sayable(line), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
@@ -927,7 +944,7 @@ exports.handler = async (event, deps = {}) => {
     const dateNote = entry.date_aware ? todayNote(now) : '';
     const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
     const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now), messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;

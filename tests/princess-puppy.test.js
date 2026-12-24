@@ -8,6 +8,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   const VOICE = { princess: 'D36uNKuTc4VT3tviUjoD', puppy: 'pmnCDUdRH1EkqUxa9yxw' };
   const KEY = 'k-1234', m = new Map(), kept = new Map();
   const store = { get: async (k) => (m.has(k) ? m.get(k) : null), set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, v); } };
+  const PERSON = { princess: 'Princess', puppy: 'Puppy' };
   let clock = 0, asked = 0, sys = '', past = [], spoken = [], answer = '';
   const turn = (robot, heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST FAMILY NOTE') }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
     { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date(Date.parse('2026-12-24T15:00:00Z') + clock), companyStore: { get: async (k) => kept.get(k) || null, set: async (k, v) => { kept.set(k, v); } },
@@ -97,9 +98,20 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(/begin every line with the name Puppy/.test(sys));
   clock += 600000;
   assert.strictEqual(await says('princess', START, "Oh, that is so smart of her! I wonder what they learn. We're"), 'Puppy, Oh, that is so smart of her! I wonder what they learn.');
+  // together for the holidays, in an answer and in a chat, and apart again afterwards
+  const today = clock; await says('puppy', 'Puppy, good morning to you', 'Good morning.'); assert.ok(/today is Christmas Eve/.test(sys) && /you and Princess are both visiting the family home/.test(sys));
+  clock += 600000; await says('princess', START, L[0]); assert.ok(/you and Puppy are both visiting the family home/.test(sys));
+  for (const [days, home] of [[1, true], [10, true], [11, false], [60, false]]) { clock = today + days * 86400000; await says('puppy', 'Puppy, good morning to you', 'Good morning.'); assert.strictEqual(/both visiting the family home/.test(sys), home, days + ' days on'); }
+  clock = today + 90 * 86400000;
+  // other ways to set them talking: the one told to do it begins, and the other waits to hear her
+  for (const [a, b, ask] of [['princess', 'puppy', 'Princess, say hello to Puppy.'], ['puppy', 'princess', 'Puppy, can you ask Princess about the big city?'], ['princess', 'puppy', 'Hey Princess, tell Puppy you missed her.'], ['puppy', 'princess', 'Puppy, say merry Christmas to Princess!'], ['princess', 'puppy', 'Princess and Puppy, say hi to each other']]) {
+    clock += 600000; assert.strictEqual(await says(b, ask, 'no'), 'pair_waiting', ask);
+    const first = PERSON[b] + ', hello from me to you today.'; assert.strictEqual(await says(a, ask, first), first, ask); assert.ok(/chatting together out loud/.test(sys));
+    assert.strictEqual(await says(b, first, PERSON[a] + ', hello right back.'), PERSON[a] + ', hello right back.', ask);
+  }
   // ordinary talk never starts one
   n = 0;
-  for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam']) {
+  for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam', 'Princess, tell me about Puppy', 'Puppy, did you ask Princess?', 'Puppy, should I tell Princess about it?', 'Princess, do you miss Puppy?']) {
     clock += 600000; for (const id of ['princess', 'puppy']) { await says(id, talk, 'Hm.'); assert.ok(!/chatting together out loud/.test(sys), talk); }
   }
   // the owner's own ElevenLabs account, for hearing and for speaking, and only for these two
