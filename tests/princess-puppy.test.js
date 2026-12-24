@@ -65,7 +65,7 @@ const gc = require('../netlify/functions/_gc-config.js');
     const a = await turn('puppy', mine); assert.strictEqual(a.statusCode, 200, mine); assert.ok(Number(a.headers['X-Bytes']) > 0); clock += 15000;
   }
   // chatting together: the first one named begins, three lines each, and then they ignore each other again
-  const L = ['Puppy, do you remember when the girls were tiny and never slept?', 'Oh yes, and I guarded the crib with all of my spots!', 'You snored louder than anybody in that whole house.', 'I was only keeping them company, and look at them now!', 'They are brilliant, and they surely get it from us.', 'We are the luckiest plushies in the world, Princess.'];
+  const L = ['Puppy, do you remember when the girls were tiny and never slept?', 'Oh yes Princess, and I guarded the crib with all of my spots!', 'Puppy, you snored louder than anybody in that whole house.', 'Princess, I was only keeping them company, and look at them now!', 'Puppy, they are brilliant, and they surely get it from us.', 'Princess, we are the luckiest plushies in the world.'];
   const says = async (id, heard, line) => { answer = line; clock += 9000; const r = await turn(id, heard); return r.statusCode === 200 ? decodeURIComponent(r.headers['X-Said']) : r.headers['X-Why']; };
   const START = 'Princess and Puppy, talk to each other about when the girls were little.';
   clock += 1200000;
@@ -93,9 +93,10 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(await says('puppy', L[0], 'no') !== 'no', 'the chat ended there');
   // a line is never cut off in the middle of a sentence
   clock += 600000;
-  assert.strictEqual(await says('princess', START, 'I miss you too, you silly thing. ' + 'We are drowning in cases and '.repeat(12) + 'she is studying in'), 'I miss you too, you silly thing.');
+  assert.strictEqual(await says('princess', START, 'I miss you too, you silly thing. ' + 'We are drowning in cases and '.repeat(12) + 'she is studying in'), 'Puppy, I miss you too, you silly thing.', 'and she says the name first even when she forgets to');
+  assert.ok(/begin every line with the name Puppy/.test(sys));
   clock += 600000;
-  assert.strictEqual(await says('princess', START, "Oh, that is so smart of her! I wonder what they learn. We're"), 'Oh, that is so smart of her! I wonder what they learn.');
+  assert.strictEqual(await says('princess', START, "Oh, that is so smart of her! I wonder what they learn. We're"), 'Puppy, Oh, that is so smart of her! I wonder what they learn.');
   // ordinary talk never starts one
   n = 0;
   for (const talk of ['Princess, do you like to talk to Puppy?', 'Princess, talk about the girls', 'Puppy, what do you and Princess talk about?', 'Princess, can I talk to Puppy?', 'Puppy, I had a talk with Princess about the exam']) {
