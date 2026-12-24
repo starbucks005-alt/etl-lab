@@ -40,6 +40,9 @@ try { const y = require('../../al-panel/yoda.json'); PERSONAS = Object.assign({}
 try { const mm = require('../../al-panel/mayan-man.json'); PERSONAS = Object.assign({}, mm.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(mm.robots) ? mm.robots : []); } catch (_) {}
 /* 2026-12-22, Dr. O: the Wizarding Orb. A touch on its copper star wakes it, the wizard greets the child, asks three questions and places the child in a house. His own file. */
 try { const w = require('../../al-panel/wizarding-orb.json'); PERSONAS = Object.assign({}, w.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(w.robots) ? w.robots : []); } catch (_) {}
+/* 2026-12-24, Dr. O: Princess the cat and Puppy the Dalmatian, two plushies who live side by side. Their own files, with no family details in them. */
+try { const pr = require('../../al-panel/princess.json'); PERSONAS = Object.assign({}, pr.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pr.robots) ? pr.robots : []); } catch (_) {}
+try { const pu = require('../../al-panel/puppy.json'); PERSONAS = Object.assign({}, pu.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pu.robots) ? pu.robots : []); } catch (_) {}
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
 ['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
 
@@ -72,6 +75,27 @@ const notCalled = (entry, heard) => {
   const plain = (t) => ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   return ![].concat(entry.only_when_called).some((name) => plain(heard).includes(' ' + plain(name).trim() + ' '));
 };
+/* 2026-12-24: two plushies side by side each answer to their name and each say the other's name out loud, so without this one would set the other talking, over and over.
+   For a robot with a "sibling": words either of them just said are never answered, and when somebody names both, only the one named first answers. */
+const nameAt = (entry, heard) => {
+  const plain = (t) => ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const at = [].concat((entry && entry.only_when_called) || []).map((name) => plain(heard).indexOf(' ' + plain(name).trim() + ' ')).filter((i) => i >= 0);
+  return at.length ? Math.min(...at) : -1;
+};
+async function siblingTurn(entry, heard, robot, store, now, saidStore) {
+  if (!entry.sibling) return false;
+  const his = nameAt(PERSONAS[entry.sibling], heard), mine = nameAt(entry, heard);
+  if (his >= 0 && (mine < 0 || his < mine)) return true;
+  let kept = {};
+  if (saidStore) { try { kept = (await saidStore.all()) || {}; } catch (_) {} }
+  for (const id of [entry.sibling, robot]) {
+    let last = null;
+    try { last = await store.get(id + '-said', { type: 'json' }); } catch (_) {}
+    if (kept[id] && (!last || Number(kept[id].at || 0) >= Number(last.at || 0))) last = kept[id];
+    if (last && now.getTime() - Number(last.at || 0) <= HEARD_MS && overlap(heard, last.text) >= 0.6) return true;
+  }
+  return false;
+}
 const doIt = (what, heard) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-Why': 'command', 'X-Do': what, 'X-Heard': encodeURIComponent(heard || '') }, CORS), body: '' });
 
 /* 2026-11-22, Dr. O: "Astri, quieter", "Teddy, louder", "Astri, nap time", "Teddy, wake up". The board cannot listen for a name by itself (its built in wake word is only
@@ -201,7 +225,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75, 'wizard-orb': 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75, 'wizard-orb': 0.75, princess: 0.75, puppy: 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
 function soften(pcm, robot, gain) {
   const g = gain || SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
@@ -236,11 +260,14 @@ const familyKept = async (store, entry) => {
 };
 function systemPrompt(entry, extra) {
   const family = (entry.family_env ? String(process.env[entry.family_env] || '').trim() : '') || String(extra || '').trim();
+  /* 2026-12-24, Dr. O: Princess and Puppy "have to be good study plushies" for grown students. "audience": "adults" leaves out the lines about children and events. */
+  const grown = entry.audience === 'adults';
+  const hot = grown ? PI_RULES.HOT_QUESTIONS.replace(/ When small children are nearby[^.]*\./, '').replace(/ A child talks like a child[^.]*\./, '') : PI_RULES.HOT_QUESTIONS;
   return String(entry.prompt || '') + (family ? ' Private family notes, for you only: ' + family : '') + ' ' +
-    'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
+    (grown ? 'You are speaking out loud to grown people at home. Keep it kind and clean, but do not simplify what they are studying: use the real terms. You are speaking, not writing: no lists, no stage directions, and never a long dash.' : 'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
     'If what you hear sounds like the end of one person and the start of another, greet the new person. ' +
-    'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.' +
-    PI_RULES.NAME_NOTE + PI_RULES.HOT_QUESTIONS + PI_RULES.NAME_RULE + (entry.reminder ? ' ' + entry.reminder : '');      // what must not be lost goes last
+    'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.') +
+    PI_RULES.NAME_NOTE + hot + PI_RULES.NAME_RULE + (entry.reminder ? ' ' + entry.reminder : '');      // what must not be lost goes last
 }
 
 /* 2026-11-20, Dr. O: she said "Astri?" so the twins would talk together, and Astro answered and corrected her. Words said TO another robot by name
@@ -596,8 +623,16 @@ exports.handler = async (event, deps = {}) => {
   const robot = String(q.robot || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
   const personas = deps.personas || PERSONAS;
   const entry = personas[robot];
-  const voiceId = voiceFor(robot, deps.robots || ROBOTS);
+  let voiceId = voiceFor(robot, deps.robots || ROBOTS);
   if (!entry || !entry.prompt || !voiceId) return json(404, { error: 'unknown_robot' });
+  /* 2026-12-24, Dr. O: "I want him to use his" ElevenLabs. A robot with "own_account" hears and speaks on its owner's ElevenLabs account as soon as the owner's key is in that
+     private Netlify setting; until then it uses the site's. Nothing on the board changes. If the owner's key stops working the plushie goes quiet; it never falls back to ours.
+     The owner's account may hold the voice under another id, so that can be set too. Neither is ever written in this repository. */
+  if (entry.own_account) {
+    const env = deps.env || process.env;
+    const key = String(env[entry.own_account.key_env] || '').trim(), voice = String(env[entry.own_account.voice_env] || '').trim();
+    if (key) { deps = Object.assign({}, deps, { env: Object.assign({}, env, { ELEVENLABS_API_KEY: key }) }); if (/^[A-Za-z0-9]{10,40}$/.test(voice)) voiceId = voice; }
+  }
   if (entry.voice_model) deps = Object.assign({}, deps, { voiceModel: entry.voice_model, voiceSettings: entry.voice_settings });
 
   if (q.line) return await gameLine(event, deps, robot, voiceId, String(q.line));
@@ -655,6 +690,7 @@ exports.handler = async (event, deps = {}) => {
       following = !!(entry.only_when_called && lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.follow_ms));
     }
     if (!following && notCalled(entry, heard)) return quiet('not_called', heard);
+    if (await siblingTurn(entry, heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env))) return quiet('for_someone_else', heard);
     // voice commands (2026-11-22). While the board is asleep by voice (&asleep=1) the only thing it listens for is "wake up".
     const command = voiceCommand(heard, robot);
     if (String(q.asleep || '') === '1') return command === 'wake' ? doIt('wake', heard) : quiet('asleep', heard);
@@ -772,7 +808,7 @@ exports.handler = async (event, deps = {}) => {
     const dateNote = entry.date_aware ? todayNote(now) : '';
     const roomNote = entry.rooms ? (rooms.length ? ' Rooms of your home you have already shown visitors, never to be shown again as new: ' + rooms.join(', ') + '. Your home now has all of these.' : ' You have not shown any rooms of your home to visitors yet.') : '';
     const untag = (t) => { t = unroom(unhouse(t)); if (!game) return t; const m = /\[\s*(NEXT|STAY|OTHER)\s*\]/i.exec(String(t || '')); if (m) tag = m[1].toUpperCase(); return String(t || '').replace(/\[\s*(?:NEXT|STAY|OTHER)\s*\]\s*/gi, ''); };
-    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote, messages)), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;

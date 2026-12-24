@@ -114,12 +114,12 @@ function defaultAsk(deps) {
   return async (system, messages) => {
     try {
       const env = Object.assign({}, process.env, deps.saved && deps.saved.bedrock_key ? { AWS_BEARER_TOKEN_BEDROCK: deps.saved.bedrock_key } : {});
-      const b = await bedrockAsk(system, messages.map((m) => ({ role: m.role, text: m.text })), { fetchFn: deps.fetchFn || fetch, env, maxTokens: 120 });
+      const b = await bedrockAsk(system, messages.map((m) => ({ role: m.role, text: m.text })), { fetchFn: deps.fetchFn || fetch, env, maxTokens: deps.maxTokens || 120 });
       if (b) return b;
     } catch (_) {}
     const Anthropic = require('@anthropic-ai/sdk');
     const client = new Anthropic({ apiKey: process.env.ETL_API_KEY || process.env.GOOD_COMPANY_API_KEY || process.env.ANTHROPIC_API_KEY });
-    const out = await client.messages.create({ model: MODEL, max_tokens: 120, system, messages: messages.map((m) => ({ role: m.role, content: m.text })) });
+    const out = await client.messages.create({ model: MODEL, max_tokens: deps.maxTokens || 120, system, messages: messages.map((m) => ({ role: m.role, content: m.text })) });
     return (out.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(' ').trim();
   };
 }

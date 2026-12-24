@@ -1,0 +1,59 @@
+/* Princess and Puppy: two plushies side by side. Run: node tests/princess-puppy.test.js. Nothing real is heard, said or spent. */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { handler } = require('../netlify/functions/head-talk.js');
+const gc = require('../netlify/functions/_gc-config.js');
+(async () => {
+  const VOICE = { princess: 'mv4hoCChZ0vIYiBWzuBk', puppy: 'pmnCDUdRH1EkqUxa9yxw' };
+  const KEY = 'k-1234', m = new Map(), kept = new Map();
+  const store = { get: async (k) => (m.has(k) ? m.get(k) : null), set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, v); } };
+  let clock = 0, asked = 0, sys = '', spoken = [], answer = '';
+  const turn = (robot, heard) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY, 'x-family': encodeURIComponent('TEST FAMILY NOTE') }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
+    { env: {}, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store, saved: {}, saidStore: null, now: () => new Date(Date.parse('2026-12-24T15:00:00Z') + clock), companyStore: { get: async (k) => kept.get(k) || null, set: async (k, v) => { kept.set(k, v); } },
+      listen: async () => heard, ask: async (s) => { asked++; sys = s; return answer; }, speak: async (t, v) => { spoken.push([t, v]); return Buffer.from([1, 0, 2, 0]); } });
+  for (const id of ['princess', 'puppy']) {
+    const raw = fs.readFileSync(path.join(__dirname, '..', 'al-panel', id + '.json'), 'utf8');
+    assert.ok(!/[\u2014\u2013\u2011]/.test(raw), 'no long dashes');
+    assert.ok(/private family gift/.test(raw) && !/\b(?:Dr|Mr|Mrs|Ms)\. (?!O\b)/.test(raw), 'no family names in the repository');
+    clock += 600000; answer = 'Well, somebody is finally home.';
+    let r = await turn(id, 'what time is dinner tonight');
+    assert.strictEqual(r.statusCode, 204, 'quiet unless called');
+    r = await turn(id, 'hello ' + id + ' I am home');
+    assert.strictEqual(r.statusCode, 200); assert.strictEqual(spoken.pop()[1], VOICE[id]);
+    assert.ok(/TEST FAMILY NOTE/.test(sys), 'the private notes reach the plushie');
+    // study help for grown students: the subject is there, and nothing tells the plushie to simplify for a child
+    assert.ok(id === 'puppy' ? /MEDICINE IS YOUR SUBJECT/.test(sys) : /ENVIRONMENTAL LAW IS YOUR SUBJECT/.test(sys), 'knows the subject');
+    assert.ok(/One quiz question at a time/.test(sys) && /never make up a fact/.test(sys));
+    assert.ok(!/young child|small children|child talks like/.test(sys), 'no child lines for grown students');
+    const said = answer; answer = 'This is one sentence of a longer answer. '.repeat(13).trim(); clock += 1000;
+    await turn(id, id + ' explain that to me again'); assert.strictEqual(spoken.pop()[0], answer, 'a teaching answer is not cut short'); answer = said;
+    r = await turn(id, 'I had a very long drive today'); assert.strictEqual(r.statusCode, 200, 'chats on for a minute without the name');
+    assert.strictEqual((await turn(id, id + ' louder please')).headers['X-Do'], 'volume_up');
+  }
+  // she says his name out loud: he must not answer her, nor she him
+  clock += 600000; answer = 'Puppy has been counting his spots again. He lost track at eleven.';
+  assert.strictEqual((await turn('princess', 'Princess how is Puppy')).statusCode, 200);
+  let n = asked;
+  assert.strictEqual((await turn('puppy', 'puppy has been counting his spots again he lost track at eleven')).statusCode, 204, 'he does not answer her voice');
+  assert.strictEqual((await turn('princess', 'has been counting his spots again')).statusCode, 204, 'nor her own echo');
+  // naming both: the first one named answers, the other stays quiet
+  assert.strictEqual((await turn('puppy', 'Princess how is Puppy')).statusCode, 204);
+  assert.strictEqual((await turn('princess', 'Puppy where is Princess')).statusCode, 204);
+  assert.strictEqual((await turn('princess', 'Puppy come here')).statusCode, 204, 'even while she is in a chat');
+  assert.strictEqual(asked, n, 'no answer was asked for');
+  answer = 'I am right here.';
+  assert.strictEqual((await turn('puppy', 'Puppy where is Princess')).statusCode, 200);
+  // the owner's own ElevenLabs account, for hearing and for speaking, and only for these two
+  const seen = [];
+  const owned = (robot, env) => handler({ httpMethod: 'POST', headers: { 'x-sun-key': KEY }, queryStringParameters: { robot }, body: Buffer.alloc(32000, 1).toString('base64'), isBase64Encoded: true },
+    { env, loadCfg: async () => ({ sun_key_hash: gc.hash(KEY) }), store: { get: async () => null, set: async () => {}, setJSON: async () => {} }, saved: {}, saidStore: { all: async () => ({}), set: async () => {} }, companyStore: { get: async () => null, set: async () => {} },
+      listen: async (_, d) => { seen.push(d.env.ELEVENLABS_API_KEY); return robot + ' good morning to you'; }, ask: async () => 'Good morning.', speak: async (t, v, d) => { seen.push(d.env.ELEVENLABS_API_KEY, v); return Buffer.from([1, 0, 2, 0]); } });
+  const his = { ELEVENLABS_API_KEY: 'ours', PLUSH_PAIR_ELEVENLABS_KEY: 'his', PLUSH_PUPPY_VOICE_ID: 'hisPuppyVoice123' };
+  await owned('princess', { ELEVENLABS_API_KEY: 'ours' }); assert.deepStrictEqual(seen.splice(0), ['ours', 'ours', VOICE.princess]);
+  await owned('princess', his); assert.deepStrictEqual(seen.splice(0), ['his', 'his', VOICE.princess]);
+  await owned('puppy', his); assert.deepStrictEqual(seen.splice(0), ['his', 'his', 'hisPuppyVoice123']);
+  await owned('yoda', his); assert.deepStrictEqual(seen.splice(0, 2), ['ours', 'ours'], 'everyone else stays on ours');
+  assert.strictEqual(his.ELEVENLABS_API_KEY, 'ours', 'the site setting itself is untouched');
+  console.log('princess and puppy: all checks passed');
+})().catch((e) => { console.error(e); process.exit(1); });
