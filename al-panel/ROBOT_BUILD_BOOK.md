@@ -364,3 +364,9 @@ Not yet done when this was written: the final film height, and fitting the carri
 **To look at on the first print:** the undersides of the letters, the wrapper and the kibble, which print with no supports; whether the letters are well fused to the wall; and how the treats fit on their pegs.
 
 **To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
+
+### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
+
+- **What it is:** a code reader goes on the dog's paw. When somebody buys a dinner, the dog scans the box, and the dog keeps a digital pantry of the food it has.
+- **Reader Dr. O found:** Hubceuo GM861, round steel, fits a 25 mm opening, white light ring, five colored wires in the listing's photo, $19.31 on 2026-12-25, delivery January 14. Not bought as far as this book knows, and not tested. Its voltage, its depth and what is on the ends of the wires are not known yet.
+- **Not worked out yet:** which paw and where on it, how the wires run up the leg, the code on each box, and the pantry itself.
