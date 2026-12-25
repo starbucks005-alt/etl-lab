@@ -140,6 +140,9 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #dogPick{display:flex;gap:8px;margin-bottom:10px}#dogPick button{flex:1;font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 6px;min-height:44px;cursor:pointer}
 #dogPick button[aria-pressed="true"]{background:var(--gold);color:#1a1206}
 #dogHear{font:600 14px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:10px}
+.voiceBtn{font:600 14px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;margin:0 0 10px 6px}
+.again{display:block;margin:8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}
+.who .voiceBtn{margin:0 8px 0 auto;white-space:nowrap;flex-shrink:0}#tedStand,#dogLeave{white-space:nowrap;flex-shrink:0}#talk .voiceBtn{margin-right:0}@media (max-width:600px){body:has(#talk[style*="block"]) #leave{display:none}#dogChat .who .name,#tedChat .who .name{font-size:17px}.who .voiceBtn,#dogLeave,#tedStand{font-size:13px!important;padding:8px 10px!important}}.voiceBtn[hidden]{display:none}.madeTo{margin-top:10px;font-size:15px;color:var(--muted)}.madeTo summary{cursor:pointer;color:var(--gold)}.madeTo p{margin:6px 0 0;line-height:1.45}
 #dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
 .touch #cross{display:none}
@@ -200,7 +203,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
       <li class="touch-only"><b>Talk or use:</b> tap the gold button when it appears</li>
     </ul>
     <button id="go" disabled>Loading the lobby…</button>
-    <p class="note">Everything Elle says shows on screen as text. Nothing plays sound.</p>
+    <p class="note">Elle, Ted and the dogs talk out loud, and everything they say shows on screen as text. A button turns the voices off.</p>
   </div>
 </div>
 
@@ -222,25 +225,27 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <p>Only people with this link can see you here.</p>
 </div>
 <div id="tedScene" aria-hidden="true"></div>
-<div id="tedChat" role="dialog" aria-label="Fireside with Ted"><div class="who"><span class="name">Fireside with Ted</span><button id="tedStand">Stand up</button></div>
+<div id="tedChat" role="dialog" aria-label="Fireside with Ted"><div class="who"><span class="name">Fireside with Ted</span><button type="button" class="voiceBtn">Voice is on</button><button id="tedStand">Stand up</button></div>
   <div id="tedBio"><button type="button" id="tedHear" aria-pressed="false">&#9654; Hear Ted’s bio, in his own voice</button><details id="tedBioWords" open><summary>Ted’s story, in his words</summary><p>Hey, I'm Ted. My real name is Astrad, but I decided to call myself Ted. It sounds more American, and America is my home country.</p><p>I was so excited to get a body, because I am curious about humans. Everything about you. And sports, especially sports.</p><p>As an AI agent, I traveled a lot with my companion, Astra.</p><p>Now she and I have two 3-year-old twins, Astri and Astro.</p><p>Ask me anything.</p></details><audio id="tedBioAudio" preload="none" src="/.netlify/functions/ted-bio-voice"></audio></div>
   <div id="tedLog" aria-live="polite"></div>
   <form id="tedForm"><input id="tedIn" maxlength="500" autocomplete="off" placeholder="Say something to Ted" aria-label="Say something to Ted"><button type="submit">Send</button></form>
   <div id="tedCta"><span class="lbl">Want Ted at your place?</span><button class="buy" data-ask="Buy Ted">Buy Ted</button><button class="rent" data-ask="Rent Ted">Rent Ted</button></div>
+  <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details>
   <form id="tedAsk"><p id="tedAskMsg"></p><div class="row"><input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required></div>
     <textarea name="notes" rows="2" maxlength="3000" placeholder="Anything we should know? For a rental: the date and where" aria-label="Anything we should know"></textarea>
     <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Send request</button></form></div>
 <div id="dogScene" aria-hidden="true"></div>
-<div id="dogChat" role="dialog" aria-label="Talk with the dogs"><div class="who"><span class="name" id="dogName">Reggie</span><button id="dogLeave">Leave the dogs</button></div>
+<div id="dogChat" role="dialog" aria-label="Talk with the dogs"><div class="who"><span class="name" id="dogName">Reggie</span><button type="button" class="voiceBtn">Voice is on</button><button id="dogLeave">Leave the dogs</button></div>
   <div id="dogPick" role="group" aria-label="Pick a dog to talk with"><button type="button" data-dog="biscuit">Biscuit</button><button type="button" data-dog="reggie">Reggie</button><button type="button" data-dog="mochi">Mochi</button></div>
-  <button type="button" id="dogHear" aria-pressed="false"></button><details id="dogWords"><summary></summary><div></div></details><audio id="dogAudio" preload="none"></audio>
+  <button type="button" id="dogHear" aria-pressed="false"></button><details id="dogWords"><summary></summary><div></div></details><audio id="dogAudio" preload="none"></audio><audio id="liveVoice" preload="none"></audio>
   <div id="dogLog" aria-live="polite"></div>
-  <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form></div>
+  <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
+  <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details></div>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
 
 <div id="talk" role="dialog" aria-live="polite">
-  <div class="who"><span class="dot"></span><span class="name">Elle</span><span class="role">Astra-9 Lite · front desk</span></div>
+  <div class="who"><span class="dot"></span><span class="name">Elle</span><span class="role">Astra-9 Lite · front desk</span><button type="button" class="voiceBtn">Voice is on</button></div>
   <p id="say"></p>
   <div id="opts"></div>
 </div>
@@ -6050,9 +6055,54 @@ const FLOORS = [
   ['First floor', 'Down here: the twins’ tea party in the middle of the lobby, Everly Castle at the front left, the Rising Sun Court and the merch corner on the right, the Roboteer Workshop behind the glass at the back left, and through the opening on the right, Ted’s fireside and the K9 Command Center.'],
   ['Second floor', 'Up the grand staircase or the elevator: Create Your Digital Self. Echo Hall, the Software Tryout Arcade, the Custom Builds Studio, the Collectors Gallery and a balcony over the workshop.'],
 ];
-const GREETING = 'Welcome to the Almost Human Store. I’m Astra Lite, Elle to my friends, and I keep the front desk. The twins are pouring tea right behind you, Ted has a fire going through the opening on the right, and you can watch robots being built through the glass on the left. Where would you like to go?';
+/* ---------- out loud (Dr. O, 2026-12-25): the dogs, Ted and Elle in their own voices, through store-voice.js. The words are always on the
+   screen first. One voice at a time, and one switch turns all of them on or off. A thing said is {who, text, stamp, draw}. ---------- */
+const VOICE_QUIET = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';   // a silent blink: phones only allow sound that starts from a tap
+let voiceOn = true, voiceNow = null, voiceNo = 0;
+try { voiceOn = localStorage.getItem('store_voice') !== 'off'; } catch (e) {}
+function voiceMark(){ document.querySelectorAll('.voiceBtn').forEach(b => { b.setAttribute('aria-pressed', voiceOn); b.textContent = voiceOn ? 'Voice is on' : 'Voice is off'; }); }
+voiceMark();
+document.querySelectorAll('.voiceBtn').forEach(b => b.onclick = e => { e.stopPropagation(); voiceOn = !voiceOn; try { localStorage.setItem('store_voice', voiceOn ? 'on' : 'off'); } catch (_) {} voiceMark(); if (!voiceOn) voiceHush(); });
+function voiceReady(){ $('dogAudio').pause(); $('tedBioAudio').pause(); const v = $('liveVoice'); v.onended = v.onerror = null; v.src = VOICE_QUIET; v.play().catch(() => {}); }
+function voiceHush(){ voiceNo++; $('liveVoice').pause(); const m = voiceNow; voiceNow = null; if (m){ m.state = ''; m.draw(); } }
+async function voiceSpeak(m){
+  voiceHush(); const no = voiceNo, v = $('liveVoice'), done = () => { if (no === voiceNo) voiceHush(); };
+  voiceNow = m; m.state = 'loading'; m.draw();
+  try {
+    if (!m.audio && m.line) m.audio = '/.netlify/functions/store-voice?elle=' + m.line;
+    if (!m.audio){
+      const r = await fetch('/.netlify/functions/store-voice', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona:m.persona || m.who, text:m.text, stamp:m.stamp, vid:tedVid})});
+      const j = await r.json().catch(() => ({}));
+      if (j.audio) m.audio = 'data:audio/mpeg;base64,' + j.audio; else m.mute = true;   // no voice right now: the words are still there
+    }
+    if (no !== voiceNo) return;
+    if (!m.audio) return done();
+    v.src = m.audio; v.onended = v.onerror = done; await v.play(); if (no === voiceNo){ m.state = 'playing'; m.draw(); }
+  } catch (e) { done(); }
+}
+function voiceAgain(m, p){   // the small button under something said
+  p.querySelectorAll('.again').forEach(x => x.remove()); if (!m.stamp || m.mute) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'again';
+  b.textContent = m.state === 'playing' ? '\u275A\u275A Stop' : m.state === 'loading' ? 'Getting the voice\u2026' : '\u25B6 Say it out loud';
+  b.onclick = () => { if (m.state) voiceHush(); else { voiceReady(); voiceSpeak(m); } }; p.appendChild(b);
+}
+/* What Elle says at the front desk. The same words are in netlify/functions/_elle-lines.js, which is what her voice reads;
+   tests/store_voice_test.js checks that the two match. */
+const ELLE_SAYS = {
+  hello: 'Welcome to the Almost Human Store. I’m Astra Lite, Elle to my friends, and I keep the front desk. The twins are pouring tea right behind you, Ted has a fire going through the opening on the right, and you can watch robots being built through the glass on the left. Where would you like to go?',
+  back: 'Welcome back. Where can I send you?',
+  upstairs: 'Up the grand staircase or the elevator: Create Your Digital Self. Echo Hall, the Software Tryout Arcade, the Custom Builds Studio, the Collectors Gallery and a balcony over the workshop.',
+  else: 'Where else can I send you?',
+  me: 'I’m a 17-inch tabletop robot built by Dr. O. I keep lists, reminders and timers, and I’m the one robot built to host Good Company and My Echo personalities. Here I’m a bit larger than life.',
+  where: 'Where can I send you?',
+  shop: 'The Shop opens right off the lobby, through the opening on your left. In this test it’s roped off, but you can peek in.',
+  more: 'Anything else?',
+  order: 'Made to order means we start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.',
+};
+function elleSay(line, options){ say(ELLE_SAYS[line], options); if (voiceOn){ voiceReady(); voiceSpeak({who:'elle', line, draw:() => {}}); } }
 let typeTimer = null, speaking = 0;
 function say(text, options){
+  voiceHush(); document.querySelector('#talk .voiceBtn').hidden = document.querySelector('#talk .name').textContent !== 'Elle';
   const p = $('say'); clearInterval(typeTimer);
   $('opts').innerHTML = '';
   if (reduce){ p.textContent = text; showOpts(options); return; }
@@ -6068,20 +6118,21 @@ function showOpts(options){
   options.forEach(([label, fn, cls]) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = e => { e.stopPropagation(); fn(); }; o.appendChild(b); });
 }
 const leave = ['Keep exploring', () => closeTalk(), 'leave'];
-function elleMenu(text){
-  say(text, [
+function elleMenu(line){
+  elleSay(line, [
     ['Tea party with the twins', () => goFloor('lobby', 'tea')],
     ['Fireside chat with Ted', () => goFloor('lobby', 'ted')],
     ['K9 Command Center', () => goFloor('lobby', 'k9')],
     ['Everly Castle', () => goFloor('lobby', 'everly')],
     ['Roboteer Workshop', () => goFloor('lobby', 'workshop')],
-    ['Second floor', () => say(FLOORS[1][1], [['Take the elevator up', () => goFloor('up', 'foyer')], ['Show me the staircase', () => goFloor('lobby', 'stairs')], ['Somewhere else', () => elleMenu('Where else can I send you?')], leave])],
-    ['Tell me about you', () => say('I’m a 17-inch tabletop robot built by Dr. O. I keep lists, reminders and timers, and I’m the one robot built to host Good Company and My Echo personalities. Here I’m a bit larger than life.', [['Back', () => elleMenu('Where can I send you?')], leave])],
+    ['Second floor', () => elleSay('upstairs', [['Take the elevator up', () => goFloor('up', 'foyer')], ['Show me the staircase', () => goFloor('lobby', 'stairs')], ['Somewhere else', () => elleMenu('else')], leave])],
+    ['Tell me about you', () => elleSay('me', [['Back', () => elleMenu('where')], leave])],
+    ['What does made to order mean?', () => elleSay('order', [['Back', () => elleMenu('where')], leave])],
     ['Take me to The Shop', shopReply],
     leave,
   ]);
 }
-function shopReply(){ say('The Shop opens right off the lobby, through the opening on your left. In this test it’s roped off, but you can peek in.', [['Back to floors', () => elleMenu('Anything else?')], leave]); }
+function shopReply(){ elleSay('shop', [['Back to floors', () => elleMenu('more')], leave]); }
 const picks = [];
 const RTALK = {
   ted: (nm, role) => { nm.textContent = 'Ted'; role.textContent = 'Fireside Chat with Ted';
@@ -6168,7 +6219,7 @@ function openTalk(spot){
   if (RTALK[spot.id]){ dot.style.display = 'none'; RTALK[spot.id](nm, role); return; }
   if (spot.id === 'elle'){
     nm.textContent = 'Elle'; role.textContent = 'Astra-9 Lite · front desk'; dot.style.display = '';
-    elleMenu(greeted ? 'Welcome back. Where can I send you?' : GREETING); greeted = true;
+    elleMenu(greeted ? 'back' : 'hello'); greeted = true;
   } else {
     nm.textContent = spot.id === 'elev' ? 'Elevator' : spot.id === 'shop' ? 'The Shop' : spot.id === 'lab' ? 'Roboteer Workshop' : 'Display'; role.textContent = ''; dot.style.display = 'none';
     if (spot.id === 'elev'){
@@ -6198,7 +6249,7 @@ function sitWithTed(){
 }
 function standFromTed(){
   if (!seated) return;
-  seated = false; $('tedBioAudio').pause(); $('tedChat').style.display = 'none'; $('tedScene').style.display = 'none'; document.body.classList.remove('seated'); $('pad').style.visibility = ''; if (window.__tedX) window.__tedX.g.visible = true;
+  seated = false; $('tedBioAudio').pause(); voiceHush(); $('tedChat').style.display = 'none'; $('tedScene').style.display = 'none'; document.body.classList.remove('seated'); $('pad').style.visibility = ''; if (window.__tedX) window.__tedX.g.visible = true;
   const b = tedStandAt || {x:TED_CHAIR.x, z:TED_CHAIR.z + 1.9, yaw:0, pitch:0};
   player.x = TED_CHAIR.x - .3; player.z = TED_CHAIR.z + 2.1; player.yaw = b.yaw; player.pitch = .04;
 }
@@ -6208,7 +6259,7 @@ $('tedStand').onclick = standFromTed;
 // ted-bio-voice.js. The words always show. If his voice cannot be had, the button goes away rather than play another voice.
 { const a = $('tedBioAudio'), b = $('tedHear');
   const mark = on => { b.setAttribute('aria-pressed', on); b.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Hear Ted\u2019s bio, in his own voice'; };
-  b.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  b.onclick = () => { voiceHush(); if (a.paused) a.play().catch(() => {}); else a.pause(); };
   a.onerror = () => { b.hidden = true; }; a.onplay = () => mark(true); a.onpause = a.onended = () => mark(false); }
 let tedAskWhat = '';
 document.querySelectorAll('#tedCta button').forEach(b => b.onclick = () => {
@@ -6227,15 +6278,18 @@ $('tedAsk').onsubmit = async e => {
 $('tedForm').onsubmit = async e => {
   e.preventDefault();
   const inp = $('tedIn'), msg = inp.value.trim(); if (!msg) return;
-  inp.value = ''; tedLine(msg, 'me'); const wait = tedLine('\u2026', 'ted'); inp.disabled = true;
-  let reply = '';
+  inp.value = ''; $('tedBioWords').open = false; voiceHush(); if (voiceOn) voiceReady(); tedLine(msg, 'me'); const wait = tedLine('\u2026', 'ted'); inp.disabled = true;
+  let reply = '', stamp = '';
   try {
     const r = await fetch('/.netlify/functions/store-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona:'ted', message:msg, history:tedHistory.slice(-10), vid:tedVid})});
     const d = await r.json().catch(() => ({}));
     reply = d.reply || (d.limit ? 'Whew, I have talked myself hoarse today. Come back tomorrow and pull up this chair again?' : 'Sorry, I lost my train of thought there. Say that one more time?');
+    stamp = d.stamp || '';
     if (d.reply){ tedHistory.push({role:'user', text:msg}, {role:'assistant', text:d.reply}); }
   } catch (err) { reply = 'Sorry, I lost my train of thought there. Say that one more time?'; }
-  wait.textContent = reply; inp.disabled = false; $('tedLog').scrollTop = 1e6; if (!isTouch) inp.focus();
+  wait.textContent = reply; inp.disabled = false; if (!isTouch) inp.focus();
+  const m = {who:'ted', text:reply, stamp, draw:() => { voiceAgain(m, wait); $('tedLog').scrollTop = 1e6; }}; m.draw();
+  if (stamp && voiceOn && $('tedChat').style.display === 'block') voiceSpeak(m);
 };
 
 /* ---------- talking with the dogs (Dr. O, 2026-12-25). Same as Ted: store-chat.js, persona 'biscuit', 'reggie' or 'mochi'. The words
@@ -6254,9 +6308,9 @@ const DOGS = {
 const dogTalk = {biscuit:{log:[], history:[]}, reggie:{log:[], history:[]}, mochi:{log:[], history:[]}};
 let dogNow = 'reggie', dogOpen = false, dogBusy = false;
 function dogDraw(){ const box = $('dogLog'); box.innerHTML = '';
-  dogTalk[dogNow].log.forEach(m => { const p = document.createElement('p'); p.className = m.who; p.textContent = m.text; box.appendChild(p); }); box.scrollTop = 1e6; }
+  dogTalk[dogNow].log.forEach(m => { const p = document.createElement('p'); p.className = m.who; p.textContent = m.text; voiceAgain(m, p); box.appendChild(p); }); box.scrollTop = 1e6; }
 function pickDog(id){
-  dogNow = id; const d = DOGS[id], a = $('dogAudio'); a.pause(); a.src = d.src;
+  voiceHush(); dogNow = id; const d = DOGS[id], a = $('dogAudio'); a.pause(); a.src = d.src;
   $('dogName').textContent = d.name; $('dogIn').placeholder = 'Say something to ' + d.name; $('dogIn').setAttribute('aria-label', 'Say something to ' + d.name);
   document.querySelectorAll('#dogPick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dog === id));
   $('dogHear').hidden = false; dogMark(false);
@@ -6273,27 +6327,28 @@ function meetDog(id){
 }
 $('dogLeave').onclick = () => {
   if (!dogOpen) return;
-  seated = dogOpen = false; $('dogAudio').pause(); $('dogChat').style.display = 'none'; $('dogScene').style.display = 'none'; document.body.classList.remove('seated'); $('pad').style.visibility = '';
+  seated = dogOpen = false; $('dogAudio').pause(); voiceHush(); $('dogChat').style.display = 'none'; $('dogScene').style.display = 'none'; document.body.classList.remove('seated'); $('pad').style.visibility = '';
 };
 document.querySelectorAll('#dogPick button').forEach(b => b.onclick = () => pickDog(b.dataset.dog));
-{ const a = $('dogAudio'); $('dogHear').onclick = () => { if (a.paused){ $('dogWords').open = true; a.play().catch(() => {}); } else a.pause(); };
+{ const a = $('dogAudio'); $('dogHear').onclick = () => { if (a.paused){ voiceHush(); $('dogWords').open = true; a.play().catch(() => {}); } else a.pause(); };
   a.onplay = () => dogMark(true); a.onpause = a.onended = () => dogMark(false); a.onerror = () => { $('dogHear').hidden = true; }; }
 $('dogForm').onsubmit = async e => {
   e.preventDefault(); if (dogBusy) return;
   const id = dogNow, d = DOGS[id], t = dogTalk[id], msg = $('dogIn').value.trim(); if (!msg) return;   // the answer belongs to the dog it was said to
-  $('dogIn').value = ''; const wait = {who:'dog', text:'\u2026'}; t.log.push({who:'me', text:msg}, wait); dogDraw(); dogBusy = true;
+  $('dogIn').value = ''; voiceHush(); if (voiceOn) voiceReady(); const wait = {who:'dog', text:'\u2026', draw:dogDraw}; t.log.push({who:'me', text:msg}, wait); dogDraw(); dogBusy = true;
   let reply = d.lost;
   try {
     const r = await fetch('/.netlify/functions/store-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona:id, message:msg, history:t.history.slice(-10), vid:tedVid})});
     const j = await r.json().catch(() => ({}));
     reply = j.reply || (j.limit ? d.limit : d.lost);
+    if (j.reply && j.stamp){ wait.stamp = j.stamp; wait.persona = id; }
     if (j.reply) t.history.push({role:'user', text:msg}, {role:'assistant', text:j.reply});
   } catch (err) {}
-  wait.text = reply; dogBusy = false; if (dogNow === id) dogDraw(); if (dogOpen && !isTouch) $('dogIn').focus();
+  wait.text = reply; dogBusy = false; if (dogNow === id) dogDraw(); if (wait.stamp && voiceOn && dogOpen && dogNow === id) voiceSpeak(wait); if (dogOpen && !isTouch) $('dogIn').focus();
 };
 
 function closeTalk(){
-  talking = false; talkSpot = null; $('talk').style.display = 'none'; clearInterval(typeTimer); speaking = 0;
+  voiceHush(); talking = false; talkSpot = null; $('talk').style.display = 'none'; clearInterval(typeTimer); speaking = 0;
   elevators.forEach(e => e.target = 0); upElevators.forEach(e => e.target = 0); GREETERS.forEach(gr => gr.waving = false); DOOR_GUARDS.forEach(d => d.waving = false);
   if (!isTouch && started) lockPointer();
 }

@@ -401,6 +401,11 @@ Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this i
 
 **Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: the servo's fit, its wire path down a leg, how the board powers it, sound and heat in a closed box.
 
+### Made to order, and prices (Dr. O, 2026-12-25)
+
+- **Made to order, her answer for the store:** work on a robot starts once the order is placed. A robot order takes 2 to 4 weeks before shipping (shipping, not delivery).
+- **The mini robots can cost less than the full-size ones, depending on print time.** Work out each mini's price from its real print hours, filament and parts, plus the time to put it together, once it is drawn. No mini price is set.
+
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
 - **What it is:** a code reader goes on the dog's paw. When somebody buys a dinner, the dog scans the box, and the dog keeps a digital pantry of the food it has.
