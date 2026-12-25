@@ -1,4 +1,4 @@
-# Reggie's front torso v7: takes the v5 front and the clean v2 chest, removes the old cradle, adds the flat heart panel's
+# Reggie's front torso v8: takes the v5 front and the clean v2 chest, removes the old cradle, adds the flat heart panel's
 # frame, nut slots, the round board's cradle with a back stop, and small speaker holes low on the chest.
 import re,zipfile,os,sys,time
 import numpy as np
@@ -47,10 +47,13 @@ hb=box((66,36,60),(202,182,175)); cav=comp(hb,(X0,112,100)); air=comp(hb,(X0,112
 c_,s_=np.cos(A),np.sin(A)
 TF=np.array([[1,0,0,X0],[0,c_,-s_,Y0],[0,s_,c_,Z0]]); loc=lambda m:m.transform(TF)
 un=lambda l:mf.Manifold.batch_boolean(l,mf.OpType.Add)
-RIM=2.4; SL=.5;  FL=.9      # flat rim round the panel, then a slope of about 60 degrees down to the fur
+RIM=3.0; SL=.5; RR=1.5;  FL=.9      # flat rim round the panel, then a slope of about 60 degrees down to the fur
 frus=lambda o0,z0,o1,z1:mf.Manifold.batch_hull([ex(off(DOOR,o0),z0,z0+.01),ex(off(DOOR,o1),z1-.01,z1)])
 E0=GAP+RIM
-hs=loc((frus(E0+24*SL,-24,E0,0)).refine_to_length(1.3))^air
+TH=np.pi/2-np.arctan(SL); tn=RR*np.tan(TH/2); arc=[(E0-tn+RR*np.sin(q),-RR+RR*np.cos(q)) for q in np.linspace(0,TH,9)]   # the frame's front edge is rounded, 1.5 mm
+hsl=un([frus(arc[i+1][0],arc[i+1][1],arc[i][0],arc[i][1]) for i in range(8)]+[frus(E0+24*SL,-24,arc[-1][0],arc[-1][1])])
+hs=loc(hsl.refine_to_length(1.3))^air
+zone=loc(frus(E0+30,-34,E0+16,14)); liner=((S^zone).translate((-1.7*TF[:,2]).tolist()))^(cav-loc(cyl(0,0,-60,20,34,96)))   # thicker behind the fur next to the frame
 # where the fur stands higher than the panel it is cut back at the same kind of slope, with a wall kept behind the cut
 cut=loc(ex(off(DOOR,GAP),-T,.01)+frus(E0,0,E0+16*FL,16).refine_to_length(1.3))
 back=loc(ex(off(DOOR,GAP+2.6),-T-6.5,-T+.01)+frus(E0+2.4,-3.2,E0+2.4+16*FL,12.8))^(cav+shell)
@@ -67,6 +70,10 @@ for x,y in SCREWS:
     sl=(hx+b2(0,3.2,-2.85,2.85)+b2(3.1,4.2,-2.68,2.68)+b2(4.1,L+14,-2.85,2.85)).rotate(ang).translate((x,y))
     nuts+=[ex(sl,NUT[1],NUT[0]),cyl(x,y,-T-IT-1.6,-T+1,3.75,48),cyl(x,y,-13.4,-T+1,1.7,32)]
 bosses=loc(un(bosses))^(cav+shell+hs); nuts=loc(un(nuts))
+# room for a right angle USB-C plug at the board's port, which faces up
+notch=loc(ex(b2(-10,10,20,40.2),-17.5,-T))
+# warm air leaves through a row of 3.5 mm holes in the shaded slope above the panel, higher than the board
+vd=np.array([0,.743,-.669]); vy=np.cross(vd,[1.,0,0]); vent_=lambda r:loc(un([mf.Manifold.cylinder(13,r,r,24).transform(np.column_stack([[1.,0,0],vy,vd,np.array([x,PH/2+E0+3.6,4.0])-3*vd])) for x in np.arange(-16.5,16.6,5.5)])); vents=vent_(1.75)
 # cradle: 58 mm board lies in a trough, clear end at the heart, speaker into the body
 yb=Y0-33.4; stopz=BF-DEEP-.4; tz=stopz-11.0
 zc=cyl(X0,Y0,40,BF+14,33.4,128)-cyl(X0,Y0,39,BF+20,30.4,128)
@@ -90,7 +97,7 @@ for i in range(-5,6):
         a,b=7.0*(i+.5*(j%2)),6.06*j
         if a*a+(b*1.25)**2<27**2: grille.append(mf.Manifold.cylinder(45,1.75,1.75,20).transform(np.column_stack([gx,gy,gd,gc+a*gx+b*gy])))
 GR=un(grille)-un([tr,strut])
-R=(((shell+hs+back+bosses)-cut)+crad)-cut-passage-nuts-seat-GR-pins
+R=(((shell+hs+back+bosses+liner)-cut)+crad)-cut-passage-nuts-seat-GR-pins-notch-vents
 ps=R.decompose(); print("status",R.status(),"pieces",[round(p.volume(),2) for p in sorted(ps,key=lambda p:-p.volume())[:8]])
 R=max(ps,key=lambda p:p.volume()); print("cm3",R.volume()/1000,"v5 was",M.volume()/1000,"genus",R.genus(),"v5",M.genus(),"v2",S.genus(),"bbox",R.bounding_box())
 # checks
@@ -110,8 +117,13 @@ def rod(p0,p1,r):
     p0=np.array(p0,float);p1=np.array(p1,float);d=p1-p0;h=np.linalg.norm(d);zv=d/h;xv=np.array([1.,0,0]);yv=np.cross(zv,xv)
     return mf.Manifold.cylinder(h,r,r,96).transform(np.column_stack([xv,yv,zv,p0]))
 nk=np.array([126.1,223.6,99.9])
-new=un([tr,strut,back-shell,bosses-shell])
+new=un([tr,strut,back-shell,bosses-shell,liner])
 for r,dep in((38,70),(40,70),(42,92)): q=rod(nk,nk-nn*dep,r); print("neck space r%d depth %d: board %.1f new plastic %.1f"%(r,dep,(q^board).volume(),(q^new).volume()))
+# USB-C: 12 x 7 mm plug head, 16.5 mm tall with its 6.5 mm tip, cable straight out to the front
+pz=BF-4.5; py=Y0+29
+head=box((X0-6.5,py,pz-4),(X0+6.5,py+10,pz+7)); cable=cyl(X0,py+5,pz,175,2.6,32); up=box((X0-6.5,py,pz-4),(X0+6.5,py+16.6,pz+7)); way=box((X0-6.5,py-7,BF+1),(X0+6.5,py+9.8,155))
+print("USB port z %.1f; plug seated clash %.2f, cable %.2f, plug lifted off the port %.2f, plug on its way in %.2f"%(pz,(head^R).volume(),(cable^R).volume(),(up^R).volume(),(way^R).volume()))
+nr=[q for q in np.arange(1,45,.5) if (box((X0-6.5,py,pz-3.5),(X0+6.5,py+q,pz+3.5))^R).volume()<.01]; print("free height above the port behind the frame %.1f mm; opening above the board at the front %.1f mm"%(max(nr),max([q for q in np.arange(1,20,.1) if (box((X0-9,py,BF+1),(X0+9,py+q,BF+12))^R).volume()<.01])))
 for x,y in SCREWS:
     sc=loc(cyl(x,y,-12,0,1.5,32)); q=loc(cyl(x,y,-14.4,-13.4,1.5,32)); sh=loc(cyl(x,y,-9.7,-7.7,3.2,48)-cyl(x,y,-10,-7,1.71,48)); sd=loc(cyl(x,y,-12.4,-9.9,5.4,48)-ex(CS.batch_hull([CS.circle(3.5,48).translate((x,y)),CS.circle(3.5,48).translate((x*.5,y*.5))]),-13,-9))
     print("screw",x,y,"clash %.2f"%(sc^R).volume(),"to board %.1f"%sc.min_gap(board,60),"plastic over tip %.0f%%"%(100*(q^R).volume()/q.volume()),"above nut %.0f%%"%(100*(sh^R).volume()/sh.volume()),"round nut %.0f%%"%(100*(sd^R).volume()/sd.volume()))
@@ -147,7 +159,7 @@ ob=cyl(X0,112,130-DEEP,130,29,128); print("v6 board in neck space r42 d92 %.0f"%
 NN=np.cross(Vp[Tp][:,1]-Vp[Tp][:,0],Vp[Tp][:,2]-Vp[Tp][:,0]);NN/=np.linalg.norm(NN,axis=1)[:,None]+1e-12; nl=NN@TF[:,:3]
 qx=np.maximum(np.abs(Cn[:,0])-(PW/2-PR),0);qy=np.maximum(np.abs(Cn[:,1])-(PH/2-PR),0);dd=np.hypot(qx,qy)-PR   # distance outside the panel's edge
 fr=nw&(dd>GAP+.02)&(nl[:,2]>.05)&~((Cn[:,2]<-2)&(dd<RIM))
-rim=fr&(dd<GAP+RIM+.02)&(np.abs(Cn[:,2])<.02); slope=fr&~rim&(Cn[:,2]>-23)
+rim=fr&(dd<GAP+RIM+.45)&(np.abs(Cn[:,2]+.45)<.47); slope=fr&~rim&(Cn[:,2]>-23)
 cw=Vp[Tp].mean(1)[slope]; Cm=Mh["C"]                 # the slope carries on the fur colors that were there
 Lp[slope]=Cm[np.round((cw[:,1]-hy0)*hs_).astype(int).clip(0,Cm.shape[0]-1),np.round((cw[:,0]-hx0)*hs_).astype(int).clip(0,Cm.shape[1]-1)]
 inn=slope.copy(); inn[slope]=np.array([fur(a,b)>c+60 for a,b,c in cw]); Lp[inn]=0
@@ -187,5 +199,14 @@ if not SAVE:
     q=R^loc(box((-100,-100,-100),(100,100,-11.1))); render([mm(q,(150,150,150)),mm(board,(60,160,90))],np.eye(3),"nutlevel.png",5,1)
     render([F,mm(board,(60,160,90))],np.diag([-1.,1,-1]),"from_back.png",4,1)
 print("done",round(time.time()-t0))
-if SAVE:
-    write(TMP+"7_Reggie_body_torso_1_front_heart_door_black_inside_v7.3mf",Vp,Tp,Lp,[("Black","#202022"),("Tan","#B07E4C"),("Brown","#603C28"),("Cream","#EBDDB8")],["4","8","0C","1C"])
+# closed all around? fill the panel's opening and the vents, then see whether inside air still joins outside air
+plug=loc(ex(off(DOOR,.36),-6.2,0))+vent_(1.9)
+bx=mf.Manifold.cube([108,124,46],True).transform(np.column_stack([TF[:,:3],np.array([X0,Y0,Z0])+TF[:,:3]@[0,0,-1]]))
+for nm,sol in (("panel on",R+plug),("control, panel off",R)):
+    ar_=[q for q in (bx-sol).decompose() if q.volume()>5]
+    print(nm,"air",[round(q.volume()/1000,1) for q in ar_],{k_:[i for i,q in enumerate(ar_) if (q^mf.Manifold.cube([1,1,1],True).translate((TF[:,:3]@w_+[X0,Y0,Z0]).tolist())).volume()>.3] for k_,w_ in (("outside",[0,0,16]),("inside",[0,38,-24]))})
+print("neck opening across %.0f mm2"%(np.pi*36**2),"vents mm2 %.0f"%(7*np.pi*1.75**2))
+if SAVE:      # round the points as the file does, keep the one real piece, and drop specks that only touch it along an edge
+    Rr=np.round(Vp,3);U,iv=np.unique(Rr,axis=0,return_inverse=True);Tq=iv.reshape(-1)[Tp];kk=(Tq[:,0]!=Tq[:,1])&(Tq[:,1]!=Tq[:,2])&(Tq[:,0]!=Tq[:,2]);Tq=Tq[kk];Lq=Lp[kk]
+    mq=max(mf.Manifold(mf.Mesh(vert_properties=U.astype(np.float32),tri_verts=Tq.astype(np.uint32),face_id=np.arange(len(Tq),dtype=np.uint32))).decompose(),key=lambda q:q.volume()); gq=mq.to_mesh()
+    write(TMP+"7_Reggie_body_torso_1_front_heart_door_black_inside_v8.3mf",np.asarray(gq.vert_properties,float)[:,:3],np.asarray(gq.tri_verts,np.int64),Lq[np.asarray(gq.face_id,np.int64)],[("Black","#202022"),("Tan","#B07E4C"),("Brown","#603C28"),("Cream","#EBDDB8")],["4","8","0C","1C"])
