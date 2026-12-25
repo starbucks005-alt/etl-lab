@@ -5001,8 +5001,9 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   };
   // heights keep Dr. O's proportions: Biscuit tallest (27 in), Reggie 25 1/4, Mochi 15 3/4
   const LOOK = {biscuit:{body:0xC98A3A, flop:true, ear:0xB07430}, reggie:{body:0x1c1612, light:0x9a5a2a, snout:0x9a5a2a, head:0x1c1612}, mochi:{body:0xEDE9E2, head:0x1d1b1a, snout:0xEDE9E2, ear:0x1d1b1a}};
-  const SPOT = {biscuit:[-2.35, 1.12, 0xd96f0a, 'BISCUIT'], reggie:[0, .98, 0x0d7a35, 'REGGIE'], mochi:[2.35, .68, 0x0f55b8, 'MOCHI']};
+  const SPOT = {biscuit:[-2.35, 1.08, 0xd96f0a, 'BISCUIT'], reggie:[0, 1.01, 0x0d7a35, 'REGGIE'], mochi:[2.35, .63, 0x0f55b8, 'MOCHI']};
   const K9 = window.__k9 = {dogs:{}, bowls:{}, foods:{}};
+  const MESHY = {biscuit:{turn:-14, neck:[.325, .705, .6, .8], rump:[-.4, .5], minis:[]}, reggie:{turn:-21.7, neck:[.235, .65, .52, .85], rump:[-.4, .5], minis:[]}, mochi:{turn:26.5, neck:[.25, .625, .74, .67], rump:[-.4, .5], minis:[]}};
   const bowlOf = (color, name, parent, x, y, z, k = 1) => {                          // a dog bowl, the name on the front
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g); const m = new THREE.MeshStandardMaterial({color, roughness:.35});
     const wall = new THREE.Mesh(new THREE.LatheGeometry([[0, .02], [.17, .02], [.2, .14], [.215, .15], [.235, .14], [.29, 0]].map(([a, h]) => new THREE.Vector2(a, h)), 40), m); m.side = THREE.DoubleSide; g.add(wall);
@@ -5053,7 +5054,10 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   const faceOf = {}; BOXES.forEach(([name, art, bg, ink]) => { faceOf[art] = [new THREE.MeshStandardMaterial({roughness:.55, map:canvasTex(320, 400, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = ink; for (let i = 0; i < 16; i++) if (i % 2) { c.fillRect(i*20, h - 20, 20, 20); c.fillRect((i - 1)*20, h - 40, 20, 20); }
       c.textAlign = 'center'; c.textBaseline = 'middle'; const ls = name.split('|'); ls.forEach((t, i) => { c.font = '800 54px Montserrat, Arial, sans-serif'; c.fillText(t, w/2, 48 + i*54, w - 32); });
       c.save(); c.translate(w/2, 240); c.scale(1.05, 1.05); ART[art](c); c.restore(); })}), matOf(new THREE.Color(ink).getHex())]; });
-  const foodBox = (art, x, y, z, k, parent = scene) => { const [f, side] = faceOf[art]; const m = new THREE.Mesh(new THREE.BoxGeometry(.18*k, .5*k, .4*k), [f, side, side, side, side, side]); m.position.set(x, y + .25*k, z); parent.add(m); return m; };
+  // Dr. O's own box art takes over from the simple drawing as each one is made: [picture, width, height]
+  const BOX_ART = {pizza:['/store-3d/img/pizza-party-box_v1.jpg', .43, .458], burger:['/store-3d/img/burger-bites-box_v1.jpg', .43, .458], chicken:['/store-3d/img/chicken-waffles-box_v1.jpg', .43, .458]};
+  Object.keys(BOX_ART).forEach(k => new THREE.TextureLoader().load(BOX_ART[k][0], t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); faceOf[k][0].map = t; faceOf[k][0].needsUpdate = true; }));
+  const foodBox = (art, x, y, z, k, parent = scene) => { const [f, side] = faceOf[art], [, w, h] = BOX_ART[art] || [0, .4, .5]; const m = new THREE.Mesh(new THREE.BoxGeometry(.18*k, h*k, w*k), [f, side, side, side, side, side]); m.position.set(x, y + h*k/2, z); parent.add(m); return m; };
   [[1.86, 0, 5], [2.62, 5, 9]].forEach(([y, a, b]) => { box(.36, .05, 6.4, M.wood, RF.x0 + .2, y, 0); [-2.6, 0, 2.6].forEach(z => box(.3, .16, .05, M.deskBlack, RF.x0 + .18, y - .1, z));
     const n = b - a, step = 6.2/n; for (let i = a; i < b; i++){ const z = 3.1 - step*(i - a + .5); [-.23, .23].forEach((d, k) => foodBox(BOXES[i][1], RF.x0 + .24 + k*.02, y + .025, z + d, 1.05)); } });
 
@@ -5064,12 +5068,30 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     const veins = (col) => canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const q = rand(5); for (let i = 0; i < 9; i++){ g.strokeStyle = col; g.globalAlpha = .55 + q()*.45; g.lineWidth = 2 + q()*7; const y = q()*h; g.beginPath(); g.moveTo(-10, y); g.bezierCurveTo(w*.3, y - 70 + q()*140, w*.6, y - 80 + q()*160, w + 10, q()*h); g.stroke(); } g.globalAlpha = 1; });
     [['biscuit', 1.05, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.05, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, .87, 0); T.add(g);
       const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
-      const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, -.12, .26); d.userData = {};
+      const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, -.12, .26); MESHY[id].minis.push(d);
       const b = bowlOf(SPOT[id][2], '', g, .3, .262, 0, .3); const p = FOOD[{biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id]]; const f = new THREE.Group(); f.scale.setScalar(.34); f.position.set(.3, .275, 0); p(f); g.add(f);
       // the open food cabinet in the front of the base, and the name
       box(.36, .17, .012, matOf(0x2a1c12), -.17, .12, .206, g); box(.35, .008, .02, M.wood, -.17, .115, .214, g);
       BOXES.slice(0, 4).forEach((bx, i) => { const w = foodBox(bx[1], -.255 + (i % 2)*.17, .04 + Math.floor(i/2)*.08, .215, .13, g); w.rotation.y = -Math.PI/2; });
       plane(.36, .1, new THREE.MeshBasicMaterial({map:canvasTex(360, 100, (c, w, h) => { c.font = '800 70px Montserrat, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(SPOT[id][3], w/2, h/2, w - 10); }), transparent:true}), .21, .12, .213, 0, g); }); }
+  // Dr. O's own Meshy dogs take the place of the simple ones as soon as they load. Each model is one solid piece, so the head and
+  // tail move by bending it: `neck` is the middle of the collar and the way the neck points, `rump` is the root of the tail, as parts of the dog's height. A phone keeps the light copies.
+  const wearMeshy = (d, m, id) => { const q = MESHY[id], inner = new THREE.Group(), u = {uHead:{value:0}, uTail:{value:0}}; m.updateMatrixWorld(true);
+    m.traverse(o => { if (!o.isMesh) return; const G = o.geometry.clone();
+      ['position', 'normal'].forEach(n => { const a = G.attributes[n], k = a.normalized ? 1/32767 : 1, f = new Float32Array(a.count*3); for (let i = 0; i < a.count; i++){ f[i*3] = a.getX(i)*k; f[i*3 + 1] = a.getY(i)*k; f[i*3 + 2] = a.getZ(i)*k; } G.setAttribute(n, new THREE.BufferAttribute(f, 3)); });
+      G.applyMatrix4(o.matrixWorld); G.rotateY(Math.PI/2 - q.turn*Math.PI/180); G.computeBoundingBox(); const b = G.boundingBox, h = b.max.y - b.min.y; G.translate(-(b.min.x + b.max.x)/2, -b.min.y, -(b.min.z + b.max.z)/2); G.scale(1/h, 1/h, 1/h);
+      const mat = o.material.clone(), v = n => n.map(x => x.toFixed(3)).join(',');
+      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = `uniform float uHead, uTail;
+        float kHead(vec3 p){ return uHead*smoothstep(-.03, .09, dot(p.xy - vec2(${v(q.neck.slice(0, 2))}), vec2(${v(q.neck.slice(2))}))); }
+        float kTail(vec3 p){ return uTail*(1. - smoothstep(${v([q.rump[0] - .1, q.rump[0]])}, p.x))*smoothstep(${v([q.rump[1] - .06, q.rump[1] + .04])}, p.y); }
+        vec3 bend(vec3 n, vec3 p){ float a = kHead(p), t = kTail(p); n.xy = mat2(cos(a), sin(a), -sin(a), cos(a))*n.xy; n.xz = mat2(cos(t), sin(t), -sin(t), cos(t))*n.xz; return n; }
+        ` + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = bend(objectNormal, position);')
+          .replace('#include <begin_vertex>', `vec3 pH = vec3(${v([q.neck[0], q.neck[1], 0])}), pT = vec3(${v([q.rump[0], q.rump[1], 0])}); vec3 transformed = kTail(position) != 0. ? bend(position - pT, position) + pT : bend(position - pH, position) + pH;`); };
+      mat.customProgramCacheKey = () => 'dog-' + id; inner.add(new THREE.Mesh(G, mat)); });
+    d.clear(); inner.scale.setScalar(1.25); d.add(inner); d.userData = {bend:u}; };
+  Object.keys(MESHY).forEach(id => { const N = id[0].toUpperCase() + id.slice(1);
+    loadModel('/store-3d/models/' + N + '_mini_store_v1.glb', m => { [K9.dogs[id], ...MESHY[id].minis].forEach(d => wearMeshy(d, m, id));
+      if (!isTouch) loadModel('/store-3d/models/' + N + (id === 'reggie' ? '_store_v2.glb' : '_store_v1.glb'), f => wearMeshy(K9.dogs[id], f, id)); }); });
   // talking collar on its own stand
   cyl(.3, .36, 1.0, M.deskBlack, 16.8, .5, 4.9); box(.62, .02, .62, M.amberGlow, 16.8, 1.0, 4.9);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(.16, .03, 10, 32), matOf(0x8a2a3a)); collar.position.set(16.8, 1.28, 4.9); scene.add(collar);
@@ -6451,7 +6473,7 @@ function feedGive(food, dog){
   feedDrop(); clearTimeout(feed.timer); voiceHush(); if (feed.act) feed.act.end();
   const b = K9.bowls[dog], d = K9.dogs[dog], bit = K9.make(food); bit.scale.setScalar(1.05); bit.position.y = .04; bit.rotation.y = -.4; b.add(bit);
   const heads = d.userData.hd, base = d.position.y;
-  feed.act = {dog, t:0, d, bit, base, end(){ b.remove(bit); d.position.y = base; d.rotation.z = 0; if (heads){ heads.rotation.z = 0; heads.position.y = .92; } if (d.userData.tail) d.userData.tail.rotation.x = 0; feed.act = null; }};
+  feed.act = {dog, t:0, d, bit, base, end(){ b.remove(bit); d.position.y = base; d.rotation.z = 0; if (heads){ heads.rotation.z = 0; heads.position.y = .92; } if (d.userData.tail) d.userData.tail.rotation.x = 0; if (d.userData.bend) d.userData.bend.uHead.value = d.userData.bend.uTail.value = 0; feed.act = null; }};
   const name = DOGS[dog].name, text = DOG_FOOD[food][dog], m = {who:dog, text, stamp:'fixed', audio:'/.netlify/functions/store-voice?dog=' + dog + '&food=' + food};
   m.draw = () => feedTell(name, text, m); m.draw();
   if (voiceOn){ voiceReady(); voiceSpeak(m); }
@@ -6473,6 +6495,7 @@ window.__feedTick = dt => {
   const a = feed.act; if (!a) return; a.t += dt; const u = a.d.userData, x = a.t;
   if (!reduce){ if (u.tail) u.tail.rotation.x = Math.sin(x*(a.dog === 'reggie' ? 22 : a.dog === 'mochi' ? 7 : 14))*.6;
     if (a.dog === 'reggie') a.d.position.y = a.base + Math.abs(Math.sin(x*7))*.12*Math.max(0, 1 - x/2.4);
+    if (u.bend){ const dip = x > 2.4 && x < 6 ? Math.sin((x - 2.4)/3.6*Math.PI) : 0; u.bend.uHead.value = -dip*.7 + (x < 2.4 ? Math.sin(x*5)*.07 : 0); u.bend.uTail.value = Math.sin(x*(a.dog === 'reggie' ? 22 : a.dog === 'mochi' ? 7 : 14))*.4; }
     if (u.hd){ const dip = x > 2.4 && x < 6 ? Math.sin((x - 2.4)/3.6*Math.PI) : 0; u.hd.rotation.z = -dip*.9 + (x < 2.4 ? Math.sin(x*5)*.08 : 0); u.hd.position.y = .92 - dip*.22; } }
   if (a.bit && x > 3.4) a.bit.scale.setScalar(Math.max(.001, 1.05*(1 - (x - 3.4)/2)));
   if (x > 6.2) a.end();
