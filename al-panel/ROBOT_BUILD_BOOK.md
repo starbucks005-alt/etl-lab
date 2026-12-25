@@ -269,7 +269,9 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Who:** a yellow Labrador, female, the consummate storyteller. She can make a leaf become a saga.
 - **Host body:** Sunraymascota fiberglass dog mannequin.
 - **What makes her different:** tail wag and touch. Idea Dr. O liked, not built: ears that perk up when her name is said.
-- **Status:** planned.
+- **Her move, decided by Dr. O, 2026-12-24: the paw.** One front leg lifts from the shoulder, and she uses it while she tells her stories. To plan for: she stands on three legs while it is up, so her weight has to sit over the other three.
+- **Voice, Dr. O, 2026-12-24:** a southern drawl, and she calls people "sweet pea". She makes a falling leaf a drama.
+- **Status:** planned, full size, one of the next two after Reggie. Nothing drawn yet.
 - **Bench log sections:** The dogs: touch and tail (2026-10-24).
 
 ### Chapter 11. Reggie
@@ -291,7 +293,9 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Who:** a French bulldog, male, the small one. A dog of few words: "hi."
 - **Host body:** Sunraymascota fiberglass dog mannequin.
 - **What makes him different:** tail wag and touch. Idea Dr. O liked, not built: a heartbeat or purr felt through the body when he is held.
-- **Status:** planned.
+- **His move, Dr. O, 2026-12-24:** his second servo drops both back legs, so he sits. To plan for: the servo has to lift his back end when he stands again, and the hip gaps can pinch fingers.
+- **Voice, Dr. O, 2026-12-24:** a British accent. A grunt, or a word or two if you are lucky. He loves old pizza, trash cans and balls.
+- **Status:** planned, full size, one of the next two after Reggie. Nothing drawn yet.
 - **Bench log sections:** The dogs: touch and tail (2026-10-24).
 
 ### Chapter 13. Lumvivo (the Holopod)
