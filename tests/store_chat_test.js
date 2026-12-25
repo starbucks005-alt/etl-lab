@@ -50,6 +50,18 @@ const ev = (over) => Object.assign({
   assert.strictEqual(spy[0].messages[spy[0].messages.length - 1].content, 'what is lumvivo');
   assert(spy[0].max_tokens <= 300);
 
+  // each dog answers as itself, says it is a robot dog, and carries the safety lines; an unknown name still gets Tansy
+  for (const [who, mark] of [['biscuit', 'sweet pea'], ['reggie', 'people whisperer'], ['mochi', 'British accent']]) {
+    const sp = [];
+    r = await handler(ev({ body: JSON.stringify({ message: 'hi', vid: 'd', persona: who }) }), {}, { store: memoryStore(), client: fakeClient('hi', sp) });
+    assert.strictEqual(r.statusCode, 200);
+    const sys = sp[0].system;
+    assert(sys.startsWith('You are ' + who[0].toUpperCase() + who.slice(1)), who + ' is itself');
+    [mark, 'robot dog, and proud of it', '988', 'they need a vet', 'Dr. Terry Oroszi, one person'].forEach((x) => assert(sys.includes(x), who + ': ' + x));
+    assert(!/[\u2010-\u2015]/.test(sys) && !/plainly/i.test(sys), who + ' wording');
+  }
+  { const sp = []; await handler(ev({ body: JSON.stringify({ message: 'hi', vid: 'd', persona: 'constructor' }) }), {}, { store: memoryStore(), client: fakeClient('hi', sp) }); assert(sp[0].system.startsWith('You are Tansy')); }
+
   // visitor limit
   const st = memoryStore();
   for (let i = 0; i < 20; i++) {

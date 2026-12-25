@@ -115,6 +115,32 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #tedBio details p{margin:6px 0;line-height:1.45}
 #tedBio details[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
 #tedStand{background:transparent;color:var(--muted);border:1px solid rgba(244,235,221,.3)}
+/* talking with the dogs (Dr. O, 2026-12-25): the same panel as Fireside with Ted */
+#dogChat{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 24px));z-index:9;display:none;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#dogScene{position:fixed;inset:0;z-index:8;display:none;overflow:hidden;background:#0e0a07}
+#dogScene::before{content:'';position:absolute;inset:-40px;background:url(/images/etl-robots/robot-dogs-group-v2.jpg) center/cover;filter:blur(24px) brightness(.5)}
+#dogScene::after{content:'';position:absolute;inset:0;background:url(/images/etl-robots/robot-dogs-group-v2.jpg) center top/contain no-repeat}
+@media (max-aspect-ratio:1/1){#dogChat{max-height:calc(100% - 66vw - 24px);overflow-y:auto}}
+#dogChat .who{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#dogChat .name{font:700 20px Montserrat,Arial,sans-serif;color:var(--gold)}
+#dogLog{max-height:min(38vh,300px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#dogLog p{margin:0;padding:8px 12px;border-radius:12px;font-size:16px;line-height:1.45;max-width:88%}
+#dogLog .dog{background:rgba(240,169,85,.12);border:1px solid rgba(240,169,85,.3);align-self:flex-start}
+#dogLog .me{background:rgba(63,224,208,.12);border:1px solid rgba(63,224,208,.3);align-self:flex-end}
+#dogForm{display:flex;gap:8px}
+#dogIn{flex:1;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#1d140d;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:10px 12px;min-height:44px}
+#dogForm button,#dogLeave{font:600 15px Montserrat,Arial,sans-serif;border:0;border-radius:999px;padding:10px 16px;min-height:44px}
+#dogForm button{background:var(--gold);color:#1a1206}
+#dogLeave{background:transparent;color:var(--muted);border:1px solid rgba(244,235,221,.3)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  #dogScene::after{right:calc(clamp(380px,100vw - 860px,460px) + 36px);background-position:center}
+  #dogChat{left:auto;right:24px;top:50%;bottom:auto;transform:translateY(-50%);width:min(460px,calc(100% - 860px));min-width:380px;max-height:calc(100% - 32px);overflow-y:auto}
+  #dogLog{max-height:40vh}
+}
+#dogPick{display:flex;gap:8px;margin-bottom:10px}#dogPick button{flex:1;font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 6px;min-height:44px;cursor:pointer}
+#dogPick button[aria-pressed="true"]{background:var(--gold);color:#1a1206}
+#dogHear{font:600 14px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:10px}
+#dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
 .touch #cross{display:none}
 
@@ -204,6 +230,12 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <form id="tedAsk"><p id="tedAskMsg"></p><div class="row"><input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required></div>
     <textarea name="notes" rows="2" maxlength="3000" placeholder="Anything we should know? For a rental: the date and where" aria-label="Anything we should know"></textarea>
     <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">Send request</button></form></div>
+<div id="dogScene" aria-hidden="true"></div>
+<div id="dogChat" role="dialog" aria-label="Talk with the dogs"><div class="who"><span class="name" id="dogName">Reggie</span><button id="dogLeave">Leave the dogs</button></div>
+  <div id="dogPick" role="group" aria-label="Pick a dog to talk with"><button type="button" data-dog="biscuit">Biscuit</button><button type="button" data-dog="reggie">Reggie</button><button type="button" data-dog="mochi">Mochi</button></div>
+  <button type="button" id="dogHear" aria-pressed="false"></button><details id="dogWords"><summary></summary><div></div></details><audio id="dogAudio" preload="none"></audio>
+  <div id="dogLog" aria-live="polite"></div>
+  <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form></div>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
 
@@ -5986,9 +6018,9 @@ const spots = [
   {id:'ted', x:12.4, z:-8.2, r:2.0, label:'Sit with Ted by the fire'},
   {id:'tedChair', x:TED_CHAIR.x, z:TED_CHAIR.z + 1.5, r:1.3, label:'Sit in the chair'},
   {id:'twins', x:TEA.x, z:TEA.z + 1.9, r:1.4, label:'Join the twins for tea'},
-  {id:'biscuit', x:14.4, z:-2.2, r:1.0, label:'Meet Biscuit'},
-  {id:'reggie', x:14.4, z:0, r:1.0, label:'Meet Reggie'},
-  {id:'mochi', x:14.4, z:2.2, r:1.0, label:'Meet Mochi'},
+  {id:'biscuit', x:14.4, z:-2.2, r:1.0, label:'Talk with Biscuit'},
+  {id:'reggie', x:14.4, z:0, r:1.0, label:'Talk with Reggie'},
+  {id:'mochi', x:14.4, z:2.2, r:1.0, label:'Talk with Mochi'},
   {id:'k9', x:19.6, z:-.3, r:1.4, label:'Throw the ball for the dogs'},
   {id:'collar', x:16.6, z:4.4, r:.9, label:'Try the talking collar'},
   {id:'lumvivo', x:-8.3, z:.5, r:1.1, label:'Look at the Princess LumVivo'},
@@ -6070,9 +6102,6 @@ const RTALK = {
       ['Tell me a joke', () => say('Why did the robot go on vacation? It needed to recharge its batteries!', [leave])],
       ['Birthday photos', () => say('Birthday kids sit right between us for the picture. In the store, we’ll say cheese with you.', [leave])],
       ['Where are the princesses?', () => say('Right next to us, under the pink turrets. That’s Everly Castle.', [leave])], leave]); },
-  biscuit: (nm, role) => { nm.textContent = 'Biscuit'; role.textContent = 'The storyteller'; say('I’m Biscuit. Sit down a minute, I’ve got a story for you.', [leave]); },
-  reggie: (nm, role) => { nm.textContent = 'Reggie'; role.textContent = 'The personality'; say('Hi! I’m Reggie. I’m the one with all the personality.', [leave]); },
-  mochi: (nm, role) => { nm.textContent = 'Mochi'; role.textContent = 'A dog of few words'; say('Mochi.', [leave]); },
   collar: (nm, role) => { nm.textContent = 'Talking collar'; role.textContent = 'Pick a voice';
     const phrase = v => say('Now pick a phrase.', ['Hi, hi, hi, I’m Cupcake. I’m a city dog.', 'Can I sniff that?', 'I’m a good dog. The best one.'].map(p => [p, () =>
       say(`Your dog stops on a walk, or someone pets them. In a ${v.toLowerCase()} voice, the collar says: “${p}”`, [['Try another', () => RTALK.collar(nm, role)], leave])]).concat([leave]));
@@ -6083,6 +6112,7 @@ const RTALK = {
     say('The white Everly Castle companion box, with its small gold castle and pink light strip.', [leave]); },
   k9: (nm, role) => { nm.textContent = 'K9 Command Center'; role.textContent = 'Biscuit, Reggie and Mochi';
     say('Throw the virtual ball, give the dogs a voice command, or teach one a trick.', [
+      ['Talk with the dogs', () => { closeTalk(); meetDog('reggie'); }],
       ['Throw the ball', () => { window.__k9throw = 1; say('Off it goes! Reggie’s after it.', [leave]); }],
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
@@ -6133,6 +6163,8 @@ function openTalk(spot){
   const nm = document.querySelector('#talk .name'), role = document.querySelector('#talk .role'), dot = document.querySelector('#talk .dot');
   if (spot.id === 'tedChair' || spot.id === 'ted'){   // Dr. O, 2026-12-21: both go straight to Fireside with Ted
     talking = false; talkSpot = null; $('talk').style.display = 'none'; sitWithTed(); return; }
+  if (DOGS[spot.id]){   // Dr. O, 2026-12-25: "in the way we can talk to Ted, we can do the same for the dogs"
+    talking = false; talkSpot = null; $('talk').style.display = 'none'; meetDog(spot.id); return; }
   if (RTALK[spot.id]){ dot.style.display = 'none'; RTALK[spot.id](nm, role); return; }
   if (spot.id === 'elle'){
     nm.textContent = 'Elle'; role.textContent = 'Astra-9 Lite · front desk'; dot.style.display = '';
@@ -6204,6 +6236,60 @@ $('tedForm').onsubmit = async e => {
     if (d.reply){ tedHistory.push({role:'user', text:msg}, {role:'assistant', text:d.reply}); }
   } catch (err) { reply = 'Sorry, I lost my train of thought there. Say that one more time?'; }
   wait.textContent = reply; inp.disabled = false; $('tedLog').scrollTop = 1e6; if (!isTouch) inp.focus();
+};
+
+/* ---------- talking with the dogs (Dr. O, 2026-12-25). Same as Ted: store-chat.js, persona 'biscuit', 'reggie' or 'mochi'. The words
+   always show. Hear plays the clip already on the robots page, and the clip's words are under it. ---------- */
+const DOGS = {
+  biscuit: {name:'Biscuit', her:'her', src:'/audio/robots/biscuit-voice_v1.mp3', hi:'Come on in, sweet pea. I\u2019m Biscuit. A leaf fell this morning and I have not recovered. What do they call you?',
+    words:['Come on in, sweet pea. I\u2019m Biscuit. Now, let me tell this proper. It was a beautiful afternoon. The clouds were drifting, the birds were singing, and that smell had a HISTORY.', 'And then, the leaf. I mean, it was just a leaf... but really, when is a leaf just a leaf?'],
+    limit:'Sweet pea, I have told every story I had today. Come back tomorrow, there will be a new leaf.', lost:'Well now, I lost my place in the story. Say that again for me, sweet pea?'},
+  reggie: {name:'Reggie', her:'his', src:'/audio/robots/reggie-voice_v1.mp3', hi:'HI HI HI! You\u2019re here! Best part of my day is seeing YOU! I\u2019m Reggie! What\u2019s your name?',
+    words:['Oh! OH. You\u2019re here. Hi. HI. Seeing you will be the highlight of my day. It is genuinely competing with several other best things that happened today.', 'Okay, okay, okay. I DID NOT FALL. I strategically descended.', 'I am a people whisperer, not a dog whisperer. I have read every dog book in the house, and I watch the trainer on television when my humans are not looking. So ask me ANYTHING, and I do mean ANYTHING to better understand your dog, and to help your dog understand you.', 'Or we can talk about Duke, the neighbor dog that keeps doing his business in MY yard, or the mailman. Period. No explanation needed, he\u2019s a mailman.'],
+    limit:'That was the BEST talk! I have to nap now. Come back tomorrow! TOMORROW! I\u2019ll be right here!', lost:'Wait, wait, there was a noise! Okay! Say that again!'},
+  mochi: {name:'Mochi', her:'his', src:'/audio/robots/mochi-voice_v1.mp3', hi:'Hi.',
+    words:['I\u2019m Mochi. Why talk when you can eat, chase a ball, and hang out with friends?', 'Trash can.', 'Pizza crust.', 'Good day.'],
+    limit:'Done. Tomorrow.', lost:'Hm? Again.'},
+};
+const dogTalk = {biscuit:{log:[], history:[]}, reggie:{log:[], history:[]}, mochi:{log:[], history:[]}};
+let dogNow = 'reggie', dogOpen = false, dogBusy = false;
+function dogDraw(){ const box = $('dogLog'); box.innerHTML = '';
+  dogTalk[dogNow].log.forEach(m => { const p = document.createElement('p'); p.className = m.who; p.textContent = m.text; box.appendChild(p); }); box.scrollTop = 1e6; }
+function pickDog(id){
+  dogNow = id; const d = DOGS[id], a = $('dogAudio'); a.pause(); a.src = d.src;
+  $('dogName').textContent = d.name; $('dogIn').placeholder = 'Say something to ' + d.name; $('dogIn').setAttribute('aria-label', 'Say something to ' + d.name);
+  document.querySelectorAll('#dogPick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dog === id));
+  $('dogHear').hidden = false; dogMark(false);
+  const w = $('dogWords'); w.open = false; w.querySelector('summary').textContent = 'What ' + d.name + ' says in it'; w.querySelector('div').innerHTML = d.words.map(x => '<p>' + x + '</p>').join('');
+  if (!dogTalk[id].log.length) dogTalk[id].log.push({who:'dog', text:d.hi});
+  dogDraw(); if (!isTouch) setTimeout(() => $('dogIn').focus(), 50);
+}
+function dogMark(on){ $('dogHear').setAttribute('aria-pressed', on); $('dogHear').innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Hear ' + DOGS[dogNow].name + ', in ' + DOGS[dogNow].her + ' own voice'; }
+function meetDog(id){
+  if (seated) return;
+  seated = dogOpen = true; player.vx = player.vz = 0; if (document.pointerLockElement) document.exitPointerLock();
+  $('act').style.display = 'none'; $('pad').style.visibility = 'hidden'; $('dogChat').style.display = 'block'; $('dogScene').style.display = 'block'; document.body.classList.add('seated');
+  pickDog(id);
+}
+$('dogLeave').onclick = () => {
+  if (!dogOpen) return;
+  seated = dogOpen = false; $('dogAudio').pause(); $('dogChat').style.display = 'none'; $('dogScene').style.display = 'none'; document.body.classList.remove('seated'); $('pad').style.visibility = '';
+};
+document.querySelectorAll('#dogPick button').forEach(b => b.onclick = () => pickDog(b.dataset.dog));
+{ const a = $('dogAudio'); $('dogHear').onclick = () => { if (a.paused){ $('dogWords').open = true; a.play().catch(() => {}); } else a.pause(); };
+  a.onplay = () => dogMark(true); a.onpause = a.onended = () => dogMark(false); a.onerror = () => { $('dogHear').hidden = true; }; }
+$('dogForm').onsubmit = async e => {
+  e.preventDefault(); if (dogBusy) return;
+  const id = dogNow, d = DOGS[id], t = dogTalk[id], msg = $('dogIn').value.trim(); if (!msg) return;   // the answer belongs to the dog it was said to
+  $('dogIn').value = ''; const wait = {who:'dog', text:'\u2026'}; t.log.push({who:'me', text:msg}, wait); dogDraw(); dogBusy = true;
+  let reply = d.lost;
+  try {
+    const r = await fetch('/.netlify/functions/store-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona:id, message:msg, history:t.history.slice(-10), vid:tedVid})});
+    const j = await r.json().catch(() => ({}));
+    reply = j.reply || (j.limit ? d.limit : d.lost);
+    if (j.reply) t.history.push({role:'user', text:msg}, {role:'assistant', text:j.reply});
+  } catch (err) {}
+  wait.text = reply; dogBusy = false; if (dogNow === id) dogDraw(); if (dogOpen && !isTouch) $('dogIn').focus();
 };
 
 function closeTalk(){

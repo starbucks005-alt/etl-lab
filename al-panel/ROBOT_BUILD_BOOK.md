@@ -300,6 +300,8 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Left to print (Dr. O's folder screenshot, 2026-12-24), in the order of the file numbers:** `1_Reggie_body_ring_J1_front_middle_v6`, `2_Reggie_body_ring_J2_middle_rear_v6`, `3_Reggie_body_ring_legs_all_four_v6`, `4_Reggie_body_torso_3_rear_black_inside_v5`, `7_Reggie_body_torso_1_front_heart_door_black_inside_v9` (all .3mf; v9 took the place of the v5 front on 2026-12-25, see the heart hatch above). There is no 5 or 6 in the main folder. Old and finished files are in its `archive` and `printed` folders, whose contents were not seen.
 - **Bench log sections:** The dogs: touch and tail (2026-10-24).
 
+- **Talking with the dogs in the 3D store (Dr. O's idea, 2026-12-25: "in the way we can talk to Ted, we can do the same for the dogs"):** walk up to Biscuit, Reggie or Mochi in the K9 Command Center and type to them, the way Ted works. Each answers in character and the words show on the screen. Who they are is in `netlify/functions/store-chat.js` (`DOG_SELF`), taken from Dr. O's notes of 2026-12-24 and their words on the robots page. The Good Company versions list other breeds (Biscuit a golden retriever, Mochi an English bulldog), so those were not used. The play area with the hurdles is out of the store, also Dr. O, 2026-12-25.
+
 ### Chapter 12. Mochi
 
 - **Who:** a French bulldog, male, the small one. A dog of few words: "hi."
