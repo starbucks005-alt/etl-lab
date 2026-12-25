@@ -379,3 +379,33 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **A spare choice, not ordered:** Waveshare Barcode Scanner Module (D), 3.3V, $24.99 on Waveshare's own page. Light is blue when ready and green when it reads. Waveshare lists two cables in the package, one with a header and one without. Its size is not known, so the hole may differ.
 - **Where it goes, Dr. O, 2026-12-25:** on the front of the ankle, just above the toes, on one front leg, the same on all three dogs. Reggie's leg is about 46 mm wide there.
 - **Not worked out yet:** which front leg, how the wires run up the leg, the code on each box, and the pantry itself.
+
+### Robot food: Dr. O's plan (from Dr. O's document of 2026-12-25)
+
+Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
+
+**Rule for every dog: no purchase pressure.** A dog may only ask for food marked Owned in its pantry. It never asks anyone to buy, never sounds let down about something missing, never mentions a collection the household does not own, never repeats a request for something that is not available, and never uses affection to get someone to spend. Asked about a food that is not owned, it answers neutrally. This goes in every dog's prompt and gets a test when the pantry is built.
+
+**The pantry keeps three states for each food**
+
+- **Owned:** scanned when bought. Keeps the name, collection, season and the dog's own preference.
+- **Served:** scanned again when it goes in the bowl. The dog answers in its own voice.
+- **Stored:** owned, and back in its box.
+
+**Favorites:** Reggie, birthday cake and pizza. Biscuit, biscuits and gravy. Mochi, pizza and burgers.
+
+**Boxes drawn in the concept pictures:** Biscuits & Gravy, Birthday Cake, Pumpkin Patch, Pizza Party, Burger Bites, Chicken & Waffles, Sunday Brunch, Sweet Potato Pie, Treat Time Tacos.
+
+**Everyday line:** Robo Crunch (classic kibble), Byte-Sized Bites (training treats), Mystery Meat (Reggie's signature food), Biscuit's Breakfast, Mochi Munchies, Pup Pops (frozen treats), Sunday Supper, Birthday Bites.
+
+**Collections:** Everyday Crunch, Valentine's Sweethearts, Lucky Pup, Easter Bunny Bites, Summer Scoops, Pumpkin Patch, Halloween Boo Bites, Thanksgiving Feast, Christmas Cookie Crunch, Birthday Party Mix.
+
+**Pizza Party, what the dogs say (Dr. O's script)**
+
+- Reggie: "PIZZA?! OH WOW! OH WOW! I LOVE PIZZA! YOU PICKED PIZZA! YOU'RE MY NEW BEST FRIEND!"
+- Mochi, British accent: "Pizza." Pause. "Excellent."
+- Biscuit, Southern drawl: "Pizza? Oh, heavens, sugar. I couldn't possibly!" Pause. "Although... if nobody's watching..." Whispers. "Just a little corner piece. And we shall never speak of this again."
+
+**More ideas in the document:** the bowl senses what is in it; reactions that change from the first time to the third time to "we haven't had this in weeks"; a second scan within 30 seconds makes a combo meal; food inserts that swap in one bowl (v2 already works this way); rare surprises for a certain dog, food and day.
+
+**Not decided:** whether dogs in one house share a preference list; how Biscuit knows which bow is on; codes or tap tags. The reader on order reads codes, its light is white when on and green when it reads, and the document asks for blue.
