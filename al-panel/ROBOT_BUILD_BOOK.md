@@ -316,22 +316,30 @@ Not yet done when this was written: the final film height, and fitting the carri
 
 ### Word bowls and pretend dinners (Dr. O, 2026-12-24)
 
-- **What it is:** a display dog bowl with a word round the front in raised letters that look like LEDs, and a pretend dinner molded to sit in it. Dr. O's idea and design decisions.
-- **Decoration only. Not for real food or water.** Those words are cut into the underside of every bowl.
+- **What it is:** a display dog bowl with a word round the front in raised white letters that look like LEDs, and a pretend dinner molded to sit in it. Dr. O's idea and design decisions.
+- **Decoration only. Not for real food or water. Not a pet toy.** The warning is in white on the floor of the well, where it shows when the dinner is lifted out. It is also cut under every bowl and under every dinner.
 - **Sold separately from the robots.** Dr. O's decision. A bowl needs no robot and no part of one.
-- **The word is a setting.** Any name, day, meal or short phrase of up to 12 letters, numbers and spaces. The bowl, rim and letter colors and the size are settings too, and one size number scales the bowl and its food together. The names (REGGIE, BISCUIT, MOCHI) and the seven days are the first ones, not the whole list.
+- **The word is a setting.** Any name, day, meal or short phrase of up to 12 letters, numbers and spaces. The bowl, rim and letter colors and the size are settings too. The names (REGGIE, BISCUIT, MOCHI) and the seven days are the first ones, not the whole list.
+- **Size is 1 to 1.25, never smaller.** One number scales the bowl and its food together, and the pretend ball has to stay at least 50 mm across to keep it well clear of choking size.
 - **Any dinner goes in any bowl.** All bowls are one size, so a customer can mix them.
-- **The first dinners:** pizza and ball; trash can treat (an empty can marked MYSTERY MEAT and a crumpled wrapper); biscuit and leaf. Each has a bed of kibble molded to the bowl, with a pocket for each treat.
-- **Status: drawn, not printed, not test fitted.** Print one bowl and one dinner before making more. No safety check for children has been done yet, and pieces that will be sold need one.
+- **The first dinners:** pizza and ball; trash can treat (an empty can marked MYSTERY MEAT and a crumpled wrapper); biscuit and leaf. Each has a bed of kibble molded to the bowl.
+- **Status: v2 is drawn, not printed, not test fitted.** Print one bowl and one dinner before making more.
 
-**Size:** 190 mm across the bottom, 56 mm tall. The bowls do not nest, so they pack side by side or one on top of another with something between them.
+**DO NOT PRINT v1.** `word_bowls_v1` and `pretend_food_v1` are kept only as a record. In v1 the middles of letters like O, D and A sat on thin necks and could snap off in choking size pieces, the piece that held the letters in had too small a catch, and the treats were only glued.
 
-**Print files** (Snapmaker U1, supports off): `3D_printer_files/3mf/word_bowls_v1` and `3D_printer_files/3mf/pretend_food_v1`. The files do not carry the filament choice, so set the filaments in Orca in this order:
+**What v2 changed**
+
+- The letters are part of the bowl. The wall behind them is solid, 3 mm thick, and each letter is wider inside the wall than at the front, so it is locked in as well as fused. There is no separate letter strip, no keeper, no pins to snip and nothing to put together.
+- Each treat sits on pegs as well as glue.
+- The food has 4 walls and 20% infill, in place of 2 walls and 8%.
+
+**Size:** 190 mm across the bottom, 56 mm tall. The bowls do not nest.
+
+**Print files** (Snapmaker U1): `3D_printer_files/3mf/word_bowls_v2`, one plate for each bowl, and `3D_printer_files/3mf/pretend_food_v2`, three plates for each dinner. The files carry 4 walls and 20% infill; do not go lower. Keep supports off in Orca. The files do not carry the filament choice, so set the filaments in this order. All of it is PLA.
 
 | File | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Bowl, PLA plate | bowl and keeper | rim | | |
-| Bowl, PETG plate | white translucent PETG letters | | | |
+| Every bowl | bowl | rim | white (letters and warning) | |
 | Food, plate 1, kibble bed | mocha brown | caramel | burgundy | |
 | Pizza, plate 2 | green | orange-gold | caramel | burgundy |
 | Ball, plate 3 | green | ivory | | |
@@ -340,19 +348,19 @@ Not yet done when this was written: the final film height, and fitting the carri
 | Biscuit, plate 2 | ivory | caramel | orange-gold | |
 | Leaf, plate 3 | burgundy | orange-gold | | |
 
-WEDNESDAY has three plates, because its keeper is too long to share the bowl's plate.
+**Filament, estimated from the drawing, before purge waste:** each bowl 219 to 223 g. Pizza and ball 250 g, trash can treat 309 g, biscuit and leaf 288 g.
 
-**Filament, estimated from the drawing, before purge waste:** each bowl 169 to 174 g of PLA and 14 to 27 g of PETG. Pizza and ball 153 g, trash can treat 195 g, biscuit and leaf 189 g, all PLA.
+**Putting a dinner together (no soldering):**
 
-**Putting a bowl together (no soldering, no glue, no screws):**
+1. Dry fit each treat on its pegs. It should sit all the way down.
+2. Mix a two part clear epoxy for plastic, such as J-B Weld ClearWeld.
+3. Put epoxy on the pegs, in the holes and over the pocket, and press the treat down.
+4. Glue the leaf onto the biscuit the same way.
+5. Let it cure for as long as the package says before anybody handles it.
+6. Pull on each treat by hand. If one moves, the dinner is not finished.
 
-1. Snip out the thin pins that cross the letter slots, where there are any. They only hold the wall up while it prints.
-2. Bend the letter strip gently at its thin folds and push the letters out through the slots from inside.
-3. Push the curved keeper up from underneath, behind the letters, until it passes the small bead.
-4. If a light is wanted, a plug-in USB light strip up to 10 mm wide goes in the keeper first, with its cord out through the notch at the back. The bowl is finished without one.
+**Lights:** the bowl is shown and sold unlit. Any light added later needs its own safety check, and would be one strip of 1 W or less, cut to the word, never coiled up, and kept away from pets and small children.
 
-**Putting a dinner together:** glue each treat into its pocket in the kibble bed, so nothing is loose. Then the whole dinner drops in and comes out as one piece.
+**To look at on the first print:** the undersides of the letters, the wrapper and the kibble, which print with no supports; whether the letters are well fused to the wall; and how the treats fit on their pegs.
 
-**To look at on the first print:** the undersides of the wrapper and the kibble, which have a few small flat spots with no supports; whether the keeper holds, since its click is only about 0.3 mm; and whether the letter folds bend without cracking.
-
-**To make another word:** `3D_printer_files/scripts/word_bowls_v1/make_word_bowl.py` writes the design files for it, and `make_food.py` shapes the food.
+**To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
