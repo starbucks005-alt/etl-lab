@@ -383,6 +383,7 @@ Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this i
 - **Inside the base:** the same round board the Wizarding Orb uses (58 mm across, about 49 mm tall with its feet).
 - **Moving part:** one mini servo for the head, nothing else.
 - **On the base:** the dog's name on the front, and a dog bowl beside the dog.
+- **Cabinet in the base:** holds each dog's mini foods and dog toys (Dr. O). Room by arithmetic, not drawn: in a box 9 1/2 x 4 x 2 1/2 in, the round board takes about 3 in at one end and leaves a cabinet about 5 1/2 in wide, 3 1/2 in deep and 2 in tall. The name can go on its door. At Reggie's mini size the dinners would be about 1 1/2 in across. The mini foods and toys are a choking hazard for small children, so these are display pieces and the door has to stay shut. A wall keeps the board and wires apart from the cabinet.
 - **Finish:** copper vein for Reggie, gunmetal for Biscuit, silver for Mochi. The orb's own box is shiny black with copper silk waves running through it, printed in one go.
 
 **Sizes, measured from Dr. O's model files, 2026-12-25 (height x length x width):** Reggie 640 x 893 x 272 mm (25.2 x 35.2 x 10.7 in), to the tip of the ear and with the tail. Mochi's file `MOCHI.stl` is set at 400 x 423 x 271 mm (15.7 x 16.6 x 10.7 in). Biscuit's files are only 50 mm tall previews, so her full size is not set. The mannequin listings, no longer the plan for Reggie, were 51.3, 48.9 and 70 cm tall.
