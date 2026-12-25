@@ -98,6 +98,7 @@ Boxes were read from their labels. Open spools were judged by color in the photo
 - **On the printer:** white and orange-gold on the left side, black (slot 3) and pink (slot 4) on the right side.
 - **Open on the shelves:** copper silk (ELEGOO Silk PLA Copper), burgundy or plum, tan, cream, brown (partly used), green, clear, black (two), and one dark spool in a plastic bag.
 - Only one copper silk spool is in the photos.
+- **On order (Dr. O's Amazon screenshots, 2026-12-24), not here yet:** Polymaker PLA Pro Metallic Gold (arriving Monday), DEEPLEE PLA+ 2.0 Blue-Grey, PlastKyro Silk Gun Metal Gray PLA, ELEGOO PLA Metal Bronze, Colourbing Wood PLA+ (black in the picture). One spool of each is assumed; the screenshots do not show quantities.
 
 ### 1.5 Clothes: an ETL uniform (draft, Dr. O, 2026-11-12)
 
@@ -273,7 +274,10 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Who:** a beagle, super hyped and very happy to see humans. "HI HI HI... BEST part of my day is seeing YOU!!!"
 - **Host body:** Sunraymascota fiberglass dog mannequin.
 - **What makes him different:** tail wag and touch. Idea Dr. O liked, not built: an air quality chip so he sniffs the air and reports on it.
-- **Status:** planned.
+- **Status, 2026-12-24: being printed.** Dr. O's own design, modeled on the real Reggie (black and tan, one ear up and one down) and printed in his colors. It takes the place of the mannequin body above. His head is printed. The body pieces still to print are in `Desktop\DESKTOP\Reggie_body_pieces_v2` on Dr. O's computer. They are not in this repository.
+- **Decided in earlier sessions (from those sessions' notes, 2026-12-09 to 12-16):** the servos run on 4 AA NiMH cells in a holder with a switch and a 3 A inline fuse, and the head board keeps its own battery; the hatch moved from the back to the belly; a speaker grille on the chest about 100 mm below the chin; a soft foam collar over the neck gap; the head turns and the tail wags.
+- **Open, from the same notes:** the gap in the chin, the on/off switch, the charge port opening, a check of the pieces in the slicer, a test fit, the voice, neck and tail tested together, and battery safety around children. He is the prototype and Dr. O has said he is not ready to go to anyone.
+- **Old pieces in the folder:** the notes name more than one middle torso and a back hatch from before the hatch moved to the belly. Check which files are current before printing.
 - **Bench log sections:** The dogs: touch and tail (2026-10-24).
 
 ### Chapter 12. Mochi
