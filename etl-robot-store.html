@@ -3908,9 +3908,10 @@ function canvasTex(w, h, draw, repeat){
   return t;
 }
 function rand(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
-function tracked(g, text, x, y, track){   // centred text with letter spacing
+function tracked(g, text, x, y, track, max){   // centred text with letter spacing; a line wider than max shrinks to fit, so no sign loses its ends
   const widths = [...text].map(ch => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + track*(text.length - 1);
+  if (max && total > max){ const k = max/total; g.save(); g.translate(x, y); g.scale(k, k); tracked(g, text, 0, 0, track); g.restore(); return; }
   let cx = x - total/2; const al = g.textAlign; g.textAlign = 'left';
   [...text].forEach((ch, i) => { g.fillText(ch, cx, y); cx += widths[i] + track; });
   g.textAlign = al;
@@ -3972,11 +3973,11 @@ function haloText(lines, w, h, opts = {}){
       g.font = `${l.weight || 800} ${l.size}px Montserrat, Arial, sans-serif`;
       if (opts.lit){
         g.shadowColor = '#ff9a3c'; g.shadowBlur = l.size*.35; g.fillStyle = l.color || '#ffd49a';
-        tracked(g, l.text, w/2, y, l.track || 0); tracked(g, l.text, w/2, y, l.track || 0);
+        tracked(g, l.text, w/2, y, l.track || 0, w - l.size*.5); tracked(g, l.text, w/2, y, l.track || 0, w - l.size*.5);
       } else {
         g.shadowColor = '#ffae55'; g.shadowBlur = l.size*.45; g.fillStyle = '#ffb35c';
-        for (let k = 0; k < 3; k++) tracked(g, l.text, w/2, y, l.track || 0);
-        g.shadowBlur = 0; g.fillStyle = l.color || '#1d1712'; tracked(g, l.text, w/2, y, l.track || 0);
+        for (let k = 0; k < 3; k++) tracked(g, l.text, w/2, y, l.track || 0, w - l.size*.5);
+        g.shadowBlur = 0; g.fillStyle = l.color || '#1d1712'; tracked(g, l.text, w/2, y, l.track || 0, w - l.size*.5);
       }
       g.shadowBlur = 0; y += l.size*.55;
     });
@@ -4012,7 +4013,7 @@ function panelTex(lines, w, h, bg = '#14100c'){
     g.strokeStyle = 'rgba(255,176,90,.55)'; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const total = lines.reduce((s, l) => s + l.size*1.35, 0); let y = h/2 - total/2;
-    lines.forEach(l => { y += l.size*.675; g.font = `${l.weight || 600} ${l.size}px ${l.font || 'Montserrat, Arial, sans-serif'}`; g.fillStyle = l.color || '#f3e7d6'; if (l.glow){ g.shadowColor = '#ff9a3c'; g.shadowBlur = l.glow; } tracked(g, l.text, w/2, y, l.track || 0); g.shadowBlur = 0; y += l.size*.675; });
+    lines.forEach(l => { y += l.size*.675; g.font = `${l.weight || 600} ${l.size}px ${l.font || 'Montserrat, Arial, sans-serif'}`; g.fillStyle = l.color || '#f3e7d6'; if (l.glow){ g.shadowColor = '#ff9a3c'; g.shadowBlur = l.glow; } tracked(g, l.text, w/2, y, l.track || 0, w - 44); g.shadowBlur = 0; y += l.size*.675; });
   });
 }
 
@@ -4967,23 +4968,11 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   signPlane(1.0, .5, [{text:'TALKING COLLAR', size:30, weight:700, color:'#ffd49a', track:3}, {text:'Pick a voice and phrases', size:22, weight:500}], 15.97, .75, 4.4, Math.PI/2, '#120d0a');
   solids.push({x:15.6, z:4.4, r:.42});
   rLight(0xffb060, 1.0, 9, 14, 4.6, 0);
-  // obstacle course in front of the dogs: weave cones, two hurdles, a tunnel and an A-frame ramp, on a green turf mat
-  const turf = new THREE.MeshStandardMaterial({color:0x3f6b3a, roughness:.95});
-  box(4.6, .02, 6.0, turf, 16.9, .01, -.3);
-  const orange = matOf(0xff7a1e), white = RM.white, blueM = matOf(0x2d6fd0);
-  [-2.8, -2.0, -1.2, -.4].forEach((z, i) => { cone(.09, .32, orange, 15.4 + (i % 2)*.35, .16, z); });
-  [[16.6, -2.3], [16.6, -.9]].forEach(([x, z]) => { [-1, 1].forEach(s => cyl(.025, .025, .55, white, x, .275, z + s*.42)); cyl(.018, .018, .84, blueM, x, .42, z).rotation.x = Math.PI/2; });
-  { const tun = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, 1.6, 20, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({color:0xd03a3a, roughness:.7, side:THREE.DoubleSide}));
-    tun.rotation.set(0, 0, Math.PI/2); tun.position.set(17.9, 0, .6); scene.add(tun); }
-  { const ramp = new THREE.Group(); ramp.position.set(17.6, 0, 2.0); scene.add(ramp);
-    [-1, 1].forEach(s => { const r = box(1.1, .04, .6, matOf(0xe8c34a), s*.48, .32, 0, ramp); r.rotation.z = -s*.6; }); }
-  solids.push({x:16.9, z:-.3, w:2.3, d:3.0});
   // the virtual ball: a light-blue hologram ball that visitors "throw" for the dogs
   { const ball = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), RM.holo2); ball.position.set(15, .6, 0); scene.add(ball); window.__k9ball = ball; }
-  // what you can do here, and the hourly demos
+  // what you can do here (the obstacle course came out, Dr. O, 2026-12-25: "the play area doesn't do anything")
   signPlane(1.5, 1.35, [{text:'K9 COMMAND CENTER', size:34, weight:700, color:'#ffd49a', track:3, glow:8}, {text:' ', size:10},
-    {text:'Throw a virtual ball', size:28, weight:500}, {text:'Give voice commands', size:28, weight:500}, {text:'Teach a trick', size:28, weight:500}, {text:' ', size:10},
-    {text:'Obstacle course demos', size:28, weight:600, color:'#3FE0D0'}, {text:'every hour', size:28, weight:600, color:'#3FE0D0'}], 19.4, 1.45, -3.5, -.75, '#120d0a');
+    {text:'Throw a virtual ball', size:28, weight:500}, {text:'Give voice commands', size:28, weight:500}, {text:'Teach a trick', size:28, weight:500}], 19.4, 1.45, -3.5, -.75, '#120d0a');
   box(.06, .8, .06, M.steel, 19.4, .4, -3.5); solids.push({x:19.4, z:-3.5, r:.35});
 }
 
@@ -6093,7 +6082,7 @@ const RTALK = {
   companion: (nm, role) => { nm.textContent = 'Princess Companion'; role.textContent = 'Everly Castle edition';
     say('The white Everly Castle companion box, with its small gold castle and pink light strip.', [leave]); },
   k9: (nm, role) => { nm.textContent = 'K9 Command Center'; role.textContent = 'Biscuit, Reggie and Mochi';
-    say('Throw the virtual ball, give the dogs a voice command, or teach one a trick. Obstacle course demos run every hour.', [
+    say('Throw the virtual ball, give the dogs a voice command, or teach one a trick.', [
       ['Throw the ball', () => { window.__k9throw = 1; say('Off it goes! Reggie’s after it.', [leave]); }],
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
