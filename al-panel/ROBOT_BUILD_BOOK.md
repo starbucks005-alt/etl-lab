@@ -368,5 +368,6 @@ Not yet done when this was written: the final film height, and fitting the carri
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
 - **What it is:** a code reader goes on the dog's paw. When somebody buys a dinner, the dog scans the box, and the dog keeps a digital pantry of the food it has.
+- **Two scans (Dr. O, 2026-12-25):** the box when it is bought, so the dinner goes in the pantry, and the dinner itself when it goes in the bowl, so the dog knows what it is having. The dinners drawn so far (v2) have no code on them.
 - **Reader Dr. O found:** Hubceuo GM861, round steel, fits a 25 mm opening, white light ring, five colored wires in the listing's photo, $19.31 on 2026-12-25, delivery January 14. Not bought as far as this book knows, and not tested. Its voltage, its depth and what is on the ends of the wires are not known yet.
 - **Not worked out yet:** which paw and where on it, how the wires run up the leg, the code on each box, and the pantry itself.
