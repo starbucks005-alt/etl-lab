@@ -1,3 +1,4 @@
+# DO NOT PRINT v9, 2026-12-25: the two upper nuts can slide out when the shield is off. Use reggie_front_v10.py.
 # Reggie's front torso v9, Dr. O's heart hatch, 2026-12-25: a small flat on the chest for the metal shield, a way in behind it cut to
 # the round board's own outline, and a holder where the board stands on its speaker end with its glowing band behind the heart.
 import re,zipfile,os,sys,time
