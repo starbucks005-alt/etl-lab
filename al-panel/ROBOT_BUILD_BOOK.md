@@ -375,6 +375,20 @@ Not yet done when this was written: the final film height, and fitting the carri
 
 **To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
 
+### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25, not drawn)
+
+Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this is Dr. O's design:
+
+- **Base:** a rectangle box, not a round one, so the dog's body can be longer than the orb's round base. Bigger than the orb's base.
+- **Inside the base:** the same round board the Wizarding Orb uses (58 mm across, about 49 mm tall with its feet).
+- **Moving part:** one mini servo for the head, nothing else.
+- **On the base:** the dog's name on the front, and a dog bowl beside the dog.
+- **Finish:** copper vein for Reggie, gunmetal for Biscuit, silver for Mochi. The orb's own box is shiny black with copper silk waves running through it, printed in one go.
+
+**Sizes, measured from Dr. O's model files, 2026-12-25 (height x length x width):** Reggie 640 x 893 x 272 mm (25.2 x 35.2 x 10.7 in), to the tip of the ear and with the tail. Mochi's file `MOCHI.stl` is set at 400 x 423 x 271 mm (15.7 x 16.6 x 10.7 in). Biscuit's files are only 50 mm tall previews, so her full size is not set. The mannequin listings, no longer the plan for Reggie, were 51.3, 48.9 and 70 cm tall.
+
+**Starting size to draw, a suggestion:** Reggie about 6 in tall and 8 1/4 in long on a box about 9 1/2 x 4 x 2 1/2 in, which fits the printer in one piece. Not checked: the servo's fit in the neck, its wire path down a leg, how the board powers it, sound and heat in a closed box.
+
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
 - **What it is:** a code reader goes on the dog's paw. When somebody buys a dinner, the dog scans the box, and the dog keeps a digital pantry of the food it has.
