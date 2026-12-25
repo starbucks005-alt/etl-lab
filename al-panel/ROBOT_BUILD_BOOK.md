@@ -307,3 +307,50 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Who:** the hologram box. In the fireside chat, it speaks as whichever character it is showing.
 - **Host body:** _Dr. O to fill in._
 - **Bench log sections:** Fireside chat: one speaker at a time (2026-10-29).
+
+---
+
+## Part 4. Sold on their own
+
+### Word bowls and pretend dinners (Dr. O, 2026-12-24)
+
+- **What it is:** a display dog bowl with a word round the front in raised letters that look like LEDs, and a pretend dinner molded to sit in it. Dr. O's idea and design decisions.
+- **Decoration only. Not for real food or water.** Those words are cut into the underside of every bowl.
+- **Sold separately from the robots.** Dr. O's decision. A bowl needs no robot and no part of one.
+- **The word is a setting.** Any name, day, meal or short phrase of up to 12 letters, numbers and spaces. The bowl, rim and letter colors and the size are settings too, and one size number scales the bowl and its food together. The names (REGGIE, BISCUIT, MOCHI) and the seven days are the first ones, not the whole list.
+- **Any dinner goes in any bowl.** All bowls are one size, so a customer can mix them.
+- **The first dinners:** pizza and ball; trash can treat (an empty can marked MYSTERY MEAT and a crumpled wrapper); biscuit and leaf. Each has a bed of kibble molded to the bowl, with a pocket for each treat.
+- **Status: drawn, not printed, not test fitted.** Print one bowl and one dinner before making more. No safety check for children has been done yet, and pieces that will be sold need one.
+
+**Size:** 190 mm across the bottom, 56 mm tall. The bowls do not nest, so they pack side by side or one on top of another with something between them.
+
+**Print files** (Snapmaker U1, supports off): `3D_printer_files/3mf/word_bowls_v1` and `3D_printer_files/3mf/pretend_food_v1`. The files do not carry the filament choice, so set the filaments in Orca in this order:
+
+| File | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Bowl, PLA plate | bowl and keeper | rim | | |
+| Bowl, PETG plate | white translucent PETG letters | | | |
+| Food, plate 1, kibble bed | mocha brown | caramel | burgundy | |
+| Pizza, plate 2 | green | orange-gold | caramel | burgundy |
+| Ball, plate 3 | green | ivory | | |
+| Can, plate 2 | copper | blue | ivory | black |
+| Wrapper, plate 3 | orange-gold | burgundy | ivory | |
+| Biscuit, plate 2 | ivory | caramel | orange-gold | |
+| Leaf, plate 3 | burgundy | orange-gold | | |
+
+WEDNESDAY has three plates, because its keeper is too long to share the bowl's plate.
+
+**Filament, estimated from the drawing, before purge waste:** each bowl 169 to 174 g of PLA and 14 to 27 g of PETG. Pizza and ball 153 g, trash can treat 195 g, biscuit and leaf 189 g, all PLA.
+
+**Putting a bowl together (no soldering, no glue, no screws):**
+
+1. Snip out the thin pins that cross the letter slots, where there are any. They only hold the wall up while it prints.
+2. Bend the letter strip gently at its thin folds and push the letters out through the slots from inside.
+3. Push the curved keeper up from underneath, behind the letters, until it passes the small bead.
+4. If a light is wanted, a plug-in USB light strip up to 10 mm wide goes in the keeper first, with its cord out through the notch at the back. The bowl is finished without one.
+
+**Putting a dinner together:** glue each treat into its pocket in the kibble bed, so nothing is loose. Then the whole dinner drops in and comes out as one piece.
+
+**To look at on the first print:** the undersides of the wrapper and the kibble, which have a few small flat spots with no supports; whether the keeper holds, since its click is only about 0.3 mm; and whether the letter folds bend without cracking.
+
+**To make another word:** `3D_printer_files/scripts/word_bowls_v1/make_word_bowl.py` writes the design files for it, and `make_food.py` shapes the food.
