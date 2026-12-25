@@ -24,6 +24,8 @@ ex=lambda c,z0,z1:mf.Manifold.extrude(c,z1-z0).translate((0,0,z0))
 def cyl(x,y,z0,z1,r,seg=96,r2=None): return mf.Manifold.cylinder(z1-z0,r,r2 if r2 is not None else r,seg).translate((x,y,z0))
 WD,VC=92.0,33.5; T=3.6; IT=2.0; LED=2.6; GAP=.35
 DOOR=heart(WD,VC); INS=heart(56.0,VC-33.5+22.5)   # insert heart, centred on the light
+EARS=CS.square((72,14),True).offset(2,mf.JoinType.Round,2.0,48).translate((0,11))   # sit between the door and the chest
+PLATE=off(INS,1.0)+EARS
 SCREWS=[(-30.0,28.0),(30.0,28.0),(0.0,-37.0)]
 HOLES=[(s*x,y) for s in(-1,1) for x,y in ((26.5,-10.5),(22.3,-15.3),(18.0,-19.9),(13.7,-24.0))]
 def door():
@@ -32,14 +34,14 @@ def door():
     for i in range(steps):
         s=ex(off(DOOR,-1.0+ (i+.5)/steps),-(i+1)/steps,-i/steps); d=s if d is None else d+s
     d=d+ex(DOOR,-T,-1.0)
-    d=d-ex(off(INS,.2),-IT,1)-ex(off(INS,-LED),-T-1,1)
+    d=d-ex(off(INS,-1.5),-T-1,1)-ex(PLATE.offset(.25,mf.JoinType.Round,2.0,48),-T-1,-T+IT+.2)   # window smaller than the insert, which goes in from behind
     d=d-(ex(off(DOOR,-4.2),-.6,1)-ex(off(DOOR,-5.2),-1,2))   # panel line
     for x,y in SCREWS: d=d-cyl(x,y,-T-1,1,1.75,32)
     for x,y in HOLES: d=d-cyl(x,y,-T-1,1,1.1,24)
-    for s in(-1,1): d=d+ex(CS.square((7,4),True).translate((s*6.5,-27.0)),-T-POST,-T)
+    for s in(-1,1): d=d+ex(CS.square((6,3.7),True).translate((s*9.0,-26.65)),-T-POST,-T)
     return d
 POST=7.0
-def insert(): return ex(INS,-IT,0)
+def insert(): return ex(PLATE,-T,-T+IT)+ex(off(INS,-3)-off(INS,-8),-T-4,-T+.01)   # the rib stiffens it against a push
 
 CT='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'
 RL='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'
@@ -58,5 +60,5 @@ def flat(m,flip):
     return np.asarray(g.vert_properties,float)[:,:3],np.asarray(g.tri_verts,np.int64)
 if __name__=="__main__":
     O=sys.argv[1]
-    v,t=flat(door(),True);write(os.path.join(O,"8_Reggie_heart_door_metal_color_v1.3mf"),v,t,np.zeros(len(t),int),[("Metal color","#6E737B")],None);print(len(t),np.ptp(v,axis=0))
-    v,t=flat(insert(),False);write(os.path.join(O,"9_Reggie_heart_insert_white_PETG_v1.3mf"),v,t,np.zeros(len(t),int),[("White translucent PETG","#F4F4F0")],None);print(len(t),np.ptp(v,axis=0))
+    v,t=flat(door(),True);write(os.path.join(O,"8_Reggie_heart_door_metal_color_v2.3mf"),v,t,np.zeros(len(t),int),[("Metal color","#6E737B")],None);print(len(t),np.ptp(v,axis=0))
+    v,t=flat(insert(),True);write(os.path.join(O,"9_Reggie_heart_insert_white_PETG_v2.3mf"),v,t,np.zeros(len(t),int),[("White translucent PETG","#F4F4F0")],None);print(len(t),np.ptp(v,axis=0))

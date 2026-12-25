@@ -194,6 +194,7 @@ ALICE was too quiet to be heard if she were in her body, with the amp's knob all
 
 - **Who:** Astrad, called Ted, Astra's curious companion. Champagne mist with copper accents, no hair or wig. White lab coat and khakis.
 - **Host body:** full body, Raspberry Pi 5.
+- **Heart door on his chest (Dr. O's design, 2026-12-24), drawn, not printed or test fitted:** a metal color heart door over the round board, with her white translucent PETG heart in it so the red light shows through. Print `7_..._heart_door_black_inside_v6` (front), `8_Reggie_heart_door_metal_color_v2` and `9_Reggie_heart_insert_white_PETG_v2`. Use v2 of the door and the insert, not v1. The insert goes in from behind the door. It is wider than the window in front of it and its two ears are wider than the hole in the chest behind it, so the door and three M3 x 10 mm screws hold it without glue. Still to check on the real parts: which end of the round board has the lights, the size of its case, and the fit.
 - **What makes him different:** a neck on a lazy Susan bearing, the head moves when he talks, eye rings that pulse (16-bit eye stack), a collar, a camera (no HuskyLens), mechanical sounds around his speech. He turns faster than Astra. The Ted adapter (`ted_adapter.stl`, 1/4 in post). Ideas Dr. O liked, not bought: a 4 microphone array to hear which way a sound comes from, and a small servo to tilt his head.
 - **Status:** built.
 - **Open:** post thread size; post length and horn-to-swivel gap; where the camera sits and which camera.
