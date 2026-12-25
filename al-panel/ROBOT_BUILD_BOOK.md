@@ -413,11 +413,22 @@ The 14 body pieces come to about 4.5 kg and 333 hours (14 days) of printing, sup
 
 **To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
 
-### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25; mini Reggie version 1 drawn, DO NOT PRINT YET)
+### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25; mini Reggie version 1 drawn, only files 7, 13 and 14 may be printed)
 
 Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this is Dr. O's design:
 
-**MINI REGGIE, VERSION 1: DO NOT PRINT ANY FILE YET.** Every file waits for the safety check of the design. The turf lid, the bowl and the reader holder also wait until the real QR reader (due January 14) is measured.
+**MINI REGGIE, VERSION 1: PRINT ONLY FILES 7 (shelf), 13 (mini pizza dinner) AND 14 (mini food box).** The safety check of the design (2026-12-25) found nothing wrong with those three. The shelf may change if the box size changes. File 8 is good as a fit test only. Everything else waits for version 2. The turf lid, the bowl and the reader holder also wait until the real QR reader (due January 14) is measured. The check was done from the drawing and by arithmetic, not on a real part.
+
+**What version 2 has to fix (from that check):**
+
+- **Door hinge:** the 4 mm printed pins can snap. Steel pins, and a door stop far from the hinge.
+- **Tipping:** about 9 to 12 oz at the head starts a sideways tip. A wider foot on both long sides, and steel low down in place of concrete.
+- **Ear and tail tips:** too pointed. Round them to at least 4 mm across and thicken the upper ear.
+- **Battery:** no place is drawn for it and the steps leave it out. A hard-walled place with room to swell, a cell with its own protection circuit, a clip to hold the board in place of foam, and mesh behind the speaker holes. Or no battery, if the board can run without one.
+- **End panel screws:** M3 x 10, not M3 x 12. The longer ones come out near the wires.
+- **Head servo:** it can overheat if the head is held still. Turn limit of about 25 degrees each way, signal off after each move, a plug-in resettable fuse, and the body in PETG. The reader's lead stays on 3.3 V and is labeled.
+- **Smaller things:** screw-on feet, a lock nut and a click on the coin lock, a sealed bowl window with a "no water, no real food" label, M3 x 8 bowl screws, no grass blades thinner than 1.2 mm, captured steel nuts for the lid, a thicker front paw beside its screw, rounded box corners.
+- **To try on real parts:** the servo plug may not fit down the leg, the USB-C socket must match its hole, then heat, head pull, drop and tipping.
 
 - **Files:** `3D_printer_files/3mf/mini_reggie_v1` (14 files, colors painted on), scripts in `3D_printer_files/scripts/mini_reggie_v1`. Pictures: `images/mini_reggie_assembled_v1.png`, `images/mini_reggie_door_open_v1.png`, and `images/mini_reggie_all_turf_v1.png` (color comparison only, no print files). 3D page: https://claude.ai/artifact/586Dcg1vLPW7GLhXFimTJk
 - **The dog:** made from Dr. O's model `Reggie_robot_v1.glb`, straightened, 203 mm (8 in) tall, real surface and real copper parts. Raised copper stands 0.3 mm higher so it prints. Body and head are two pieces, cut just above the collar.
