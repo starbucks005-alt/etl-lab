@@ -79,6 +79,26 @@ From Dr. O's build book update of 2026-11-12. The full text, with all measuremen
 - **Magnet-tab panels:** four tabs per panel, a head panel and a back panel per robot, so 8 tabs and 16 magnets (10x3 mm N48) per robot. Check that each pair attracts before gluing.
 - **Three day schedule per robot:** Day 1 to 3. The "I stack" (LED, acrylic diffusion panel, standoffs) is part of the eye stage, and is skipped for A.L.I.C.E. and the Guardians.
 
+#### Filament on hand (Dr. O's photos, 2026-12-24)
+
+Boxes were read from their labels. Open spools were judged by color in the photos, so their type is not confirmed unless it says so.
+
+| Boxed, 1 kg each | Count |
+|---|---|
+| Matte PLA, Mocha Brown (34092) | 3 |
+| Matte PLA, Latte Brown (34088) | 2 |
+| Matte PLA, Ivory White (34076) | 1 |
+| Wood PLA, Oak (34056) | 3 |
+| Wood PLA, Maple (34057) | 1 |
+| SnapSpeed PLA, Caramel Brown (34126) | 2 |
+| SnapSpeed PLA, Burgundy Red (34124) | 1 |
+| SnapSpeed PLA, blue (label blurry) | 1 |
+| PETG Translucent, Translucent White (34225) | 1 |
+
+- **On the printer:** white and orange-gold on the left side, black (slot 3) and pink (slot 4) on the right side.
+- **Open on the shelves:** copper silk (ELEGOO Silk PLA Copper), burgundy or plum, tan, cream, brown (partly used), green, clear, black (two), and one dark spool in a plastic bag.
+- Only one copper silk spool is in the photos.
+
 ### 1.5 Clothes: an ETL uniform (draft, Dr. O, 2026-11-12)
 
 The bodies are mannequins, and Dr. O does all she can to make them not look like mannequins. Ordinary clothes turn them back into looking like mannequins. So the plan is something uniform-ish for all ETL bots:
