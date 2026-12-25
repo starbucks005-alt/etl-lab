@@ -5070,8 +5070,9 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     const veins = (col) => canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const q = rand(5); for (let i = 0; i < 9; i++){ g.strokeStyle = col; g.globalAlpha = .55 + q()*.45; g.lineWidth = 2 + q()*7; const y = q()*h; g.beginPath(); g.moveTo(-10, y); g.bezierCurveTo(w*.3, y - 70 + q()*140, w*.6, y - 80 + q()*160, w + 10, q()*h); g.stroke(); } g.globalAlpha = 1; });
     [['biscuit', 1.05, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.05, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, .87, 0); T.add(g);
       const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
-      const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, -.12, .26); MESHY[id].minis.push(d);
-      const b = bowlOf(SPOT[id][2], '', g, .3, .262, 0, .3); const mf = {biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id], p = FOOD[mf]; const f = new THREE.Group(); (MINI_FOOD[mf] = MINI_FOOD[mf] || []).push(f); f.scale.setScalar(.34); f.position.set(.3, .275, 0); p(f); g.add(f);
+      const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, .12, .26); d.rotation.y = Math.PI + .28;  // toward the visitors (Dr. O, 2026-12-25)
+       MESHY[id].minis.push(d);
+      const b = bowlOf(SPOT[id][2], '', g, -.32, .262, .09, .3); const mf = {biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id], p = FOOD[mf]; const f = new THREE.Group(); (MINI_FOOD[mf] = MINI_FOOD[mf] || []).push(f); f.scale.setScalar(.34); f.position.set(-.32, .275, .09); p(f); g.add(f);
       // the open food cabinet in the front of the base, and the name
       box(.36, .17, .012, matOf(0x2a1c12), -.17, .12, .206, g); box(.35, .008, .02, M.wood, -.17, .115, .214, g);
       BOXES.slice(0, 4).forEach((bx, i) => { const w = foodBox(bx[1], -.255 + (i % 2)*.17, .04 + Math.floor(i/2)*.08, .215, .13, g); w.rotation.y = -Math.PI/2; });
