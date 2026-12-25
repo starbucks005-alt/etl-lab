@@ -53,6 +53,14 @@ const ev = (b, origin) => ({ httpMethod: 'POST', headers: { origin: origin || 'h
   const page = require('fs').readFileSync(require('path').join(__dirname, '..', 'etl-robot-store.html'), 'utf8');
   const shown = new Function('return ' + /const ELLE_SAYS = (\{.*?\n\});/s.exec(page)[1])();
   assert.deepStrictEqual(shown, require('../netlify/functions/_elle-lines.js'), 'what Elle says is what is shown');
+  // the dogs and the food: fixed lines only, each dog's own voice, made once, the same words as the page, and nobody is asked to buy
+  const dish = (dog, food) => handler({ httpMethod: 'GET', headers: {}, queryStringParameters: { dog, food } }, null, { clips, fetch: fetchOk });
+  calls.length = 0; assert.strictEqual((await dish('mochi', 'pizza')).statusCode, 200); await dish('mochi', 'pizza');
+  assert.strictEqual(calls.length, 1, 'made once, then kept'); assert(calls[0][0].endsWith('/' + _internals.VOICES.mochi)); assert.strictEqual(calls[0][1].text, 'Pizza. Excellent.');
+  assert.strictEqual((await dish('mochi', 'constructor')).statusCode, 404); assert.strictEqual((await dish('constructor', 'pizza')).statusCode, 404);
+  const foods = new Function('return ' + /const DOG_FOOD = (\{.*?\n\});/s.exec(page)[1])();
+  assert.deepStrictEqual(foods, require('../netlify/functions/_dog-food-lines.js'), 'what the dogs say is what is shown');
+  Object.values(foods).forEach((f) => { assert.deepStrictEqual(Object.keys(f).sort(), ['biscuit', 'mochi', 'reggie']); Object.values(f).forEach((x) => { assert(!/\b(buy|order|purchase|price|store)\b/i.test(x), x); assert(!/[\u2013\u2014]/.test(x), x); }); });
   delete process.env.ELEVENLABS_API_KEY; assert.strictEqual(sign('reggie', 'x'), ''); assert.strictEqual(check('reggie', 'x', 'a'.repeat(64)), false);
   console.log('store voice: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

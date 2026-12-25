@@ -2,6 +2,7 @@
 
    POST { persona, text, stamp, vid }  ->  { audio } (base64 mp3)  or  { error, limit? }
 
+   GET ?dog=NAME&food=FOOD  ->  mp3 of what that dog says about that food (_dog-food-lines.js), made once and kept.
    GET ?elle=LINE  ->  mp3 of one of Elle's fixed lines (_elle-lines.js), made once and kept, so later plays cost nothing.
 
    The voices are Dr. O's own picks, the ones in the agent directory. The dogs are ElevenLabs. Ted and Elle are Azure, and if Azure
@@ -14,6 +15,7 @@ const { check } = require('./_store-voice-sign.js');
 const VOICES = { reggie: 'uq0HIbNZKn11Hs5ifEdd', biscuit: 'MgqVq3OCTPeVHCEDr4HU', mochi: 'I8ERYU9lOxALy2vtIvHd' };
 const AZURE = { ted: 'en-US-ChristopherMultilingualNeural', elle: 'en-US-LunaNeural' };
 const ELLE = require('./_elle-lines.js');
+const DOG_FOOD = require('./_dog-food-lines.js');
 const crypto = require('crypto');
 const MODEL = 'eleven_turbo_v2_5';
 const MAX_CHARS = 1300;
@@ -41,23 +43,35 @@ async function azure(event, deps, who, text) {
   const envFor = (deps && deps.azureEnv) || require('./_gc-config.js').azureEnv;
   return speak(text, AZURE[who], { env: await envFor(event) });
 }
-async function elleLine(event, deps) {
-  const id = String((event.queryStringParameters || {}).elle || '');
-  if (!Object.prototype.hasOwnProperty.call(ELLE, id)) return json(404, { error: 'no such line' });
-  const text = forVoice(ELLE[id]);
-  const key = 'elle-' + crypto.createHash('sha256').update(AZURE.elle + '\n' + text).digest('hex').slice(0, 16);
+async function eleven(deps, who, text) {
+  const r = await ((deps && deps.fetch) || fetch)('https://api.elevenlabs.io/v1/text-to-speech/' + VOICES[who], {
+    method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text, model_id: MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } })
+  });
+  if (!r.ok) throw new Error('voice_' + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+/* A fixed line: Elle at the desk, or a dog and a food. Made the first time somebody plays it, then kept, so it is paid for once. */
+async function fixedLine(event, deps) {
+  const q = event.queryStringParameters || {};
+  const who = q.elle ? 'elle' : String(q.dog || ''), food = String(q.food || '');
+  const words = who === 'elle' ? (own(ELLE, q.elle) && ELLE[q.elle]) : (own(DOG_FOOD, food) && own(DOG_FOOD[food], who) && DOG_FOOD[food][who]);
+  if (!words) return json(404, { error: 'no such line' });
+  const text = forVoice(words);
+  const key = who + '-' + crypto.createHash('sha256').update((AZURE[who] || VOICES[who]) + '\n' + text).digest('hex').slice(0, 16);
   const mp3 = (buf) => ({ statusCode: 200, isBase64Encoded: true, body: buf.toString('base64'), headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' } });
   let store = deps && deps.clips;
   if (!store) { try { try { connectLambda(event); } catch (_) {} store = getStore('store_voice_clips'); } catch (e) { store = null; } }
   if (store) { try { const kept = await store.get(key, { type: 'arrayBuffer' }); if (kept && kept.byteLength) return mp3(Buffer.from(kept)); } catch (_) {} }
   let buf;
-  try { buf = await azure(event, deps, 'elle', text); } catch (e) { console.error('store-voice elle:', e && e.message); return json(503, { error: 'voice not available' }); }
+  try { buf = await (AZURE[who] ? azure(event, deps, who, text) : eleven(deps, who, text)); } catch (e) { console.error('store-voice ' + who + ':', e && e.message); return json(503, { error: 'voice not available' }); }
   if (store) { try { await store.set(key, buf); } catch (_) {} }
   return mp3(buf);
 }
 
 exports.handler = async (event, context, deps) => {
-  if (event.httpMethod === 'GET') return elleLine(event, deps);
+  if (event.httpMethod === 'GET') return fixedLine(event, deps);
   if (event.httpMethod !== 'POST') return json(405, { error: 'method not allowed' });
   const h = event.headers || {};
   if (![h.origin || h.Origin, h.referer || h.Referer].some((v) => ALLOWED_HOSTS.has(hostOf(v || '')))) return json(403, { error: 'same site only' });
@@ -84,12 +98,7 @@ exports.handler = async (event, context, deps) => {
 
   try {
     if (persona === 'ted') return json(200, { audio: (await azure(event, deps, 'ted', say)).toString('base64') });
-    const r = await ((deps && deps.fetch) || fetch)('https://api.elevenlabs.io/v1/text-to-speech/' + VOICES[persona], {
-      method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: say, model_id: MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } })
-    });
-    if (!r.ok) { console.error('store-voice: voice failed', r.status); return json(502, { error: 'voice failed' }); }
-    return json(200, { audio: Buffer.from(await r.arrayBuffer()).toString('base64') });
+    return json(200, { audio: (await eleven(deps, persona, say)).toString('base64') });
   } catch (e) { console.error('store-voice:', e && e.message); return json(502, { error: 'voice unreachable' }); }
 };
 exports._internals = { forVoice, VOICES, AZURE };
