@@ -1,5 +1,5 @@
-"""Reggie's heart door and its insert. Dr. O's design: a metal look heart door on his chest,
-with a white translucent PETG heart so the red light on the round board shows through.
+"""Reggie's flat bronze heart panel (v3) and the white PETG heart sheet behind it.
+Shape follows Dr. O's flat rectangular test print. Local axes: x across, y toward the neck, z out of the chest, 0 = panel face.
 Run: python reggie_heart_parts.py OUTPUT_FOLDER   (never writes over a file that is there)"""
 import os,sys,zipfile
 import numpy as np, manifold3d as mf
@@ -14,35 +14,40 @@ def cr(P,n=8):
         for t in np.linspace(0,1,n,endpoint=False):
             o.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3))
     o.append(P[-1]);return np.array(o)
-def heart(W,vc):               # full width W, centre height vc = distance of cleft above local origin
+def heart(W,vc):               # full width W, vc = height of the cleft above the local origin
     h=cr(H)*W; h[0,0]=0;h[-1,0]=0
     p=np.vstack([h,(h[1:-1]*[-1,1])[::-1]]); p=p+[0,vc]
     a=np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1])
     return CS([p if a>0 else p[::-1]])
-off=lambda c,d:c.offset(d,mf.JoinType.Round,2.0,48) if d else c
+RD=mf.JoinType.Round
+off=lambda c,d:c.offset(d,RD,2.0,48) if d else c
 ex=lambda c,z0,z1:mf.Manifold.extrude(c,z1-z0).translate((0,0,z0))
+rr=lambda w,h,r:CS.square((w-2*r,h-2*r),True).offset(r,RD,2.0,64)
 def cyl(x,y,z0,z1,r,seg=96,r2=None): return mf.Manifold.cylinder(z1-z0,r,r2 if r2 is not None else r,seg).translate((x,y,z0))
-WD,VC=92.0,33.5; T=3.6; IT=2.0; LED=2.6; GAP=.35
-DOOR=heart(WD,VC); INS=heart(56.0,VC-33.5+22.5)   # insert heart, centred on the light
-EARS=CS.square((72,14),True).offset(2,mf.JoinType.Round,2.0,48).translate((0,11))   # sit between the door and the chest
-PLATE=off(INS,1.0)+EARS
-SCREWS=[(-30.0,28.0),(30.0,28.0),(0.0,-37.0)]
-HOLES=[(s*x,y) for s in(-1,1) for x,y in ((26.5,-10.5),(22.3,-15.3),(18.0,-19.9),(13.7,-24.0))]
+PW,PH,PR=72.0,84.0,4.5        # panel: same proportions as the test print
+T=3.0; IT=3.0; GAP=.35        # panel thickness, heart sheet thickness, gap round the panel
+HW=46.0                       # heart opening width
+DOOR=rr(PW,PH,PR); INS=heart(HW,.3685*HW); PLATE=rr(PW-6,PH-6,3.0)
+SCREWS=[(sx*29.0,sy*35.0) for sx in(-1,1) for sy in(-1,1)]     # M3 x 12
+HOLES=[(s*x,y) for s in(-1,1) for x,y in ((24.0,-15.0),(21.4,-18.6),(18.2,-21.7),(14.6,-24.3),(10.6,-26.2))]
+POST=(5.0,-26.6)              # board stop pads on the sheet
+PADL=2.0
 def door():
-    d=ex(off(DOOR,-1.0),-1.0+0,0)          # crisp 1 mm bevel on the face
-    steps=8; d=None
-    for i in range(steps):
-        s=ex(off(DOOR,-1.0+ (i+.5)/steps),-(i+1)/steps,-i/steps); d=s if d is None else d+s
-    d=d+ex(DOOR,-T,-1.0)
-    d=d-ex(off(INS,-1.5),-T-1,1)-ex(PLATE.offset(.25,mf.JoinType.Round,2.0,48),-T-1,-T+IT+.2)   # window smaller than the insert, which goes in from behind
-    d=d-(ex(off(DOOR,-4.2),-.6,1)-ex(off(DOOR,-5.2),-1,2))   # panel line
-    for x,y in SCREWS: d=d-cyl(x,y,-T-1,1,1.75,32)
-    for x,y in HOLES: d=d-cyl(x,y,-T-1,1,1.1,24)
-    for s in(-1,1): d=d+ex(CS.square((6,3.7),True).translate((s*9.0,-26.65)),-T-POST,-T)
+    d=ex(DOOR,-T,-.8)
+    for i in range(4): d=d+ex(off(DOOR,-.8+(i+.5)*.2),-(i+1)*.2,-i*.2)
+    o=ex(INS,-T-1,1)
+    for i in range(4): o=o+ex(off(INS,.6-(i+.5)*.15),-(i+1)*.15,-i*.15+(1 if i==0 else 0))
+    d=d-o
+    for x,y in SCREWS: d=d-cyl(x,y,-T-1,1,1.7,48)
+    for x,y in HOLES: d=d-cyl(x,y,-T-1,1,1.0,24)
     return d
-POST=7.0
-def insert(): return ex(PLATE,-T,-T+IT)+ex(off(INS,-3)-off(INS,-8),-T-4,-T+.01)   # the rib stiffens it against a push
-
+def insert(pad=PADL):
+    m=ex(PLATE,-T-IT,-T)
+    for x,y in SCREWS: m=m-cyl(x,y,-T-IT-1,1,1.7,48)
+    for x,y in HOLES: m=m-cyl(x,y,-T-IT-1,1,1.0,24)
+    for s in(-1,1): m=m+cyl(s*POST[0],POST[1],-T-IT-pad,-T-IT+.01,2.0,32)   # keep the round board from sliding forward
+    return m
+def ring(): return cyl(0,0,0,1.2,3.5,48)-cyl(0,0,-1,2,1.3,32)   # twists onto each screw behind the sheet, so panel, sheet and screws stay together
 CT='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'
 RL='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'
 def write(p,V,T,L,bases,paint):
@@ -58,7 +63,9 @@ def flat(m,flip):
     if flip: m=m.rotate((180,0,0))
     b=m.bounding_box();m=m.translate((135-(b[0]+b[3])/2,135-(b[1]+b[4])/2,-b[2]));g=m.to_mesh()
     return np.asarray(g.vert_properties,float)[:,:3],np.asarray(g.tri_verts,np.int64)
-if __name__=="__main__":
+if __name__=="__main__":     # both print face down
     O=sys.argv[1]
-    v,t=flat(door(),True);write(os.path.join(O,"8_Reggie_heart_door_metal_color_v2.3mf"),v,t,np.zeros(len(t),int),[("Metal color","#6E737B")],None);print(len(t),np.ptp(v,axis=0))
-    v,t=flat(insert(),True);write(os.path.join(O,"9_Reggie_heart_insert_white_PETG_v2.3mf"),v,t,np.zeros(len(t),int),[("White translucent PETG","#F4F4F0")],None);print(len(t),np.ptp(v,axis=0))
+    v,t=flat(door(),True);write(os.path.join(O,"8_Reggie_heart_door_bronze_v3.3mf"),v,t,np.zeros(len(t),int),[("Bronze","#8C6239")],None);print(len(t),np.ptp(v,axis=0))
+    m=insert().rotate((180,0,0)); b=m.bounding_box()
+    for k in range(4): m=m+ring().translate((-15+k*10.0,b[1]-7,b[2]))
+    v,t=flat(m,False);write(os.path.join(O,"9_Reggie_heart_insert_white_PETG_and_4_screw_rings_v3.3mf"),v,t,np.zeros(len(t),int),[("White translucent PETG","#F4F4F0")],None);print(len(t),np.ptp(v,axis=0))
