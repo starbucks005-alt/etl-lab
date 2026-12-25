@@ -37,6 +37,7 @@
   input[type=text],input[type=password],select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:.95rem;text-align:left}
   .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px} .row>*{flex:1 1 150px}
+  #who{margin-top:0}
   #now{font-family:Spectral,Georgia,serif;font-size:1.25rem;color:var(--ink);margin-top:12px}
   #lines p{padding:8px 0;border-top:1px solid var(--line)} #lines b{color:var(--ink)}
   #msg{position:sticky;bottom:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg)} #msg:empty{display:none}
@@ -59,6 +60,10 @@
 
     <section class="card">
       <h2>Get them talking</h2>
+      <div class="row" id="who">
+        <div><label for="one">Who</label><select id="one"></select></div>
+        <div><label for="two">Talking with</label><select id="two"></select></div>
+      </div>
       <label for="topic">Topic</label>
       <input id="topic" type="text" maxlength="200" placeholder="Anything you like">
       <div class="chips" id="ideas"></div>
@@ -72,7 +77,7 @@
     </section>
 
     <section class="card">
-      <h2>When people talk to them</h2>
+      <h2>When people talk to the twins</h2>
       <p class="q" id="topicNow" style="margin:6px 0 12px"></p>
       <div class="row" style="margin:0"><button type="button" id="useTopic">Use the topic above</button><button type="button" id="clearTopic" hidden>Back to their usual things</button></div>
     </section>
@@ -85,7 +90,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var key = '', data = null, timer = null, sliding = {}, shown = [], busy = 0;
   try { key = localStorage.getItem('box_key') || ''; } catch (_) {}
-  var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.',
+  var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.', pick_two: 'Pick two different ones to talk.',
     did_not_save: 'That did not save. Try again.', store_unavailable: 'The website could not reach its storage. Try again in a minute.' };
   function say(t) { $('msg').textContent = t || ''; }
   function lock(t) { $('app').hidden = true; $('lock').hidden = false; say(t || ''); }
@@ -125,10 +130,22 @@
     });
     c.appendChild(s); return c;
   }
-  function ideas() {
-    var fresh = data.ideas.filter(function (i) { return data.used.indexOf(i) < 0; });
-    return fresh.length < 5 ? data.ideas.slice() : fresh;
+  function person(id) { return data.people.filter(function (p) { return p.id === id; })[0]; }
+  function pair() { return [$('one').value, $('two').value]; }
+  function grown() { return pair().every(function (id) { return person(id).grown; }); }
+  function ideas() {      // the grown-up ideas only when neither of them is a twin
+    var all = grown() ? data.ideas_grown : data.ideas, fresh = all.filter(function (i) { return data.used.indexOf(i) < 0; });
+    return fresh.length < 5 ? all.slice() : fresh;
   }
+  function people() {
+    var c = data.chat, first = !$('one').options.length;
+    ['one', 'two'].forEach(function (s, n) {
+      if (first) data.people.forEach(function (p) { var o = el('option'); o.value = p.id; $(s).appendChild(o); });
+      data.people.forEach(function (p, i) { var o = $(s).options[i], t = p.name + (p.connected ? '' : ' (not connected)'); if (o.textContent !== t) o.textContent = t; });
+      if (first) $(s).value = c && c.on && c.ours && c.pair.length === 2 ? c.pair[n] : ['astro', 'astri'][n];
+    });
+  }
+  function names(ids) { return ids.map(function (id) { return person(id).name; }).join(' and '); }
   function paint(d) {
     data = d; $('lock').hidden = true; $('app').hidden = false;
     if (!$('twins').children.length) d.twins.forEach(function (t) { $('twins').appendChild(card(t)); });
@@ -138,14 +155,16 @@
       $(t.id + '-note').textContent = t.quiet ? 'Answers only to \u201c' + t.name + (t.id === 'astro' ? '\u201d or \u201cAstro' : '') + '\u201d until ' + clock(t.quiet_until) + '.' : 'Chats with everyone.';
       if (!sliding[t.id]) { $(t.id + '-vol').value = t.volume; $(t.id + '-out').textContent = t.volume; }
     });
+    people();
     if (!shown.length) {
       shown = ideas().slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5); $('ideas').textContent = '';
       shown.forEach(function (i) { var b = el('button', '', i); b.type = 'button'; b.addEventListener('click', function () { $('topic').value = i; }); $('ideas').appendChild(b); });
     }
     var c = d.chat, on = !!(c && c.on), ours = on && c.ours;
-    $('start').hidden = ours; $('start').disabled = on && !ours; $('stop').hidden = !ours;
-    $('now').textContent = !c ? 'The chat controls are not answering right now.' : on && !ours ? 'A fireside chat is running. End it on the Fireside chat page first.'
-      : ours ? (c.speaking ? (c.speaking === 'Astro' ? 'Teddy' : c.speaking) + ' has the floor' : c.why || (c.run ? 'Thinking' : 'Getting ready')) + ' (' + c.run + ' of ' + c.turns + ' turns)' : c.ours && c.lines.length ? 'Finished: ' + c.topic : '';
+    var living = on && c.living;      // Astra and Ted talking by themselves: Start here takes over from that
+    $('start').hidden = ours; $('start').disabled = on && !ours && !living; $('one').disabled = $('two').disabled = ours; $('stop').hidden = !ours;
+    $('now').textContent = !c ? 'The chat controls are not answering right now.' : living ? 'Astra and Ted are chatting by themselves. Start talking takes over from that.' : on && !ours ? 'A fireside chat is running. End it on the Fireside chat page first.'
+      : ours ? (c.speaking ? (c.speaking === 'Astro' ? 'Teddy' : c.speaking) + ' has the floor' : c.why || (c.run ? 'Thinking' : 'Getting ready')) + ' (' + c.run + ' of ' + c.turns + ' turns)' : c.ours && c.lines.length ? 'Finished: ' + (c.pair.length === 2 ? names(c.pair) + ', ' : '') + c.topic : '';
     $('lines').textContent = '';
     if (c && c.ours) c.lines.forEach(function (x) { var p = el('p'); p.appendChild(el('b', '', x.who + ': ')); p.appendChild(document.createTextNode(x.text)); $('lines').appendChild(p); });
     $('topicNow').textContent = d.topic_on ? 'They bring up \u201c' + d.topic + '\u201d until ' + clock(d.topic_until) + ' instead of their usual things.' : 'They bring up their usual things.';
@@ -169,8 +188,18 @@
   $('surprise').addEventListener('click', function () { var f = ideas().filter(function (i) { return i !== $('topic').value; }); $('topic').value = f[Math.floor(Math.random() * f.length)]; });
   $('start').addEventListener('click', function () {
     if (!$('topic').value.trim()) { say(WORDS.topic_first); return; }
-    if (!data.twins.every(function (t) { return t.connected; })) { say('Both twins need to be connected. After switching on, that can take about 20 seconds.'); return; }
-    $('start').disabled = true; act({ action: 'start', topic: $('topic').value, turns: Number($('turns').value) });
+    var two = pair(), off = two.filter(function (id) { return !person(id).connected; });
+    if (two[0] === two[1]) { say(WORDS.pick_two); return; }
+    if (off.length) { say(names(off) + (off.length > 1 ? ' are' : ' is') + ' not connected. After switching on, that can take about 20 seconds.'); return; }
+    $('start').disabled = true; act({ action: 'start', topic: $('topic').value, turns: Number($('turns').value), pair: two });
+  });
+  ['one', 'two'].forEach(function (s, n) {
+    var was; $(s).addEventListener('focus', function () { was = $(s).value; });
+    $(s).addEventListener('change', function () {
+      var other = $(n ? 'one' : 'two');
+      if (other.value === $(s).value) other.value = was && was !== $(s).value ? was : data.people.filter(function (p) { return p.id !== $(s).value; })[0].id;      // picked the same one twice: they trade places
+      was = $(s).value; shown = []; say(''); paint(data);
+    });
   });
   $('stop').addEventListener('click', function () { act({ action: 'stop' }, 'Stopped. If one is in the middle of a sentence, it finishes first.'); });
   $('useTopic').addEventListener('click', function () { if (!$('topic').value.trim()) { say(WORDS.topic_first); return; } act({ action: 'topic', topic: $('topic').value }); });

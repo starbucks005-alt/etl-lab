@@ -6,7 +6,8 @@
      quiet { robot: "astri" | "astro" | "both", on }       quiet company on or off, the same setting as saying it
      volume { robot, volume: 10 to 100 }                   how loud the live answers are made
      topic { topic }                        the topic for their ordinary talk, for TOPIC_MS; an empty topic clears it
-     start { topic, turns }                 the two of them talk about it, then stop by themselves
+     start { topic, turns, pair }           two of them talk about it, then stop by themselves. pair is two ids from PEOPLE; without it, the twins.
+                                            2026-12-25, Dr. O: "Can the adults be added to this page?"
      stop                                   ends that chat now
 
    The chat is run by the fireside director (fireside.js, its "home" kind), so it and the Fireside chat page can never both run one. Each turn spends what any spoken turn does. */
@@ -15,12 +16,18 @@ const sun = require('./_sun.js');
 const head = require('./head-talk.js').twins;
 
 const NAMES = { astri: 'Astri', astro: 'Teddy' };
+/* Everyone who can be picked to talk, by fireside seat (SEAT_DEFAULTS in _fireside-core.js). The robots that are built; add the others here when they are. */
+const PEOPLE = [{ id: 'alice', name: 'ALICE', grown: true }, { id: 'astra', name: 'Astra', grown: true }, { id: 'astrad', name: 'Ted', grown: true }, { id: 'elle', name: 'Elle', grown: true },
+  { id: 'guardianf', name: 'Guardian F', grown: true }, { id: 'astro', name: 'Teddy', grown: false }, { id: 'astri', name: 'Astri', grown: false }];
 const TOPIC_MS = 3 * 3600000;
 const USED_KEPT = 12;
 const IDEAS = ['snow and building a snowman', 'decorating Christmas cookies', 'what clouds are made of', 'dinosaurs', 'what it would be like to live on the moon', 'silly animals and the sounds they make',
   'what is at the bottom of the ocean', 'building the biggest pillow fort ever', 'what dogs dream about', 'their favorite colors and why', 'what they want to be when they grow up', 'bugs that glow in the dark',
   'the best pizza toppings, even weird ones', 'trains and where they go', 'what makes a good friend', 'being brave when something is scary', 'music and dancing', 'a garden where anything could grow',
   'what grown-ups do all day', 'a pretend trip on a pirate ship'];
+const IDEAS_GROWN = ['Christmas in Dayton, Ohio', 'the twins', 'the Wright brothers and the first airplane', 'what people get wrong about robots', 'where you would travel first, and why', 'what makes a house feel like home',
+  'the best holiday food, and the worst', 'what you would teach the twins next', 'whether robots should have birthdays', 'music that never gets old', 'the first people on Mars', 'what makes somebody a good friend',
+  'winter in Ohio', 'a mystery nobody has solved yet', 'what you have noticed about people'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u2013\u2014]/g, ',').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -74,7 +81,9 @@ exports.handler = async (event, deps = {}) => {
       if (action === 'start') {
         if (!topic) return json(400, { error: 'topic_first' });
         const turns = Math.max(2, Math.min(20, Math.round(Number(body.turns)) || 8));
-        const order = Math.floor(t / 1000) % 2 ? ['astri', 'astro'] : ['astro', 'astri'];      // they take turns opening
+        const pair = body.pair == null ? ['astro', 'astri'] : body.pair;
+        if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1] || !pair.every((id) => PEOPLE.some((x) => x.id === id))) return json(400, { error: 'pick_two' });
+        const order = Math.floor(t / 1000) % 2 ? [pair[1], pair[0]] : pair.slice();      // they take turns opening
         const r = await director('start', { topic, order, auto: true, run_max: turns, home: true });
         if (!r.ok) return json(409, { error: 'chat_refused', detail: clean(r.body && r.body.error, 160) });
         chat = r.body;
@@ -89,20 +98,21 @@ exports.handler = async (event, deps = {}) => {
 
     if (!chat) { const r = await director('state'); chat = r.ok ? r.body : null; }
     const p = (await head.panelGet(deps, store)) || {};
+    const up = (id) => !!((chat && chat.seats) || []).find((s) => s.id === id && s.alive);
+    const people = PEOPLE.map((x) => Object.assign({ connected: up(x.id) }, x));
     const twins = [];
     for (const id of head.IDS) {
       const c = await head.companyGet(id, deps, store);
       const quiet = !!(c && c.on && t < Number(c.until || 0));
-      const seat = ((chat && chat.seats) || []).find((s) => s.id === id);
-      twins.push({ id, name: NAMES[id], connected: !!(seat && seat.alive), quiet, quiet_until: quiet ? c.until : 0, volume: Number(p.volume && p.volume[id]) || 50 });
+      twins.push({ id, name: NAMES[id], connected: up(id), quiet, quiet_until: quiet ? c.until : 0, volume: Number(p.volume && p.volume[id]) || 50 });
     }
     const topicOn = !!p.topic && t < Number(p.topic_until || 0);
-    return json(200, { twins, topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS,
-      chat: chat ? { on: !!chat.on, ours: !!chat.home, topic: chat.topic || '', run: chat.run || 0, turns: chat.run_max || 0, why: chat.why || '', speaking: chat.cue ? chat.cue.name : '',
+    return json(200, { twins, people, topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS, ideas_grown: IDEAS_GROWN,
+      chat: chat ? { on: !!chat.on, ours: !!chat.home, living: !!chat.living, pair: chat.home ? chat.order || [] : [], topic: chat.topic || '', run: chat.run || 0, turns: chat.run_max || 0, why: chat.why || '', speaking: chat.cue ? chat.cue.name : '',
         lines: chat.home ? (chat.lines || []).map((l) => ({ who: l.seat === 'astro' ? NAMES.astro : l.who, text: l.text })) : [] } : null });
   } catch (e) {
     console.error('twin-panel: ' + String((e && e.message) || e).slice(0, 80));
     return json(502, { error: 'did_not_save' });
   }
 };
-exports._test = { IDEAS, TOPIC_MS };
+exports._test = { IDEAS, IDEAS_GROWN, PEOPLE, TOPIC_MS };

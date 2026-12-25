@@ -81,6 +81,31 @@ const gc = require('../netlify/functions/_gc-config.js');
   s = await P({ action: 'state' });
   assert.strictEqual(s.j.chat.lines.length, 4); assert.ok(s.j.chat.lines.some((l) => l.who === 'Teddy')); assert.strictEqual(s.j.used[0], 'snow');
 
+  // 2026-12-25, Dr. O: "Can the adults be added to this page?" Two grown-ups, only them, on her topic, then back to normal by themselves
+  const pi = (seat, more) => run(Object.assign({ action: 'poll', seat, living: seat !== 'alice', passes: true, ears: true }, more || {})).body;
+  const pis = (ids, asks) => ids.forEach((id) => { const v = pi(id); if (v.cue) { asks.push([id, v.cue.ask]); at += 3000; run({ action: 'done', seat: id, cue: v.cue.id, said: 'A thought from ' + id + '.' }); } });
+  for (const pair of [['alice'], ['alice', 'alice'], ['alice', 'nobody'], 'alice', ['alice', 'astra', 'astri']]) assert.strictEqual((await P({ action: 'start', topic: 'x', pair })).code, 400);
+  assert.strictEqual(st.on, false);
+  pis(['alice', 'astra'], []);
+  s = await P({ action: 'state' });
+  assert.deepStrictEqual(s.j.people.filter((p) => p.connected && p.grown).map((p) => p.name), ['ALICE', 'Astra']);
+  s = await P({ action: 'start', topic: 'Christmas in Dayton, Ohio', turns: 4, pair: ['alice', 'astra'] });
+  assert.ok(s.j.chat.ours); assert.deepStrictEqual(s.j.chat.pair.slice().sort(), ['alice', 'astra']);
+  const asks = [];
+  for (let i = 0; i < 90 && st.on; i++) { at += 1000; pis(['alice', 'astra', 'astrad'], asks); await polls(); }
+  assert.strictEqual(st.on, false); assert.strictEqual(st.lines.length, 4);
+  assert.deepStrictEqual(Array.from(new Set(st.lines.map((l) => l.seat))).sort(), ['alice', 'astra'], 'Ted and the twins were on too and stayed out of it');
+  assert.ok(/about Christmas in Dayton, Ohio/.test(asks[0][1]) && /At home in the lab/.test(asks[0][1]) && !/audience/.test(asks[0][1]));
+  // Astra and Ted do not start by themselves the moment it ends; when they are, Start takes over
+  for (let i = 0; i < 100; i++) { at += 2000; pis(['astra', 'astrad'], []); }
+  assert.strictEqual(st.on, false, 'they rest first');
+  for (let i = 0; i < 200 && !st.on; i++) { at += 2000; pis(['astra', 'astrad'], []); }
+  assert.ok(st.living); pi('alice');
+  s = await P({ action: 'state' }); assert.ok(s.j.chat.living && !s.j.chat.ours);
+  s = await P({ action: 'start', topic: 'the twins', turns: 4, pair: ['alice', 'astrad'] });
+  assert.strictEqual(s.code, 200); assert.ok(s.j.chat.ours && !s.j.chat.living); await P({ action: 'stop' });
+  panel._test.PEOPLE.forEach((p) => assert.ok(core.SEAT_DEFAULTS[p.id], p.id));
+
   // stop, and stopping nothing is fine
   await polls(); await P({ action: 'start', topic: 'bugs', turns: 8 });
   s = await P({ action: 'stop' }); assert.strictEqual(s.j.chat.on, false);
@@ -94,6 +119,6 @@ const gc = require('../netlify/functions/_gc-config.js');
   s = await P({ action: 'start', topic: 'bugs' }); assert.strictEqual(s.code, 409); assert.ok(/already running/.test(s.j.detail));
   assert.strictEqual((await P({ action: 'stop' })).code, 409); assert.strictEqual(st.on, true);
   assert.ok(/live on stage/.test(core.buildAsk(Object.assign(core.fresh(), { order: ['alice'], topic: 'x' }), 'alice', { kind: 'open' })), 'the Fireside page is as it was');
-  assert.ok(panel._test.IDEAS.every((i) => !/[\u2013\u2014]|tea part|\bTB\b/i.test(i)));
+  assert.ok(panel._test.IDEAS.concat(panel._test.IDEAS_GROWN).every((i) => !/[\u2013\u2014]|tea part|\bTB\b/i.test(i)));
   console.log('twin-panel: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

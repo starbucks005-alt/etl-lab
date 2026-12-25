@@ -333,6 +333,7 @@ function tick(st, now, rand) {
   if (st.home && (st.run >= st.run_max || (up.length < 2 && now - st.started >= JOIN_MS))) {
     st.on = false; st.cue = null; st.queue = []; st.window = null; st.stop += 1;
     st.why = st.run >= st.run_max ? 'they finished their turns' : 'one of them is not connected, so it stopped';
+    st.lr = Object.assign({}, fresh().lr, st.lr, { next: now + LIVING_REST_MS });      // 2026-12-25: so Astra and Ted do not start on a topic of their own the moment this ends
     return true;
   }
   if (st.living && st.run >= st.run_max) { endLiving(st, now, LIVING_REST_MS, 'resting until the next conversation'); return true; }
