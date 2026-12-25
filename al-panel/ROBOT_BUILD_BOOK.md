@@ -390,7 +390,7 @@ Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this i
 
 **Sizes, measured from Dr. O's model files, 2026-12-25 (height x length x width):** Reggie 640 x 893 x 272 mm (25.2 x 35.2 x 10.7 in), to the tip of the ear and with the tail. Mochi's file `MOCHI.stl` is set at 400 x 423 x 271 mm (15.7 x 16.6 x 10.7 in). Biscuit's files are only 50 mm tall previews. Dr. O, 2026-12-25: Biscuit is taller than Reggie. About 27 in (686 mm) tall is the working size, not drawn. The mannequin listings, no longer the plan for Reggie, were 51.3, 48.9 and 70 cm tall.
 
-**Starting size to draw, a suggestion:** Reggie about 6 in tall and 8 1/4 in long on a box about 9 1/2 x 4 x 2 1/2 in, which fits the printer in one piece. Not checked: the servo's fit in the neck, its wire path down a leg, how the board powers it, sound and heat in a closed box.
+**Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: the servo's fit, its wire path down a leg, how the board powers it, sound and heat in a closed box.
 
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
