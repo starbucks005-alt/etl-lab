@@ -380,10 +380,24 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **What it is:** a code reader goes on the dog's paw. When somebody buys a dinner, the dog scans the box, and the dog keeps a digital pantry of the food it has.
 - **Two scans (Dr. O, 2026-12-25):** the box when it is bought, so the dinner goes in the pantry, and the dinner itself when it goes in the bowl, so the dog knows what it is having. The dinners drawn so far (v2) have no code on them.
 - **Reader Dr. O found:** Hubceuo GM861, round steel, fits a 25 mm opening, white light ring, five colored wires in the listing's photo, $19.31. **Ordered by Dr. O, 2026-12-25, one, due Thursday, January 14.** Not tested. From the maker's manual (Hangzhou Grow, V1.2.4, July 2025): **3.3V only, never 5V**, 70 mA at most; 28 mm across the front, 25 mm thread, 15 mm tall, plus room for the plug and wires; 6 pin SH1.0 plug; reads from 5 to 30 cm; white ring when on, green when it reads a code. The manual says the wire colors do not tell you which wire is which, so go by the pin number, and plug or unplug it only with the power off. The order picture shows a small white plug on the far end of the cable; what kind it is is not known yet.
-- **Mounting, decided by Dr. O, 2026-12-25: no cutting.** The hole for the reader is printed into the paw, and a 3D printed bezel hides the edge of the hole. For Reggie that means one new front leg, printed with the hole in it; his other three legs stay. In his leg files the front paw is 62 mm wide at its widest and about 30 mm tall before it narrows into the leg, and the GM861's front is 28 mm across. Draw the hole after the reader is in hand and measured.
+- **Mounting, decided by Dr. O, 2026-12-25: no cutting.** The hole for the reader is printed into the paw, and a 3D printed bezel hides the edge of the hole. For Reggie that means one new front leg, printed with the hole in it; his other three legs stay. In his leg files the front paw is 62 mm wide at its widest and about 30 mm tall before it narrows into the leg, and the GM861's front is 28 mm across. Draw the hole after the reader is in hand and measured. (Changed the same day: see Reggie's two new front legs, below.)
 - **A spare choice, not ordered:** Waveshare Barcode Scanner Module (D), 3.3V, $24.99 on Waveshare's own page. Light is blue when ready and green when it reads. Waveshare lists two cables in the package, one with a header and one without. Its size is not known, so the hole may differ.
 - **Where it goes, Dr. O, 2026-12-25:** on the front of the ankle, just above the toes, on one front leg, the same on all three dogs. Reggie's leg is about 46 mm wide there.
-- **Not worked out yet:** which front leg, how the wires run up the leg, the code on each box, and the pantry itself.
+- **Not worked out yet:** the code on each box, and the pantry itself.
+
+### Reggie's two new front legs (Dr. O's design, 2026-12-25, drawn, not printed)
+
+Dr. O: *"make the robot supports embedded and the feet separate so we can get the nuts on the back of the QR reader."*
+
+- **What changes:** both front legs. The outside, the colors and the top that meets his body come from his own leg files. The metal look (shoulder disc, side arm, knee disc, knee and ankle knuckles) is separate one color pieces set into the leg with screws. They are for show and do not move.
+- **The feet come off:** each foot slides up over a collar on the leg and holds with two M3 x 12 mm screws, one at the back of the ankle and one on the inner side. No glue and no soldering.
+- **The reader** goes on his left front foot, on the front of the ankle just above the toes. A bezel sits under its face and hides the hole. Its wires run up inside the hollow leg.
+- **Files:** `3D_printer_files/3mf/reggie_front_legs_v1`. Files 1 and 2 are the legs, 4 is the right foot, 5 is the metal look pieces for both legs, 7 is a small plate with three holes to try the reader in.
+- **Do not print yet:** file 3 (the reader foot) and file 6 (the bezel). They wait for the reader, due January 14. Try it in file 7 first (one notch 25.3 mm, two notches 25.6 mm, three notches 26.0 mm), measure its nut, then the hole is made final.
+- **Printing:** legs print upside down, with supports from the bed and a brim. Feet print sole down. 4 walls, 40% infill. Metal look pieces print flat side down.
+- **Screws for both legs:** 12 M3 x 12 mm with low round heads, and 12 M3 nuts.
+- **Putting on the reader foot:** pull the two ankle nuts into their pockets in the collar with a screw first. Reader through the bezel and the hole, nut on from inside through the open top of the foot. Power off, plug in the wire, run it up the leg, slide the foot on, then the two screws.
+- **Not checked:** nothing is printed. The fit on his body, the reader, its nut and its plug have not been tried.
 
 ### Robot food: Dr. O's plan (from Dr. O's document of 2026-12-25)
 
