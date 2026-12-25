@@ -714,7 +714,8 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
   try {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
-    const said = scrubNames(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 400));
+    // 2026-12-25: a turn ends where a sentence does. Teddy's stopped at "Owen and Charlotte c", cut at 400 letters.
+    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');

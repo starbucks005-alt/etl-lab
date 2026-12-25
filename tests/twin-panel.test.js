@@ -106,6 +106,19 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual(s.code, 200); assert.ok(s.j.chat.ours && !s.j.chat.living); await P({ action: 'stop' });
   panel._test.PEOPLE.forEach((p) => assert.ok(core.SEAT_DEFAULTS[p.id], p.id));
 
+  // a turn that runs long ends at a full sentence, in what is spoken and in what the page shows
+  await polls(); await P({ action: 'start', topic: 'bears', turns: 2 });
+  const whole = 'Dr. David is so funny when he laughs! ' + 'I really want to know about his bear. '.repeat(9).trim(), voiced = [];
+  for (let i = 0; i < 60 && st.on; i++) {
+    at += 1000;
+    for (const r of ['astri', 'astro']) {
+      const x = await H(r, { fireside: 'poll' }, '', { ask: async () => whole + ' Then we all know it together. Owen and Charlotte can play it with us too when they come on Sunday.', speak: async (w) => { voiced.push(w); return Buffer.alloc(8, 1); } });
+      if (x.headers['X-Cue']) { at += 4000; await H(r, { fireside: 'done', cue: x.headers['X-Cue'] }); }
+    }
+  }
+  assert.strictEqual(st.lines.length, 2);
+  st.lines.map((l) => l.text).concat(voiced).forEach((w) => assert.ok(w.length <= 400 && w.length > 300 && /[.!?]$/.test(w) && !/Charlotte/.test(w), w));
+
   // stop, and stopping nothing is fine
   await polls(); await P({ action: 'start', topic: 'bugs', turns: 8 });
   s = await P({ action: 'stop' }); assert.strictEqual(s.j.chat.on, false);

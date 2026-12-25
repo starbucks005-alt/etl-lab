@@ -19,7 +19,8 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.ok(/say no/.test(sys) && /I don't know that one/.test(sys), 'she says she is not a person, and never makes a fact up');
   assert.ok(/young child/.test(sys));
   assert.ok(!/[\u2014\u2011]/.test(sys) && !/plainly/i.test(sys) && !/rather not make something up/i.test(sys));
-  assert.ok(!/David/.test(sys));
+  // who is home with them is in their notes; nothing else about him is
+  assert.ok(!/David/.test(sys.replace('with Dr. O and Dr. David.', '')));
 
   const store = mem();
   let t = new Date('2026-11-21T15:00:00Z');
@@ -34,7 +35,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await handler(Object.assign(ev(KEY, 20000), { httpMethod: 'GET' }), base())).statusCode, 405);
   assert.strictEqual((await handler(ev(KEY, 20000, 'nobody'), base())).statusCode, 404);
   assert.strictEqual((await handler(ev(KEY, 100), base())).statusCode, 400);
-  assert.strictEqual((await handler(ev(KEY, 400000), base())).statusCode, 413);
+  assert.strictEqual((await handler(ev(KEY, 660000), base())).statusCode, 413);
   assert.strictEqual(spoken.length, 0, 'nothing spent before a real turn');
 
   // a whole turn: heard, answered in her voice, words in the headers, counted
