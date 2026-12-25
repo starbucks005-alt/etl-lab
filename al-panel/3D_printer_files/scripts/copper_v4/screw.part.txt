@@ -1,0 +1,35 @@
+partdown 2
+part "Screw" {
+  material "brass"
+  color "#c9a55a"
+  bought
+  designation "Machine screw, {size:1} mm x {length:1} mm (3.5 x 12.7 is #6-32 x 1/2 inch)"
+  // The one screw size setting. The plate, the drilling guide, the washers and the nuts follow it.
+  // 3.5 is the inch size #6-32 with a slotted round head. 2, 2.5 and 3 are metric button heads: set the length to 12 for those.
+  param size: length = 3.5 in 2..3.5 "Screw size (3.5 is #6-32, or 2, 2.5, 3)"
+  param length: length = 12.7 in 4..25 "Screw length"
+  // 1 for #6-32, 0 for the metric sizes
+  let inch = min(max(size - 3, 0) * 2, 1)
+  // The largest standard #6 round head: 0.260 inch wide, 0.103 inch tall
+  let head_d = 1.9 * size * (1 - inch) + 6.6 * inch
+  let head_h = (0.3 * size + 0.75) * (1 - inch) + 2.62 * inch
+  // Hole and flat seat in the plate: the widest head still sits flat with the screw pushed to one side of its hole
+  let hole_d = size + 0.5 + 0.1 * inch
+  let seat_d = (1.8 * size + 0.7) * (1 - inch) + 7.2 * inch
+  // Drill bit: 5/32 inch for #6-32
+  let bit_d = (size + 0.7) * (1 - inch) + 3.97 * inch
+  // The largest standard #6 washer and #6-32 nut
+  let washer_d = (2 * size + 1) * (1 - inch) + 9.9 * inch
+  let washer_t = 0.5 + 1.15 * inch
+  let nut_w = (2 * size - 0.5 + max(size - 2.5, 0)) * (1 - inch) + 7.92 * inch
+  let nut_h = 0.8 * size * (1 - inch) + 2.9 * inch
+  sketch head_plan on xy { head = circle(d: head_d) }
+  head = extrude(head_plan, head_h)
+  dome = fillet(edges(head.top), head_h * (0.6 + 0.3 * inch))
+  // A hex socket for the metric sizes, a screwdriver slot for #6-32
+  sketch drive_plan on head.top { drive = ngon(6, across: 0.6 * size * (1 - inch) + 1 * inch) + rect(0.4 + 9.6 * inch, 0.4 + 0.7 * inch) }
+  drive = cut(drive_plan, depth: head_h * 0.6 * (1 - inch) + 1.5 * inch)
+  sketch rod_plan on xy { rod = circle(d: size) }
+  rod = extrude(rod_plan, length, down: true)
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
