@@ -46,6 +46,7 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 #go{background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:14px 34px;font-size:18px;font-weight:600;min-height:52px}
 #go:disabled{opacity:.6;cursor:wait}
 #start .note{font-size:13px;color:var(--muted);margin-top:16px}
+@media (max-height:560px){#start{overflow-y:auto;padding:56px 24px 12px}#start h1{font-size:26px;margin:0 0 4px}#start .sub{font-size:14px;margin:0 0 8px}#start ul{gap:4px;margin-bottom:10px}#start li{padding:5px 12px;font-size:13px}#go{min-height:44px;padding:8px 30px}#start .note{margin-top:8px}}
 .touch .desk-only,.no-touch .touch-only{display:none}
 
 #seasonBox{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:rgba(14,10,7,.78);border:1px solid rgba(240,169,85,.45);border-radius:999px;padding:5px 8px 5px 14px;font:600 12px Montserrat,Arial,sans-serif;color:#f4ebdd}
@@ -142,7 +143,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #dogHear{font:600 14px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:10px}
 .voiceBtn{font:600 14px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;margin:0 0 10px 6px}
 .again{display:block;margin:8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}
-.who .voiceBtn{margin:0 8px 0 auto;white-space:nowrap;flex-shrink:0}#tedStand,#dogLeave{white-space:nowrap;flex-shrink:0}#talk .voiceBtn{margin-right:0}@media (max-width:600px){body:has(#talk[style*="block"]) #leave{display:none}#dogChat .who .name,#tedChat .who .name{font-size:17px}.who .voiceBtn,#dogLeave,#tedStand{font-size:13px!important;padding:8px 10px!important}}.voiceBtn[hidden]{display:none}#feedSay{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 24px));z-index:7;display:none;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:12px 48px 12px 16px;font-size:18px;line-height:1.4}@media (max-width:900px){#feedSay{bottom:76px}}#feedSay span{display:block}body:has(#feedSay[style*="block"]) #act{visibility:hidden}#feedSay b{display:block;color:var(--gold);font:700 17px Montserrat,Arial,sans-serif;margin-bottom:2px}#feedSay #feedList{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}#feedSay .again{display:inline-block}#feedClose{position:absolute;right:6px;top:6px;width:40px;height:40px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}
+.who .voiceBtn{margin:0 8px 0 auto;white-space:nowrap;flex-shrink:0}#tedStand,#dogLeave{white-space:nowrap;flex-shrink:0}#talk .voiceBtn{margin-right:0}@media (max-width:600px){body:has(#talk[style*="block"]) #leave{display:none}#dogChat .who .name,#tedChat .who .name{font-size:17px}.who .voiceBtn,#dogLeave,#tedStand{font-size:13px!important;padding:8px 10px!important}}.voiceBtn[hidden]{display:none}#feedSay{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 24px));z-index:7;display:none;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:12px 48px 12px 16px;font-size:18px;line-height:1.4}@media (max-width:900px) and (min-height:641px){#feedSay{bottom:76px}}@media (max-height:640px){#feedSay{top:62px;bottom:auto;padding-top:8px;padding-bottom:8px}}@media (max-height:480px){#feedSay{top:auto;bottom:6px;left:10px;transform:none;width:auto;max-width:calc(100vw - 200px);font-size:14px;line-height:1.3}#feedSay b,#feedSay span{font-size:14px;line-height:1.3}#feedSay button{min-height:32px;padding-top:4px;padding-bottom:4px;margin-top:4px}}#feedSay span{display:block}body:has(#feedSay[style*="block"]) #act{visibility:hidden}#feedSay b{display:block;color:var(--gold);font:700 17px Montserrat,Arial,sans-serif;margin-bottom:2px}#feedSay #feedList{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}#feedSay .again{display:inline-block}#feedClose{position:absolute;right:6px;top:6px;width:40px;height:40px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}
 .madeTo{margin-top:10px;font-size:15px;color:var(--muted)}.madeTo summary{cursor:pointer;color:var(--gold)}.madeTo p{margin:6px 0 0;line-height:1.45}
 #dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
@@ -5028,11 +5029,12 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
       for (let i = 0; i < 7; i++){ const a = .35 + i*.4; sph(.026, [F.green, F.brown, F.red][i % 3], Math.cos(a)*.095, .025 + Math.sin(a)*.098, 0, g); } },
   };
   const ORDER = [['chicken', 'CHICKEN'], ['waffle', 'WAFFLE'], ['cake', 'BIRTHDAY CAKE'], ['pizza', 'PIZZA'], ['burger', 'BURGER'], ['gravy', 'BISCUITS & GRAVY'], ['taco', 'TACO']];
-  K9.order = ORDER;
+  K9.order = ORDER; const MINI_FOOD = {};
   // samples: a low shelf along the front, where a child can reach
   box(.5, .04, 7.2, M.wood, RF.x0 + 3.86, .36, 0); box(.04, .34, 7.2, M.deskBlack, RF.x0 + 4.07, .17, 0); [-3.5, 3.5].forEach(z => box(.46, .34, .05, M.deskBlack, RF.x0 + 3.86, .17, z));
+  const grab = new THREE.Mesh(new THREE.BoxGeometry(.38, .12, .38), new THREE.MeshBasicMaterial({visible:false})); grab.position.y = .05; // unseen, so a flat slice is as easy to pick up as a burger
   ORDER.forEach(([id, label], i) => { const z = 2.94 - i*.98, x = RF.x0 + 3.88;
-    cyl(.17, .17, .015, RM.white, x, .388, z); const g = new THREE.Group(); g.scale.setScalar(1.15); g.position.set(x, .396, z); g.rotation.y = -.35; g.userData = {food:id, home:g.position.clone()}; FOOD[id](g); scene.add(g); K9.foods[id] = g;
+    cyl(.17, .17, .015, RM.white, x, .388, z); const g = new THREE.Group(); g.scale.setScalar(1.15); g.position.set(x, .396, z); g.rotation.y = -.35; g.userData = {food:id, home:g.position.clone()}; FOOD[id](g); g.add(grab.clone()); scene.add(g); K9.foods[id] = g;
     signPlane(.8, .17, [{text:label, size:label.length > 13 ? 17 : 22, weight:700, color:'#ffd49a', track:1}], RF.x0 + 4.095, .255, z, Math.PI/2, '#120d0a'); });
   K9.make = id => { const g = new THREE.Group(); FOOD[id](g); return g; };
   signPlane(4.6, .15, [{text:'PICK A SAMPLE AND GIVE IT TO A DOG   \u00b7   PRETEND FOOD FOR ROBOT DOGS', size:20, weight:700, color:'#ffffff', track:2}], RF.x0 + 4.095, .085, 0, Math.PI/2, '#24552a');
@@ -5069,7 +5071,7 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     [['biscuit', 1.05, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.05, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, .87, 0); T.add(g);
       const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
       const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, -.12, .26); MESHY[id].minis.push(d);
-      const b = bowlOf(SPOT[id][2], '', g, .3, .262, 0, .3); const p = FOOD[{biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id]]; const f = new THREE.Group(); f.scale.setScalar(.34); f.position.set(.3, .275, 0); p(f); g.add(f);
+      const b = bowlOf(SPOT[id][2], '', g, .3, .262, 0, .3); const mf = {biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id], p = FOOD[mf]; const f = new THREE.Group(); (MINI_FOOD[mf] = MINI_FOOD[mf] || []).push(f); f.scale.setScalar(.34); f.position.set(.3, .275, 0); p(f); g.add(f);
       // the open food cabinet in the front of the base, and the name
       box(.36, .17, .012, matOf(0x2a1c12), -.17, .12, .206, g); box(.35, .008, .02, M.wood, -.17, .115, .214, g);
       BOXES.slice(0, 4).forEach((bx, i) => { const w = foodBox(bx[1], -.255 + (i % 2)*.17, .04 + Math.floor(i/2)*.08, .215, .13, g); w.rotation.y = -Math.PI/2; });
@@ -5092,6 +5094,12 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   Object.keys(MESHY).forEach(id => { const N = id[0].toUpperCase() + id.slice(1);
     loadModel('/store-3d/models/' + N + '_mini_store_v1.glb', m => { [K9.dogs[id], ...MESHY[id].minis].forEach(d => wearMeshy(d, m, id));
       if (!isTouch) loadModel('/store-3d/models/' + N + (id === 'reggie' ? '_store_v2.glb' : '_store_v1.glb'), f => wearMeshy(K9.dogs[id], f, id)); }); });
+  // Dr. O's own Meshy food takes the place of the simple shapes: [file, longest side in the store, lay flat, turn]. Cake and taco are still simple shapes.
+  const MEAL = {pizza:['Pizza', .3, 0, 0], burger:['Burger', .23, 0, 0], gravy:['Biscuit', .21, 0, 0], waffle:['Waffle', .24, 1, 0], chicken:['Chicken', .28, 0, 0]};
+  Object.keys(MEAL).forEach(id => { const [file, size, flat, turn] = MEAL[id];
+    loadModel('/store-3d/models/' + file + '_food_store_v1.glb', m => { const g = new THREE.Group(), w = new THREE.Group(); w.add(m); if (flat) m.rotation.x = -Math.PI/2; w.rotation.y = turn; g.add(w); g.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(g), d = b.getSize(new THREE.Vector3()), k = size/Math.max(d.x, d.z), c = b.getCenter(new THREE.Vector3()); w.scale.setScalar(k); w.position.set(-c.x*k, -b.min.y*k, -c.z*k);
+      FOOD[id] = t => t.add(g.clone()); [K9.foods[id], ...(MINI_FOOD[id] || [])].forEach(t => { t.clear(); FOOD[id](t); }); K9.foods[id].add(grab.clone()); }); });
   // talking collar on its own stand
   cyl(.3, .36, 1.0, M.deskBlack, 16.8, .5, 4.9); box(.62, .02, .62, M.amberGlow, 16.8, 1.0, 4.9);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(.16, .03, 10, 32), matOf(0x8a2a3a)); collar.position.set(16.8, 1.28, 4.9); scene.add(collar);
@@ -6653,7 +6661,7 @@ addEventListener('mousemove', e => {
 cv.addEventListener('pointerdown', e => {
   feed.down = null; if (!feedOn() || talking || document.pointerLockElement === cv) return; feedAim(e);
   const bowl = feedPick(K9.bowls), id = feedPick(K9.foods);
-  if (feed.held && bowl && !id){ feedGive(feed.held, bowl); feed.down = {id:null}; return; }
+  if (feed.held && bowl && (!id || id === feed.held)){ feedGive(feed.held, bowl); feed.down = {id:null}; return; }
   if (id){ if (feed.held && feed.held !== id) feedDrop(); feed.held = id; feed.down = {id, x:e.clientX, y:e.clientY, p:e.pointerId}; feed.moved = false; K9.foods[id].scale.setScalar(1.45); cv.style.cursor = 'grabbing'; }
   else if (feed.held) feedDrop();
 });
