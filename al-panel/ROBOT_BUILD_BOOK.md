@@ -413,9 +413,22 @@ The 14 body pieces come to about 4.5 kg and 333 hours (14 days) of printing, sup
 
 **To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
 
-### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25, not drawn)
+### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25; mini Reggie version 1 drawn, DO NOT PRINT YET)
 
 Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this is Dr. O's design:
+
+**MINI REGGIE, VERSION 1: DO NOT PRINT ANY FILE YET.** Every file waits for the safety check of the design. The turf lid, the bowl and the reader holder also wait until the real QR reader (due January 14) is measured.
+
+- **Files:** `3D_printer_files/3mf/mini_reggie_v1` (14 files, colors painted on), scripts in `3D_printer_files/scripts/mini_reggie_v1`. Pictures: `images/mini_reggie_assembled_v1.png`, `images/mini_reggie_door_open_v1.png`, and `images/mini_reggie_all_turf_v1.png` (color comparison only, no print files). 3D page: https://claude.ai/artifact/586Dcg1vLPW7GLhXFimTJk
+- **The dog:** made from Dr. O's model `Reggie_robot_v1.glb`, straightened, 203 mm (8 in) tall, real surface and real copper parts. Raised copper stands 0.3 mm higher so it prints. Body and head are two pieces, cut just above the collar.
+- **Size:** box 253.5 x 127 x 76 mm (10 x 5 x 3 in), turf lid 256.9 x 130.5 mm. The nose is over the bowl; the tail hangs about 12 mm past the box.
+- **Servo:** MG90S in the body, as in Bedtime Buddy, with the clip-on hub; at least 4.0 mm of plastic round it. Its size is from sellers' pages, not the maker's. The wire goes down a back leg in an 8.2 mm way, as in Ms. Paige. The head turns 30 degrees each way.
+- **Reader:** under the bowl looking up through a fixed clear window, about 55 mm from the code (the manual says 5 to 30 cm). Not tested: glare from the window, and the manual's clear cone of 81 degrees is partly cut off by the window.
+- **Cabinet:** 5 1/4 x 4 1/4 x 2 5/8 in inside, one shelf, 15 little food boxes (3 across, 5 deep). The REGGIE door has a coin lock.
+- **Weight:** about 900 g of filament before supports. Two pockets beside the reader take about 285 g of concrete. Worked out, not tested: with the concrete it takes about 3.1 N (11 oz) sideways at the head to start it tipping. That is a light push for a child.
+- **Not confirmed:** which pins on the round board are free for the reader and the servo, and whether the board can power the servo.
+
+The notes it was drawn from:
 
 - **Base:** a rectangle box, not a round one, so the dog's body can be longer than the orb's round base. Bigger than the orb's base.
 - **Inside the base:** the same round board the Wizarding Orb uses (58 mm across, about 49 mm tall with its feet).
@@ -427,13 +440,13 @@ Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this i
 - **Selling point (Dr. O):** the built in cabinet with the food and toys.
 - **Biscuit's bows (Dr. O, 2026-12-25):** her cabinet holds accessories like bows, held on her head by built in magnets. Magnets go fully sealed inside the printed head and inside each bow, since loose magnets are very dangerous if swallowed. Not drawn. Minis, foods, toys and bows get an age and small parts label, like other toys (Dr. O: small parts do not stop the build).
 - **Layout schematic, layout approved by Dr. O 2026-12-25:** `al-panel/images/mini_reggie_schematic_v3.png`. The mini foods stand in little boxes in the cabinet (Dr. O); the food names on the drawing are placeholders. Sizes are estimates, not a print file.
-- **QR reader in the base (Dr. O, 2026-12-25):** the minis scan their mini foods too, with the reader in the base instead of in the dog. Place to be worked out: under the bowl looking up, or in the front of the box. One reader per mini. Its reading distance and its plug into the round board are not checked.
+- **QR reader in the base (Dr. O, 2026-12-25):** the minis scan their mini foods too, with the reader in the base instead of in the dog. In version 1 it is under the bowl, looking up. One reader per mini. Its plug into the round board is not confirmed.
 - **Pattern to follow:** Dr. O's own minis, Bedtime Buddy and Ms. Paige (`Desktop\MINI_ROBOTS`): MG90S servo, clip-on head, wire down a leg.
 - **Finish:** copper vein for Reggie, gunmetal for Biscuit, silver for Mochi. The orb's own box is shiny black with copper silk waves running through it, printed in one go.
 
 **Sizes, measured from Dr. O's model files, 2026-12-25 (height x length x width):** Reggie 640 x 893 x 272 mm (25.2 x 35.2 x 10.7 in), to the tip of the ear and with the tail. Mochi's file `MOCHI.stl` is set at 400 x 423 x 271 mm (15.7 x 16.6 x 10.7 in). Biscuit's files are only 50 mm tall previews. Dr. O, 2026-12-25: Biscuit is taller than Reggie. About 27 in (686 mm) tall is the working size, not drawn. The mannequin listings, no longer the plan for Reggie, were 51.3, 48.9 and 70 cm tall.
 
-**Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: the servo's fit, its wire path down a leg, how the board powers it, sound and heat in a closed box.
+**Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: how the board powers the servo, sound and heat in a closed box.
 
 ### Made to order, and prices (Dr. O, 2026-12-25)
 
