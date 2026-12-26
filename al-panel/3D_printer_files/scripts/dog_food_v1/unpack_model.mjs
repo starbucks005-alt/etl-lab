@@ -1,0 +1,5 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {dequantize} from '@gltf-transform/functions';import fs from 'fs';
+const n=process.argv[2];const d=await new NodeIO().registerExtensions(ALL_EXTENSIONS).read('/home/user/etl-lab/store-3d/models/'+n+(process.argv[3]||'_for_printing_v1')+'.glb');await d.transform(dequantize());
+const nd=d.getRoot().listNodes().find(x=>x.getMesh()),m=nd.getWorldMatrix(),ps=nd.getMesh().listPrimitives();if(ps.length>1)console.log(n,'prims',ps.length);const p=ps[0];
+const P=p.getAttribute('POSITION'),o=new Float32Array(P.getCount()*3),e=[];for(let i=0;i<P.getCount();i++){P.getElement(i,e);for(let r=0;r<3;r++)o[i*3+r]=m[r]*e[0]+m[4+r]*e[1]+m[8+r]*e[2]+m[12+r]}
+const w=(k,a)=>fs.writeFileSync('../fp/'+n+'.'+k,Buffer.from(a.buffer,a.byteOffset,a.byteLength));w('pos',o);w('idx',new Uint32Array(p.getIndices().getArray()));w('uv',new Float32Array(p.getAttribute('TEXCOORD_0').getArray()));fs.writeFileSync('../fp/'+n+'.webp',p.getMaterial().getBaseColorTexture().getImage());

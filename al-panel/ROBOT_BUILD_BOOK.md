@@ -413,6 +413,28 @@ The 14 body pieces come to about 4.5 kg and 333 hours (14 days) of printing, sup
 
 **To make another word:** `3D_printer_files/scripts/word_bowls_v2/make_word_bowl.py` shapes the bowl and writes its design files, and `make_food.py` shapes the food.
 
+### Dog food from Dr. O's Meshy models (`dog_food_v1`)
+
+Dr. O's nine foods, one solid piece each, flat on the bottom, four colors at most. Print files: `3D_printer_files/3mf/dog_food_v1/big` for the full size dogs and `.../mini` for the minis. Picture of all nine: `Food_ready_to_print.png` in the same folder. **Status: drawn and test sliced, not printed yet.**
+
+PLA, 0.4 nozzle, 0.2 mm layers, **4 walls, 20% infill** (set these in Orca; the files do not carry them). Times and weights are from a test slice in a different slicing program, with one color and no purge waste, so expect Orca to say more.
+
+| Food | Big | Mini | Supports | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|
+| Pizza | 100 mm, 39 g, 3 h 28 min | 39 mm, 4 g, 23 min | off | tan | yellow | red | green |
+| Burger | 75 mm, 70 g, 5 h 55 min | 30 mm, 7 g, 41 min | **on** | gold | brown | red | green |
+| Biscuit | 70 mm, 51 g, 4 h 14 min | 27 mm, 5 g, 26 min | **on** | gold | cream | | |
+| Waffle | 90 mm, 46 g, 4 h 13 min | 35 mm, 5 g, 34 min | off | gold | | | |
+| Chicken | 110 mm, 47 g, 3 h 55 min | 43 mm, 4 g, 25 min | **on** | orange brown | cream | | |
+| Cake | 85 mm, 82 g, 6 h 21 min | 33 mm, 8 g, 39 min | off | cream | tan | brown | |
+| Dog biscuit | 90 mm, 21 g, 1 h 58 min | 35 mm, 2 g, 12 min | off | tan | | | |
+| Hot dog | 110 mm, 56 g, 4 h 37 min | 43 mm, 5 g, 29 min | off | tan | red | yellow | |
+| Steak | 100 mm, 41 g, 3 h 40 min | 39 mm, 4 g, 24 min | off | brown red | cream | | |
+
+The burger's cheese is the same gold as its bun, to stay at four colors. Decoration. Not food. Not a pet toy. The minis are small pieces, not for children under 3.
+
+To change a size: `3D_printer_files/scripts/dog_food_v1/unpack_model.mjs` opens the Meshy copy from `store-3d/models`, then `make_food.py` makes the print file.
+
 ### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25; mini Reggie version 1 drawn, only files 7, 13 and 14 may be printed)
 
 Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this is Dr. O's design:
