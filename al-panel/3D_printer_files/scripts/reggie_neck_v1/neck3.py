@@ -13,10 +13,27 @@ def outline(z,extra=0):
     q=c.offset(5,J).offset(-5,J).to_polygons()
     sg=lambda q:.5*(np.dot(q[:,0],np.roll(q[:,1],-1))-np.dot(q[:,1],np.roll(q[:,0],-1)))
     return CS([max(q,key=sg)])
+_c={}
+def raw(z,extra):
+    k=(round(z,3),extra)
+    if k not in _c: _c[k]=outline(z,extra)
+    return _c[k]
+def good(z,extra):   # where the fur is broken by a hole, borrow the outlines just above and below
+    a=raw(z,extra).area();near=[raw(z+d,extra).area() for d in(-6,-4,-2,2,4,6) if H-6<z+d<-.02]
+    if a>.93*np.median(near): return raw(z,extra)
+    print('   outline broken at',round(z,2),'area',round(a),'usual',round(np.median(near)))
+    pick=[]
+    for s_ in(-1,1):
+        for d in np.arange(.5,9,.5):
+            q=z+s_*d
+            if q<-.02 and raw(q,extra).area()>.93*np.median(near): pick.append(raw(q,extra));break
+    r=pick[0]
+    for p in pick[1:]: r=r^p
+    return r
 def fill(z0,z1,step=.5,inset=.9,extra=0):   # solid inside the fur, a little under its surface
     out=[]
     for z in np.arange(z0,z1-1e-6,step):
-        a=outline(z+.02,extra)^outline(z+step-.02,extra);out.append(MA.extrude(a.offset(-inset,J).simplify(.03),step+.004).translate((0,0,z)))
+        a=good(z+.02,extra)^good(z+step-.02,extra);out.append(MA.extrude(a.offset(-inset,J).simplify(.03),step+.02).translate((0,0,z)))
     return MA.batch_boolean(out,mf.OpType.Add)
 LUG=[(30,13),(150,13),(255,13)]; BUMP=90.
 BX,BZ=OLD[0]+4.1,-34.5
@@ -49,6 +66,23 @@ for ps in range(2):
             if c_.area()>.2 and mr>61: add.append(MA.extrude(c_.offset(.5,J)-CS.circle(56,90),.42).translate((0,0,z)))
     print('thickened spots',len(add));neck=(neck+MA.batch_boolean(add,mf.OpType.Add)).trim_by_plane((0,0,1),H).trim_by_plane((0,0,-1),0) if add else neck
 neck=max(neck.decompose(),key=lambda k:k.volume())
+import scipy.sparse as sp,scipy.sparse.csgraph as gr
+def voids(m):
+    g_=m.to_mesh();v=np.asarray(g_.vert_properties,float)[:,:3];_,ix=np.unique(v,axis=0,return_inverse=True);f=ix.ravel()[np.asarray(g_.tri_verts,int)];N_=ix.max()+1;u=np.zeros((N_,3));u[ix.ravel()]=v
+    k,l=gr.connected_components(sp.coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(N_,N_)),False);w=np.bincount(l[f[:,0]],np.einsum('ij,ij->i',u[f[:,0]],np.cross(u[f[:,1]],u[f[:,2]]))/6,k)
+    return [(w[i],u[l==i].min(0),u[l==i].max(0)) for i in range(k) if w[i]<0]
+fill_solid=(fill(H,0,inset=.3,extra=56.)-cav)-MA.batch_boolean(cut,mf.OpType.Add);vo=voids(neck);print('sealed pockets',len(vo),'biggest mm3',[round(-a[0],2) for a in sorted(vo,key=lambda a:a[0])[:4]])
+for w_,a_,b_ in vo: neck+=MA.cube(tuple(b_-a_+.1)).translate(tuple(a_-.05))^fill_solid
+print('sealed pockets left',len(voids(neck)))
+ar=[(float(z),neck.slice(float(z)).area()) for z in np.arange(H+.05,-.05,.1)]
+jump=[(round(z,2),round(a),round(b)) for (z,a),(_,b) in zip(ar,ar[1:]) if abs(a-b)>400]
+print('sudden changes in solid area, layer to layer:',jump)
+def cavities(m):   # sealed or slit shaped hollows: look at the solid cut up the middle
+    n_=0
+    for an in range(0,180,10):
+        s_=m.rotate((0,0,an)).rotate((90,0,0)).slice(0.);n_=max(n_,max([len([1 for w in c_.to_polygons() if sg(w)<-.05]) for c_ in s_.decompose()]+[0]))
+    return n_
+print('hollows inside the solid, any of 18 upright cuts:',cavities(neck))
 # ---- the plates (bearing: 71 mm square, holes 59 mm apart, 9 mm thick; servo: MG996R)
 def hexa(af,z0,z1,p,rot=0): return MA.cylinder(z1-z0,af/3**.5,af/3**.5,6).rotate((0,0,rot)).translate((p[0],p[1],z0))
 def hole(r,p,z0=-90,z1=40): return cyl(r,z0,z1).translate((p[0],p[1],0))
@@ -120,6 +154,6 @@ import os;os.makedirs('out',exist_ok=True)
 save(neck,'out/10_Reggie_neck_piece_v1.3mf',colour=True);tst=(neck^cyl(62.5,H,-23));rr=ring^cyl(62.5,-50,0);print('test halves twist',[round((tst^rr.rotate((0,0,-d))).volume(),1) for d in(0,16,32)]);save(tst.translate((-64,0,-H))+rr.translate((64,0,43)),'out/11_PRINT_FIRST_Reggie_neck_lock_test_v1.3mf');save(deck,'out/12_Reggie_neck_bearing_plate_v1.3mf',flip=True);save(plate,'out/13_Reggie_neck_servo_plate_v1.3mf')
 pickle.dump({k:(np.asarray(m.to_mesh().vert_properties)[:,:3],np.asarray(m.to_mesh().tri_verts)) for k,m in P.items()},open('neckset.pkl','wb'))
 allp=tst.translate((-64,0,-H))+rr.translate((64,0,43))+deck.rotate((180,0,0)).translate((-64,118,-6))+plate.translate((50-11.6,104,46.9))
-d=allp.decompose();print([(round(k.volume(),2),[round(v,1) for v in k.bounding_box()]) for k in d]);d=[k for k in d if k.volume()>1000];allp=MA.compose(d);print('bodies',len(d),'box',[round(v,1) for v in allp.bounding_box()],'lowest of each',[round(k.bounding_box()[2],2) for k in d])
+d=allp.decompose();print([(round(k.volume(),2),[round(v,1) for v in k.bounding_box()]) for k in d]);d=[k for k in d if k.volume()>1000];print('bodies',len(d),'box',[round(v,1) for v in allp.bounding_box()],'lowest of each',[round(k.bounding_box()[2],2) for k in d])
 save(allp,'out/1_START_FIRST_Reggie_neck_test_and_servo_plates_v1.3mf')
 os.replace('out/10_Reggie_neck_piece_v1.3mf','out/2_Reggie_neck_piece_v1.3mf')
