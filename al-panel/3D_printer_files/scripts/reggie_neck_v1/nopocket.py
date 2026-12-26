@@ -1,5 +1,6 @@
 # removes sealed inside pockets from a finished print file, touching nothing on the outside
-import zipfile,re,sys,numpy as np,scipy.sparse as sp,scipy.sparse.csgraph as gr,manifold3d as mf
+import zipfile,re,sys,numpy as np,manifold3d as mf
+from joined import sp,gr
 src,dst=sys.argv[1:3];Z=zipfile.ZipFile(src);t=Z.read('3D/3dmodel.model').decode()
 v=np.array(re.findall(r'<vertex x="([-\d.]+)" y="([-\d.]+)" z="([-\d.]+)"',t),float)
 L=re.findall(r'<triangle [^>]*/>',t);f=np.array([re.search(r'v1="(\d+)" v2="(\d+)" v3="(\d+)"',q).groups() for q in L],int)

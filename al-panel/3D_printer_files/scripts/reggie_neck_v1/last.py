@@ -1,4 +1,5 @@
-import zipfile,re,numpy as np,scipy.sparse as sp,scipy.sparse.csgraph as gr,sys
+import zipfile,re,numpy as np,sys
+from joined import sp,gr
 f_=sys.argv[1]
 t=zipfile.ZipFile(f_).read('3D/3dmodel.model').decode()
 v=np.array(re.findall(r'<vertex x="([-\d.]+)" y="([-\d.]+)" z="([-\d.]+)"',t),float);f=np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"',t),int)

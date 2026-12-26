@@ -1,7 +1,7 @@
 # Reggie chest (front v12) with a separate lock ring that bolts in one way only
 s=open('neck3.py').read();exec(s.split('# ---- neck piece')[0]);import time;t0=time.time()
 sg=lambda q:.5*(np.dot(q[:,0],np.roll(q[:,1],-1))-np.dot(q[:,1],np.roll(q[:,0],-1)))
-a=s.index('import scipy.sparse as sp');exec(s[a:s.index('fill_solid=')])
+a=s.index('from joined import');exec(s[a:s.index('fill_solid=')])
 nv,nt=pickle.load(open('neckset.pkl','rb'))['neck'];neck=MA(mf.Mesh(vert_properties=nv.astype(np.float32),tri_verts=nt.astype(np.uint32)))
 low=M.trim_by_plane((0,0,-1),-H)
 YF=-57.                                            # flat side of the ring, toward his chest: it can only go in one way

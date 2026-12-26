@@ -66,7 +66,7 @@ for ps in range(2):
             if c_.area()>.2 and mr>61: add.append(MA.extrude(c_.offset(.5,J)-CS.circle(56,90),.42).translate((0,0,z)))
     print('thickened spots',len(add));neck=(neck+MA.batch_boolean(add,mf.OpType.Add)).trim_by_plane((0,0,1),H).trim_by_plane((0,0,-1),0) if add else neck
 neck=max(neck.decompose(),key=lambda k:k.volume())
-import scipy.sparse as sp,scipy.sparse.csgraph as gr
+from joined import sp,gr
 def voids(m):
     g_=m.to_mesh();v=np.asarray(g_.vert_properties,float)[:,:3];_,ix=np.unique(v,axis=0,return_inverse=True);f=ix.ravel()[np.asarray(g_.tri_verts,int)];N_=ix.max()+1;u=np.zeros((N_,3));u[ix.ravel()]=v
     k,l=gr.connected_components(sp.coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(N_,N_)),False);w=np.bincount(l[f[:,0]],np.einsum('ij,ij->i',u[f[:,0]],np.cross(u[f[:,1]],u[f[:,2]]))/6,k)
