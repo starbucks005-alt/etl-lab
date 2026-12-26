@@ -583,6 +583,10 @@ Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
 
 **In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-25. Anything for children needs its safety testing first.
 
+## The minis' stage in the 3D store (Dr. O, 2026-12-25)
+
+Dr. O: "they're hiding in the corner" and "CELEBRATE THEM!!" The mini robot dogs stand on their own lit stage in the open floor, the first thing people see coming in from the lobby, with an arch of lights, a big sign and $450 each. The bouncing ball came out the same day (Dr. O).
+
 ## Bring Your Treasures to Life (Dr. O, 2026-12-25)
 
 Dr. O, 2026-12-25: this can be advertised as a real business now, because there are several: Christmas Bear, Yoda, Princess, Puppy and Mayan Man. A person's own treasure gets a voice, a personality and a small round board.

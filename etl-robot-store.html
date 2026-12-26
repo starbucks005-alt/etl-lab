@@ -5081,11 +5081,26 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     const n = b - a, step = 6.2/n; for (let i = a; i < b; i++){ const z = 3.1 - step*(i - a + .5); [-.23, .23].forEach((d, k) => foodBox(BOXES[i][1], RF.x0 + .24 + k*.02, y + .025, z + d, 1.05)); } });
 
   // the mini robot dogs on their turf boxes (Dr. O: Biscuit 8 1/2 in, Reggie 8, Mochi 5 3/4; shiny black with copper, gunmetal or silver; name, bowl and food cabinet in the base)
-  { const T = new THREE.Group(); T.position.set(RF.x0 + 2.1, 0, 5.0); T.rotation.y = Math.PI; scene.add(T); // faces the room
-    box(3.2, .06, .8, M.wood, 0, .84, 0, T); box(3.0, .8, .66, M.deskBlack, 0, .41, 0, T); solids.push({x:RF.x0 + 2.1, z:5.0, w:1.6, d:.45});
-    signPlane && T.add(signPlane(2.7, .42, [{text:'MINI ROBOT DOGS', size:42, weight:800, color:'#ffd49a', track:4}, {text:'Coming soon, $450 each', size:25, weight:500}], 0, .48, .345, 0, '#120d0a'));
+  // Dr. O, 2026-12-25: "they're hiding in the corner", "CELEBRATE THEM!!" Their own lit stage in the open floor, facing people as they walk in from the lobby.
+  { const SX = 20.7, SZ = -2.9, SR = -1.98, T = new THREE.Group(); T.position.set(SX, 0, SZ); T.rotation.y = SR; scene.add(T);
+    const at = (x, z) => [SX + x*Math.cos(SR) + z*Math.sin(SR), SZ - x*Math.sin(SR) + z*Math.cos(SR)];
+    box(5.0, .1, 2.0, M.deskBlack, 0, .05, 0, T); box(5.06, .03, 2.06, RM.gold, 0, .1, 0, T); box(4.9, .02, 1.9, turf, 0, .12, 0, T);
+    box(4.3, .62, .8, M.deskBlack, 0, .42, -.1, T); box(4.44, .05, .92, RM.gold, 0, .75, -.1, T); box(1.42, .26, .84, M.deskBlack, 0, .9, -.1, T); box(1.5, .04, .9, RM.gold, 0, 1.05, -.1, T);
+    [-1.8, -.9, 0, .9, 1.8].forEach(x => { const [a, b] = at(x, 0); solids.push({x:a, z:b, r:.85}); });
+    T.add(signPlane(4.1, .46, [{text:'$450 EACH   \u00b7   COMING SOON', size:62, weight:800, color:'#ffd49a', track:4}], 0, .43, .31, 0, '#120d0a'));
+    // the arch: two posts, a big sign you can read from both sides, and round bulbs all the way around
+    [-2.36, 2.36].forEach(x => { box(.12, 3.7, .12, RM.gold, x, 1.95, -.62, T); });
+    box(4.84, 1.12, .1, M.deskBlack, 0, 3.3, -.62, T);
+    [0, Math.PI].forEach(a => T.add(signPlane(4.5, .94, [{text:'MINI ROBOT DOGS', size:104, weight:800, color:'#ffd49a', track:6}, {text:'They talk. They come with food.', size:44, weight:600, color:'#ffffff'}], 0, 3.3, a ? -.68 : -.56, a, '#17110c')));
+    const bulbs = [], bulb = (x, y) => [-.55, -.69].forEach(z => { const m = new THREE.MeshBasicMaterial({color:0xffe2a8}), b = new THREE.Mesh(new THREE.SphereGeometry(.036, 10, 8), m); b.position.set(x, y, z); T.add(b); bulbs.push(m); });
+    for (let i = 0; i <= 20; i++){ const x = -2.36 + i*.236; bulb(x, 3.86); if (i > 0 && i < 20) bulb(x, 2.74); } for (let i = 1; i < 14; i++) [-2.36, 2.36].forEach(x => bulb(x, .3 + i*.25));
+    // spotlights: a soft beam on each dog
+    const beam = new THREE.MeshBasicMaterial({color:0xffdca0, transparent:true, opacity:.075, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
+    [[-1.42, .78], [0, 1.08], [1.42, .78]].forEach(([x, y]) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.07, .56, 2.74 - y, 28, 1, true), beam); c.position.set(x, (2.74 + y)/2, -.2); T.add(c); cyl(.07, .1, .16, M.deskBlack, x, 2.7, -.42, T); });
+    { const [a, b] = at(0, 1.5); rLight(0xffe0b0, 1.5, 6, a, 2.7, b); }
+    window.__miniBulbs = bulbs; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { const t = performance.now()/900; bulbs.forEach((m, i) => { const k = .72 + .28*Math.sin(t + (i >> 1)*.55); m.color.setRGB(k, k*.86, k*.62); }); }, 90);
     const veins = (col) => canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const q = rand(5); for (let i = 0; i < 9; i++){ g.strokeStyle = col; g.globalAlpha = .55 + q()*.45; g.lineWidth = 2 + q()*7; const y = q()*h; g.beginPath(); g.moveTo(-10, y); g.bezierCurveTo(w*.3, y - 70 + q()*140, w*.6, y - 80 + q()*160, w + 10, q()*h); g.stroke(); } g.globalAlpha = 1; });
-    [['biscuit', 1.05, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.05, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, .87, 0); T.add(g);
+    [['biscuit', 1.42, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.42, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, x ? .775 : 1.07, -.1); g.scale.setScalar(1.4); g.rotation.y = .12; T.add(g);
       const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
       const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, .12, .26); d.rotation.y = Math.PI + .28;  // toward the visitors (Dr. O, 2026-12-25)
        MESHY[id].minis.push(d);
@@ -5126,12 +5141,10 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   signPlane(1.0, .5, [{text:'TALKING COLLAR', size:30, weight:700, color:'#ffd49a', track:3}, {text:'Pick a voice and phrases', size:22, weight:500}], 16.8, .75, 4.52, Math.PI, '#120d0a');
   solids.push({x:16.8, z:4.9, r:.42});
   rLight(0xffb060, 1.0, 9, 14, 4.6, 0);
-  // the virtual ball: a light-blue hologram ball that visitors "throw" for the dogs
-  { const ball = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), RM.holo2); ball.position.set(15, .6, 0); scene.add(ball); window.__k9ball = ball; }
   // what you can do here (the obstacle course came out, Dr. O, 2026-12-25: "the play area doesn't do anything")
   signPlane(1.5, 1.35, [{text:'K9 COMMAND CENTER', size:34, weight:700, color:'#ffd49a', track:3, glow:8}, {text:' ', size:10},
-    {text:'Feed the dogs', size:28, weight:500}, {text:'Throw a virtual ball', size:28, weight:500}, {text:'Give voice commands', size:28, weight:500}, {text:'Teach a trick', size:28, weight:500}], 19.4, 1.45, -3.5, -.75, '#120d0a');
-  box(.06, .8, .06, M.steel, 19.4, .4, -3.5); solids.push({x:19.4, z:-3.5, r:.35});
+    {text:'Feed the dogs', size:28, weight:500}, {text:'Talk with the dogs', size:28, weight:500}, {text:'Give voice commands', size:28, weight:500}, {text:'Teach a trick', size:28, weight:500}], 14.6, 1.45, 5.0, Math.PI + .25, '#120d0a');
+  box(.06, .8, .06, M.steel, 14.6, .4, 5.0); solids.push({x:14.6, z:5.0, r:.35});
 }
 
 // ---------- Tea Party with the Twins: the round table in the open center of the lobby ----------
@@ -6042,7 +6055,8 @@ function goFloor(f, spot){
   const S = {
     ted:  {x:12.4, z:-7.2, yaw:.35, label:'Fireside Chat with Ted'},
     tea:  {x:TEA.x + .2, z:TEA.z + 2.6, yaw:0, label:'Tea Party with the Twins'},
-    k9:   {x:19.2, z:-.2, yaw:Math.PI/2, label:'K9 Command Center'},
+    k9:   {x:18.2, z:.1, yaw:Math.PI/2, label:'K9 Command Center'},
+    minis: {x:innerWidth < innerHeight ? 11.9 : 17.4, z:innerWidth < innerHeight ? -6.6 : -4.2, yaw:-1.95, label:'Mini Robot Dogs'},   // farther back on a tall phone, so the price fits
     everly: {x:-4.2, z:2.4, yaw:Math.PI/2 - .1, label:'Everly Castle'},
     workshop: {x:-7.6, z:-10.6, yaw:Math.PI/2, label:'Roboteer Workshop'},
     stairs: {x:28.4, z:-5.25, yaw:-Math.PI/2 + .25, label:'Grand Staircase'},
@@ -6148,8 +6162,8 @@ const spots = [
   {id:'reggie', x:14.8, z:0, r:1.0, label:'Talk with Reggie'},
   {id:'mochi', x:14.8, z:2.35, r:1.0, label:'Talk with Mochi'},
   {id:'feed', x:17.0, z:0, r:1.25, label:'Feed the dogs'},
-  {id:'minis', x:14.6, z:4.6, r:.95, label:'Look at the mini robot dogs'},
-  {id:'k9', x:19.6, z:-.3, r:1.4, label:'Throw the ball for the dogs'},
+  {id:'minis', x:18.7, z:-3.75, r:1.15, label:'Look at the mini robot dogs'},
+  {id:'k9', x:18.9, z:.9, r:1.1, label:'K9 Command Center'},
   {id:'collar', x:16.8, z:3.9, r:.9, label:'Try the talking collar'},
   {id:'lumvivo', x:-8.3, z:.5, r:1.1, label:'Look at the Princess LumVivo'},
   {id:'companion', x:-8.3, z:4.8, r:1.1, label:'Look at the princess companion'},
@@ -6245,7 +6259,7 @@ function elleMenu(line){
   elleSay(line, [
     ['Tea party with the twins', () => goFloor('lobby', 'tea')],
     ['Fireside chat with Ted', () => goFloor('lobby', 'ted')],
-    ['K9 Command Center', () => goFloor('lobby', 'k9')],
+    ['K9 Command Center', () => goFloor('lobby', 'k9')], ['See the mini robot dogs', () => goFloor('lobby', 'minis')],
     ['Everly Castle', () => goFloor('lobby', 'everly')],
     ['Roboteer Workshop', () => goFloor('lobby', 'workshop')],
     ['Second floor', () => elleSay('upstairs', [['Take the elevator up', () => goFloor('up', 'foyer')], ['Show me the staircase', () => goFloor('lobby', 'stairs')], ['Somewhere else', () => elleMenu('else')], leave])],
@@ -6287,11 +6301,10 @@ const RTALK = {
   companion: (nm, role) => { nm.textContent = 'Princess Companion'; role.textContent = 'Everly Castle edition';
     say('The white Everly Castle companion box, with its small gold castle and pink light strip.', [leave]); },
   k9: (nm, role) => { nm.textContent = 'K9 Command Center'; role.textContent = 'Biscuit, Reggie and Mochi';
-    say('Feed the dogs, throw the virtual ball, or give them a voice command.', [
+    say('Feed the dogs, talk with them, or give them a voice command.', [
       ['Feed the dogs', () => { closeTalk(); feedView(); }],
       ['Talk with the dogs', () => { closeTalk(); meetDog('reggie'); }],
       ['Prices and what comes with them', () => saleOpen('dogs')],
-      ['Throw the ball', () => { window.__k9throw = 1; say('Off it goes! Reggie’s after it.', [leave]); }],
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   feed: () => feedView(),
   minis: (nm, role) => { nm.textContent = 'Mini Robot Dogs'; role.textContent = 'Coming soon';
@@ -7441,10 +7454,6 @@ function frame(){
   manageLights(dt);
   if (window.__tickPrints) window.__tickPrints(t);
   window.__feedTick(dt);
-  if (window.__k9ball){                                                    // the virtual ball arcs out over the course and back
-    const B = window.__k9ball, k = (t*.35) % 1;
-    B.position.set(14.6 + 3.8*Math.sin(k*Math.PI), .35 + 1.4*Math.abs(Math.sin(k*Math.PI*2)), -.3 + .8*Math.sin(k*Math.PI*2));
-  }
   if (!window.__greetersOut && player.x > RX + 2){ window.__greetersOut = true; GREETERS.forEach(gr => { gr.glassT = 1; gr.stepT = 1; }); }   // the greeters step out of their tubes when you come in
   {
     if (!reduce){ window.__fire.intensity = 1.3 + Math.sin(t*9)*.2 + Math.sin(t*23)*.15; window.__flames.forEach((f, i) => f.scale.y = .9 + .15*Math.sin(t*(7 + i*3) + i)); window.__holo.rotation.y += dt*.8; if (window.__fairyTick) window.__fairyTick(t); if (window.__sunTick) window.__sunTick(t); window.__collar.rotation.y += dt*.6; }
