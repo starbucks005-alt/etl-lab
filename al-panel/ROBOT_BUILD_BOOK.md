@@ -435,7 +435,7 @@ The burger's cheese is the same gold as its bun, to stay at four colors. Decorat
 
 To change a size: `3D_printer_files/scripts/dog_food_v1/unpack_model.mjs` opens the Meshy copy from `store-3d/models`, then `make_food.py` makes the print file.
 
-### Food boxes with opening lids (Dr. O, 2026-12-26, `dog_food_boxes_v1`)
+### Food boxes with opening lids (Dr. O, 2026-12-25, `dog_food_boxes_v1`)
 
 Printed boxes that open like a pizza box, one for each food, sized around it. Chicken and waffles holds two waffles and one chicken. Dr. O's art goes on the lid as a sticker: every lid is the same shape as the art (720 x 766). This replaces the bought plastic boxes. **Status: drawn and test sliced, not printed yet.** Checked on the computer: the food fits, and the lid swings open 180 degrees without hitting the box.
 
@@ -506,8 +506,8 @@ The notes it was drawn from:
 
 - **Made to order, her answer for the store:** work on a robot starts once the order is placed. A robot order takes 2 to 4 weeks before shipping (shipping, not delivery).
 - **The mini robots can cost less than the full-size ones, depending on print time.** Work out each mini's price from its real print hours, filament and parts, plus the time to put it together, once it is drawn. 
-- **Prices, decided by Dr. O, 2026-12-26, all made to order:** the twins $800 each, or both for $1,500. The full-size dogs $1,200 each, or all three for $3,000, with their bowls and food. The minis $450 each, with food; still marked coming soon. Food can be bought on its own (prices not set). Toys and bows are not decided.
-- **Dr. O, 2026-12-26: the robots are ready to sell.** The store has an order panel, `SALE` in `etl-robot-store.html`: what comes with each robot, and an order form that emails Dr. O. It takes no payment. More than one order means more printers (Dr. O), so 2 to 4 weeks stays.
+- **Prices, decided by Dr. O, 2026-12-25, all made to order:** the twins $800 each, or both for $1,500. The full-size dogs $1,200 each, or all three for $3,000, with their bowls and food. The minis $450 each, with food; still marked coming soon. Food can be bought on its own (prices not set). Toys and bows are not decided.
+- **Dr. O, 2026-12-25: the robots are ready to sell.** The store has an order panel, `SALE` in `etl-robot-store.html`: what comes with each robot, and an order form that emails Dr. O. It takes no payment. More than one order means more printers (Dr. O), so 2 to 4 weeks stays.
 
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
@@ -576,41 +576,41 @@ Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
 
 **Not decided:** whether dogs in one house share a preference list; how Biscuit knows which bow is on; codes or tap tags. The reader on order reads codes, its light is white when on and green when it reads, and the document asks for blue.
 
-**Boxes, now printed with opening lids (Dr. O, 2026-12-26; see Food boxes above). The earlier plan, 2026-12-25:** plastic, so they last; bought clear or white boxes with Dr. O's own waterproof stickers, not printed, so the printer is free for the dogs. They must stack, fit on a shelf and be easy to recognize. Best match found so far, not bought or measured: Sterilite Small FlipTop, item 18038612, clear, lid attached by a hinge, made to stack, sold 12 to a case, 7 5/8 x 6 1/2 x 4 1/2 inches outside. The maker's page does not give the inside size. The v2 dinners are 6.35 inches across and up to about 2 3/4 inches tall, so they probably do not fit lying flat. Measure a real box first, then make the kibble bed and bowl a little smaller. The treats keep their size, because the ball has to stay at least 50 mm across.
+**Boxes, now printed with opening lids (Dr. O, 2026-12-25; see Food boxes above). The earlier plan, 2026-12-25:** plastic, so they last; bought clear or white boxes with Dr. O's own waterproof stickers, not printed, so the printer is free for the dogs. They must stack, fit on a shelf and be easy to recognize. Best match found so far, not bought or measured: Sterilite Small FlipTop, item 18038612, clear, lid attached by a hinge, made to stack, sold 12 to a case, 7 5/8 x 6 1/2 x 4 1/2 inches outside. The maker's page does not give the inside size. The v2 dinners are 6.35 inches across and up to about 2 3/4 inches tall, so they probably do not fit lying flat. Measure a real box first, then make the kibble bed and bowl a little smaller. The treats keep their size, because the ball has to stay at least 50 mm across.
 
 **Feeding the dogs in the 3D store (Dr. O's idea, 2026-12-25, built):** the food boxes stand on shelves behind the dogs, samples sit on a low shelf in front with signs, and each dog has a bowl with its name (Mochi blue, Biscuit orange, Reggie green). A visitor picks up a sample with the mouse or a finger, drops it in a bowl, and that dog reacts out loud and in words. The big dogs stand on turf like their minis, and the minis are on a table beside them, marked coming soon. The pizza lines are Dr. O's script. The lines for the other nine foods are drafts for Dr. O to change; they are in `netlify/functions/_dog-food-lines.js` and in `DOG_FOOD` in `etl-robot-store.html`, and the two must match. The dogs, big and mini, are Dr. O's own Meshy models (`Biscuit_store_v1.glb`, `Reggie_store_v2.glb` which is v1 without the loose screwdriver, `Mochi_store_v1.glb`, and a light `_mini_store_v1.glb` of each for the minis and for phones). The Pizza Party, Burger Bites and Chicken & Waffles boxes carry Dr. O's box art with the scrambled small print replaced; the paw stands where the scan code goes. The pizza, burger, biscuit, waffle, chicken, cake, steak, hot dog and dog biscuit are Dr. O's Meshy foods (`*_food_store_v1.glb`; full-size originals are in Dr. O's Dog Food folder). The taco is still a simple shape. For printing, the minis' food is the same food made smaller (Dr. O, 2026-12-25). Dr. O makes each food once in Meshy, for the store and for printing, four colors at most.
 
-**In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-26. Anything for children needs its safety testing first.
+**In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-25. Anything for children needs its safety testing first.
 
-## Bring Your Treasures to Life (Dr. O, 2026-12-26)
+## Bring Your Treasures to Life (Dr. O, 2026-12-25)
 
-Dr. O, 2026-12-26: this can be advertised as a real business now, because there are several: Christmas Bear, Yoda, Princess, Puppy and Mayan Man. A person's own treasure gets a voice, a personality and a small round board.
+Dr. O, 2026-12-25: this can be advertised as a real business now, because there are several: Christmas Bear, Yoda, Princess, Puppy and Mayan Man. A person's own treasure gets a voice, a personality and a small round board.
 
 - **In the store:** the "Your treasures" tab on the order panel. Address for an ad: emerging-tech-lab.com/bring-your-treasures-to-life opens it directly. It asks for a quote. **Price: not decided.**
-- **Shown now:** Christmas Bear, Mayan Man, Princess and Puppy. Princess and Puppy were business: sold and delivered to a paying customer (Dr. O, 2026-12-26). The customer's names and story are never shown.
+- **Shown now:** Christmas Bear, Mayan Man, Princess and Puppy. Princess and Puppy were business: sold and delivered to a paying customer (Dr. O, 2026-12-25). The customer's names and story are never shown.
 - **Not shown yet:** Yoda is another company's character, so he stays out of ads until the lawyer has been asked.
 
-## The Rising Sun magician lamp (Dr. O's idea, 2026-12-26, to brainstorm)
+## The Rising Sun magician lamp (Dr. O's idea, 2026-12-25, to brainstorm)
 
 A lamp with a magician inside, to honor a new series. The magician belongs to the Rising Sun line but **is not one of the fairies**: the Court stays at seven.
 
 - It asks for a name and an age first, so its answers suit the age.
 - It glows and pulses, and wakes at 6:30 as a rising sun.
-- **The first one is built** (Dr. O's photos, 2026-12-26): a glowing globe on a round black base with two white bands, a copper star on the front and speaker holes, with a cord. The Wizarding Orb's file says a touch on the star wakes it.
+- **The first one is built** (Dr. O's photos, 2026-12-25): a glowing globe on a round black base with two white bands, a copper star on the front and speaker holes, with a cord. The Wizarding Orb's file says a touch on the star wakes it.
 - **The HP Professor was only for Dr. O's family** and is not for sale. The lamp that is sold needs a magician of Dr. O's own: no Hogwarts, no Harry Potter names, no sorting into houses. Dr. O's rule stays: never dark, never against God.
 - Before one is sold for children: ask the lawyer about children's privacy (a name, an age and a voice), and do the safety testing.
 - **To decide:** the magician's name and voice, whether the wake time can be changed, the price, and which series it honors and how that may be said.
 
 ## Talking Pet Collar: the first one is built and works (Dr. O, 2026-12-25)
 
-Made by Dr. O on the evening of 2026-12-25. **It works.** It is **4.5 in (114 mm) long, too big for Cupcake.** The next one needs to be smaller.
+Made by Dr. O on the night of 2026-12-24. **It works.** It is **4.5 in (114 mm) long, too big for Cupcake.** The next one needs to be smaller.
 
 - **To measure first:** Cupcake's neck, and the length, width and thickness of each part inside, so it is clear which part sets the size.
 - **To decide:** whether this first size is also kept for bigger dogs.
 
-## Boxes for the Rising Sun Court lamps and candles (Dr. O, 2026-12-26)
+## Boxes for the Rising Sun Court lamps and candles (Dr. O, 2026-12-25)
 
-Dr. O, 2026-12-26: the lamps and candles can now be made. What is missing is boxes to put them in and deliver them.
+Dr. O, 2026-12-25: the lamps and candles can now be made. What is missing is boxes to put them in and deliver them.
 
 - **Lamp size:** the globe was designed 144 mm across (5.7 in). The whole lamp, judged from Dr. O's photo only, is about 220 mm tall (8.7 in). **Measure a finished one before any box is made or bought.**
 - **Candle size:** not measured yet.
@@ -618,6 +618,6 @@ Dr. O, 2026-12-26: the lamps and candles can now be made. What is missing is box
 - **In the box, suggested:** the lamp or candle, its cord, a card with its character's portrait and story (Dr. O's own idea for the candles), and a one-page start guide in print.
 - Do a drop test with a packed box before the first one is mailed.
 
-## The Sphere, its own line (Dr. O's idea, 2026-12-26, to brainstorm)
+## The Sphere, its own line (Dr. O's idea, 2026-12-25, to brainstorm)
 
 The globe that houses the HP Professor can house anyone. Suggestions to start from, none decided: a storyteller for bedtime, a grandparent's My Echo (with that family's permission), a Good Company friend, a teacher or a study helper, or a character made to order. **To decide:** who comes first, one size or two, colors, the price, and whether the magician lamp belongs to this line, the Rising Sun line, or both.

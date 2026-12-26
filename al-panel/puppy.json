@@ -1,5 +1,5 @@
 {
-  "_about": "Puppy, a talking plush Dalmatian, brought to life by Dr. O for a paying customer, sold and delivered: Bring Your Treasures to Life (Dr. O, 2026-12-26). May be shown as an example by name. This repository is public, so the customer's names and family story are never written here: they come from the board's own request (an X-Family header, from family.h on Dr. O's computer). The voice is an ElevenLabs voice chosen by Dr. O.",
+  "_about": "Puppy, a talking plush Dalmatian, brought to life by Dr. O for a paying customer, sold and delivered: Bring Your Treasures to Life (Dr. O, 2026-12-25). May be shown as an example by name. This repository is public, so the customer's names and family story are never written here: they come from the board's own request (an X-Family header, from family.h on Dr. O's computer). The voice is an ElevenLabs voice chosen by Dr. O.",
   "personas": {
     "puppy": {
       "name": "Puppy",
