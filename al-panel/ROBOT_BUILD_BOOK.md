@@ -435,6 +435,27 @@ The burger's cheese is the same gold as its bun, to stay at four colors. Decorat
 
 To change a size: `3D_printer_files/scripts/dog_food_v1/unpack_model.mjs` opens the Meshy copy from `store-3d/models`, then `make_food.py` makes the print file.
 
+### Food boxes with opening lids (Dr. O, 2026-12-26, `dog_food_boxes_v1`)
+
+Printed boxes that open like a pizza box, one for each food, sized around it. Chicken and waffles holds two waffles and one chicken. Dr. O's art goes on the lid as a sticker: every lid is the same shape as the art (720 x 766). This replaces the bought plastic boxes. **Status: drawn and test sliced, not printed yet.** Checked on the computer: the food fits, and the lid swings open 180 degrees without hitting the box.
+
+Print files: `3D_printer_files/3mf/dog_food_boxes_v1/big` and `.../mini`, tray and lid on one plate, one color. PLA, **0.28 mm layers, 2 walls, 10% infill, supports off**. Stickers at the right size: `Food_box_labels_v1.docx` in the same folder; print at 100%.
+
+| Box | Big | Mini |
+|---|---|---|
+| Pizza | 103 x 110 x 28 mm, 83 g, 7 h 39 min | 43 x 46 x 12 mm, 11 g, 1 h 4 min |
+| Burger | 85 x 90 x 56 mm, 84 g, 6 h 40 min | 37 x 39 x 24 mm, 13 g, 1 h 4 min |
+| Chicken and waffles | 113 x 120 x 77 mm, 152 g, 11 h 47 min | 46 x 50 x 32 mm, 21 g, 1 h 39 min |
+| Biscuit | 80 x 85 x 47 mm, 69 g, 5 h 40 min | 34 x 36 x 20 mm, 10 g, 53 min |
+| Cake | 89 x 95 x 78 mm, 108 g, 8 h 14 min | 37 x 40 x 32 mm, 16 g, 1 h 13 min |
+| Hot dog | 113 x 120 x 39 mm, 109 g, 9 h 32 min | 46 x 50 x 17 mm, 15 g, 1 h 20 min |
+| Steak | 104 x 110 x 23 mm, 78 g, 7 h 23 min | 43 x 46 x 11 mm, 10 g, 1 h 2 min |
+| Dog biscuit | 94 x 100 x 19 mm, 63 g, 6 h 4 min | 39 x 42 x 9 mm, 9 g, 52 min |
+
+**Hinge pins:** two for each box, cut from leftover 1.75 mm filament. Big 22 mm, mini 11 mm. No screws, no soldering. Line up the lid, push each pin in from the outside until it stops, and put a drop of glue on the outside end.
+
+**Look at on the first one:** whether the pins slide in, and whether the lid snaps shut without being too tight.
+
 ### Mini robot dogs on a talking base (Dr. O's idea, 2026-12-25; mini Reggie version 1 drawn, only files 7, 13 and 14 may be printed)
 
 Small Reggie, Biscuit and Mochi as examples of the full size dogs. All of this is Dr. O's design:
@@ -484,7 +505,9 @@ The notes it was drawn from:
 ### Made to order, and prices (Dr. O, 2026-12-25)
 
 - **Made to order, her answer for the store:** work on a robot starts once the order is placed. A robot order takes 2 to 4 weeks before shipping (shipping, not delivery).
-- **The mini robots can cost less than the full-size ones, depending on print time.** Work out each mini's price from its real print hours, filament and parts, plus the time to put it together, once it is drawn. No mini price is set.
+- **The mini robots can cost less than the full-size ones, depending on print time.** Work out each mini's price from its real print hours, filament and parts, plus the time to put it together, once it is drawn. 
+- **Prices, decided by Dr. O, 2026-12-26, all made to order:** the twins $800 each, or both for $1,500. The full-size dogs $1,200 each, or all three for $3,000, with their bowls and food. The minis $450 each, with food; still marked coming soon. Food can be bought on its own (prices not set). Toys and bows are not decided.
+- **Dr. O, 2026-12-26: the robots are ready to sell.** The store has an order panel, `SALE` in `etl-robot-store.html`: what comes with each robot, and an order form that emails Dr. O. It takes no payment. More than one order means more printers (Dr. O), so 2 to 4 weeks stays.
 
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
 
@@ -553,8 +576,8 @@ Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
 
 **Not decided:** whether dogs in one house share a preference list; how Biscuit knows which bow is on; codes or tap tags. The reader on order reads codes, its light is white when on and green when it reads, and the document asks for blue.
 
-**Boxes, decided by Dr. O, 2026-12-25:** plastic, so they last; bought clear or white boxes with Dr. O's own waterproof stickers, not printed, so the printer is free for the dogs. They must stack, fit on a shelf and be easy to recognize. Best match found so far, not bought or measured: Sterilite Small FlipTop, item 18038612, clear, lid attached by a hinge, made to stack, sold 12 to a case, 7 5/8 x 6 1/2 x 4 1/2 inches outside. The maker's page does not give the inside size. The v2 dinners are 6.35 inches across and up to about 2 3/4 inches tall, so they probably do not fit lying flat. Measure a real box first, then make the kibble bed and bowl a little smaller. The treats keep their size, because the ball has to stay at least 50 mm across.
+**Boxes, now printed with opening lids (Dr. O, 2026-12-26; see Food boxes above). The earlier plan, 2026-12-25:** plastic, so they last; bought clear or white boxes with Dr. O's own waterproof stickers, not printed, so the printer is free for the dogs. They must stack, fit on a shelf and be easy to recognize. Best match found so far, not bought or measured: Sterilite Small FlipTop, item 18038612, clear, lid attached by a hinge, made to stack, sold 12 to a case, 7 5/8 x 6 1/2 x 4 1/2 inches outside. The maker's page does not give the inside size. The v2 dinners are 6.35 inches across and up to about 2 3/4 inches tall, so they probably do not fit lying flat. Measure a real box first, then make the kibble bed and bowl a little smaller. The treats keep their size, because the ball has to stay at least 50 mm across.
 
 **Feeding the dogs in the 3D store (Dr. O's idea, 2026-12-25, built):** the food boxes stand on shelves behind the dogs, samples sit on a low shelf in front with signs, and each dog has a bowl with its name (Mochi blue, Biscuit orange, Reggie green). A visitor picks up a sample with the mouse or a finger, drops it in a bowl, and that dog reacts out loud and in words. The big dogs stand on turf like their minis, and the minis are on a table beside them, marked coming soon. The pizza lines are Dr. O's script. The lines for the other nine foods are drafts for Dr. O to change; they are in `netlify/functions/_dog-food-lines.js` and in `DOG_FOOD` in `etl-robot-store.html`, and the two must match. The dogs, big and mini, are Dr. O's own Meshy models (`Biscuit_store_v1.glb`, `Reggie_store_v2.glb` which is v1 without the loose screwdriver, `Mochi_store_v1.glb`, and a light `_mini_store_v1.glb` of each for the minis and for phones). The Pizza Party, Burger Bites and Chicken & Waffles boxes carry Dr. O's box art with the scrambled small print replaced; the paw stands where the scan code goes. The pizza, burger, biscuit, waffle, chicken, cake, steak, hot dog and dog biscuit are Dr. O's Meshy foods (`*_food_store_v1.glb`; full-size originals are in Dr. O's Dog Food folder). The taco is still a simple shape. For printing, the minis' food is the same food made smaller (Dr. O, 2026-12-25). Dr. O makes each food once in Meshy, for the store and for printing, four colors at most.
 
-**In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Nothing goes up for sale before Dr. O has printed and handled it, and anything for children needs its safety testing first.
+**In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-26. Anything for children needs its safety testing first.

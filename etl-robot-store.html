@@ -145,6 +145,15 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 .again{display:block;margin:8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}
 .who .voiceBtn{margin:0 8px 0 auto;white-space:nowrap;flex-shrink:0}#tedStand,#dogLeave{white-space:nowrap;flex-shrink:0}#talk .voiceBtn{margin-right:0}@media (max-width:600px){body:has(#talk[style*="block"]) #leave{display:none}#dogChat .who .name,#tedChat .who .name{font-size:17px}.who .voiceBtn,#dogLeave,#tedStand{font-size:13px!important;padding:8px 10px!important}}.voiceBtn[hidden]{display:none}#feedSay{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 24px));z-index:7;display:none;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:12px 48px 12px 16px;font-size:18px;line-height:1.4}@media (max-width:900px) and (min-height:641px){#feedSay{bottom:76px}}@media (max-height:640px){#feedSay{top:62px;bottom:auto;padding-top:8px;padding-bottom:8px}}@media (max-height:480px){#feedSay{top:auto;bottom:6px;left:10px;transform:none;width:auto;max-width:calc(100vw - 200px);font-size:14px;line-height:1.3}#feedSay b,#feedSay span{font-size:14px;line-height:1.3}#feedSay button{min-height:32px;padding-top:4px;padding-bottom:4px;margin-top:4px}}#feedSay span{display:block}body:has(#feedSay[style*="block"]) #act{visibility:hidden}#feedSay b{display:block;color:var(--gold);font:700 17px Montserrat,Arial,sans-serif;margin-bottom:2px}#feedSay #feedList{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;min-height:36px;font:600 13px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid rgba(240,169,85,.5);border-radius:999px;cursor:pointer}#feedSay .again{display:inline-block}#feedClose{position:absolute;right:6px;top:6px;width:40px;height:40px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}
 .madeTo{margin-top:10px;font-size:15px;color:var(--muted)}.madeTo summary{cursor:pointer;color:var(--gold)}.madeTo p{margin:6px 0 0;line-height:1.45}
+/* what is for sale, with everything that comes with it (Dr. O's prices, 2026-12-26) */
+#sale{position:fixed;inset:0;z-index:9999;display:none;background:rgba(8,5,3,.72);align-items:center;justify-content:center;padding:12px}#sale.on{display:flex}
+#sale .card{width:min(640px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;background:#120d09;border:1px solid rgba(240,169,85,.6);border-radius:16px;padding:16px 18px;color:#f4ebdd;font:16px/1.45 Montserrat,Arial,sans-serif}
+#sale .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#sale h2{font:700 22px Montserrat,Arial,sans-serif;color:var(--gold);margin:0}
+#sale button{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+#sale .tabs,#sale .picks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#sale button[aria-pressed="true"],#sale .send{background:var(--gold);color:#1a1206}
+#sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
+#sale form{display:flex;flex-direction:column;gap:8px}#sale input,#sale textarea{font:16px Montserrat,Arial,sans-serif;background:rgba(255,255,255,.06);color:#f4ebdd;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:9px 12px;box-sizing:border-box;width:100%}
+#dogOrder{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;margin-top:10px}
 #dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(244,235,221,.7);z-index:4;pointer-events:none}
 .touch #cross{display:none}
@@ -242,7 +251,14 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <button type="button" id="dogHear" aria-pressed="false"></button><details id="dogWords"><summary></summary><div></div></details><audio id="dogAudio" preload="none"></audio><audio id="liveVoice" preload="none"></audio>
   <div id="dogLog" aria-live="polite"></div>
   <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
-  <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details></div>
+  <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details><button type="button" id="dogOrder">Prices and what comes with them</button></div>
+<div id="sale" role="dialog" aria-modal="true" aria-label="Order a robot"><div class="card"><div class="top"><h2 id="saleName"></h2><button type="button" id="saleClose">Close</button></div>
+  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="food">Food</button></div>
+  <div id="saleBody"></div>
+  <form id="saleForm"><h3 id="saleAsk"></h3><div class="picks" id="salePicks" role="group" aria-labelledby="saleAsk"></div>
+    <input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required>
+    <textarea name="notes" rows="2" maxlength="3000" placeholder="Anything we should know?" aria-label="Anything we should know?"></textarea>
+    <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px" aria-hidden="true"><button type="submit" class="send"></button><p class="small" id="saleMsg" role="status"></p></form></div></div>
 <div id="feedSay" role="status"><button type="button" id="feedClose" aria-label="Close">&times;</button><b></b><span></span><button type="button" id="feedList">Pick from a list</button></div>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
@@ -4981,7 +4997,7 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   box(3.36, .05, 7.36, turf, RF.x0 + 1.9, .3, 0);
     solids.push({x:RF.x0 + 2.12, z:0, w:1.95, d:3.7});
   signPlane(5.6, 1.0, [{text:'K9 COMMAND CENTER', size:118, weight:800, track:10}], RF.x0 + .04, 4.0, 0, Math.PI/2);
-  signPlane(1.3, 1.6, [{text:'MEET', size:46, weight:700, color:'#f3e7d6'}, {text:'YOUR NEW', size:46, weight:700, color:'#f3e7d6'}, {text:'BEST', size:62, weight:800, color:'#ffd49a', glow:10}, {text:'FRIEND', size:62, weight:800, color:'#ffd49a', glow:10}], RF.x0 + .04, 2.0, -5.0, Math.PI/2, '#17110c');
+  signPlane(1.3, 1.6, [{text:'MEET', size:46, weight:700, color:'#f3e7d6'}, {text:'YOUR NEW', size:46, weight:700, color:'#f3e7d6'}, {text:'BEST', size:62, weight:800, color:'#ffd49a', glow:10}, {text:'FRIEND', size:62, weight:800, color:'#ffd49a', glow:10}, {text:'$1,200 each, all three $3,000', size:20, weight:700, color:'#f3e7d6'}], RF.x0 + .04, 2.0, -5.0, Math.PI/2, '#17110c');
   const dog = (z, o, parent = scene, x = RF.x0 + 1.55, y = .325) => {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(o.s || 1); parent.add(g);
     const body = matOf(o.body), light = matOf(o.light || o.body), headM = matOf(o.head || o.body);
@@ -5067,7 +5083,7 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   // the mini robot dogs on their turf boxes (Dr. O: Biscuit 8 1/2 in, Reggie 8, Mochi 5 3/4; shiny black with copper, gunmetal or silver; name, bowl and food cabinet in the base)
   { const T = new THREE.Group(); T.position.set(RF.x0 + 2.1, 0, 5.0); T.rotation.y = Math.PI; scene.add(T); // faces the room
     box(3.2, .06, .8, M.wood, 0, .84, 0, T); box(3.0, .8, .66, M.deskBlack, 0, .41, 0, T); solids.push({x:RF.x0 + 2.1, z:5.0, w:1.6, d:.45});
-    signPlane && T.add(signPlane(2.7, .42, [{text:'MINI ROBOT DOGS', size:42, weight:800, color:'#ffd49a', track:4}, {text:'Coming soon', size:25, weight:500}], 0, .48, .345, 0, '#120d0a'));
+    signPlane && T.add(signPlane(2.7, .42, [{text:'MINI ROBOT DOGS', size:42, weight:800, color:'#ffd49a', track:4}, {text:'Coming soon, $450 each', size:25, weight:500}], 0, .48, .345, 0, '#120d0a'));
     const veins = (col) => canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const q = rand(5); for (let i = 0; i < 9; i++){ g.strokeStyle = col; g.globalAlpha = .55 + q()*.45; g.lineWidth = 2 + q()*7; const y = q()*h; g.beginPath(); g.moveTo(-10, y); g.bezierCurveTo(w*.3, y - 70 + q()*140, w*.6, y - 80 + q()*160, w + 10, q()*h); g.stroke(); } g.globalAlpha = 1; });
     [['biscuit', 1.05, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.05, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, .87, 0); T.add(g);
       const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
@@ -5170,7 +5186,7 @@ const TEA = {x:-3, z:1.4};
   { const g = new THREE.Group(); g.position.set(TX + 1.45, 0, TZ - .95); g.rotation.y = .3; scene.add(g);
     [-1, 1].forEach(s => box(.05, 1.6, .05, RM.gold, s*.45, .8, -.06, g)); box(.05, 1.6, .05, RM.gold, 0, .75, -.34, g);
     g.add(signPlane(1.05, 1.15, [{text:'TEA PARTY', size:32, weight:700, color:'#c2557a', track:2}, {text:'WITH THE TWINS', size:22, weight:700, color:'#c2557a', track:2}, {text:'Astro & Astri', size:20, weight:500, color:'#7a5a6a'}, {text:' ', size:8},
-      {text:'Tea party', size:20, weight:500, color:'#5a4a40'}, {text:'Storytelling', size:20, weight:500, color:'#5a4a40'}, {text:'Jokes', size:20, weight:500, color:'#5a4a40'}, {text:'Birthday photos', size:20, weight:500, color:'#5a4a40'}], 0, 1.3, 0, 0, '#fff4f7'));
+      {text:'Tea party', size:20, weight:500, color:'#5a4a40'}, {text:'Storytelling', size:20, weight:500, color:'#5a4a40'}, {text:'Jokes', size:20, weight:500, color:'#5a4a40'}, {text:'Birthday photos', size:20, weight:500, color:'#5a4a40'}, {text:'$800 each, both $1,500', size:20, weight:700, color:'#c2557a'}], 0, 1.3, 0, 0, '#fff4f7'));
     solids.push({x:TX + 1.45, z:TZ - .95, r:.4}); }
   solids.push({x:TX, z:TZ - .15, r:1.2});
   rLight(0xffd6e0, .9, 6, TX, 2.8, TZ + .3);
@@ -6234,6 +6250,7 @@ function elleMenu(line){
     ['Roboteer Workshop', () => goFloor('lobby', 'workshop')],
     ['Second floor', () => elleSay('upstairs', [['Take the elevator up', () => goFloor('up', 'foyer')], ['Show me the staircase', () => goFloor('lobby', 'stairs')], ['Somewhere else', () => elleMenu('else')], leave])],
     ['Tell me about you', () => elleSay('me', [['Back', () => elleMenu('where')], leave])],
+    ['Robots you can order', () => saleOpen('twins')],
     ['What does made to order mean?', () => elleSay('order', [['Back', () => elleMenu('where')], leave])],
     ['Take me to The Shop', shopReply],
     leave,
@@ -6258,6 +6275,7 @@ const RTALK = {
     say('Come sit down, there’s tea! We’re Astro and Astri, the twins. At our table you can have a tea party, hear a story, trade jokes, or take birthday photos with us.', [
       ['Pour me a cup', () => say('Here you go. Careful, it’s pretend tea.', [['Where are the princesses?', () => say('Right next to us, under the pink turrets. That’s Everly Castle.', [leave])], leave])],
       ['Tell me a joke', () => say('Why did the robot go on vacation? It needed to recharge its batteries!', [leave])],
+      ['Prices and what comes with them', () => saleOpen('twins')],
       ['Birthday photos', () => say('Birthday kids sit right between us for the picture. In the store, we’ll say cheese with you.', [leave])],
       ['Where are the princesses?', () => say('Right next to us, under the pink turrets. That’s Everly Castle.', [leave])], leave]); },
   collar: (nm, role) => { nm.textContent = 'Talking collar'; role.textContent = 'Pick a voice';
@@ -6272,11 +6290,12 @@ const RTALK = {
     say('Feed the dogs, throw the virtual ball, or give them a voice command.', [
       ['Feed the dogs', () => { closeTalk(); feedView(); }],
       ['Talk with the dogs', () => { closeTalk(); meetDog('reggie'); }],
+      ['Prices and what comes with them', () => saleOpen('dogs')],
       ['Throw the ball', () => { window.__k9throw = 1; say('Off it goes! Reggie’s after it.', [leave]); }],
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   feed: () => feedView(),
   minis: (nm, role) => { nm.textContent = 'Mini Robot Dogs'; role.textContent = 'Coming soon';
-    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one stands on turf, on a shiny black box with a food cabinet built into the front.', [leave]); },
+    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one stands on turf, on a shiny black box with a food cabinet built into the front. They come with food, too.', [['Price and what comes with them', () => saleOpen('minis')], leave]); },
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
     say('The walls going up show Terry’s robots, AI portraits, Echo families and customer stories. Upstairs is Create Your Digital Self: Echo Hall, the Software Tryout Arcade, the Custom Builds Studio and the Collectors Gallery.', [['Walk up', () => goFloor('up', 'stairsTop')], leave]); },
   princess: (nm, role) => { nm.textContent = 'Everly Castle'; role.textContent = 'Ten princesses';
@@ -6386,6 +6405,49 @@ $('tedAsk').onsubmit = async e => {
   if (ok){ f.reset(); $('tedAskMsg').textContent = 'Sent. Dr. O will write back to you by email.'; }
   else $('tedAskMsg').textContent = 'That did not go through. Please write to drterryoroszi@emerging-tech-lab.com.';
 };
+/* ---------- what is for sale (Dr. O's prices, 2026-12-26). An order goes by email to Dr. O through rent-request.js, the same way as Buy Ted.
+   No payment is taken here. The same prices are in netlify/functions/store-chat.js (FOR_SALE); tests/store_sale_test.js checks they match. ---------- */
+const SALE = {
+  twins: {name:'Astro and Astri, the twins', price:'$800 each, or both for $1,500', made:1, ask:'Who would you like?', picks:['Astro, $800', 'Astri, $800', 'Both twins, $1,500'], send:'Send my order',
+    lists:[['Each twin comes with', ['A talking robot the size of a 3-year-old, champagne with copper accents', 'Their own voice and personality', 'Green eyes that light up', 'An outfit to wear']],
+      ['And their favorite toy', ['Astro: his teddy bear, TB', 'Astri: her baby doll']]]},
+  dogs: {name:'Biscuit, Reggie and Mochi', price:'$1,200 each, or all three for $3,000', made:1, ask:'Who would you like?', picks:['Biscuit, $1,200', 'Reggie, $1,200', 'Mochi, $1,200', 'All three dogs, $3,000'], send:'Send my order',
+    lists:[['Each dog comes with', ['A full-size talking robot dog with their own voice and personality', 'Their own metal: gunmetal for Biscuit, copper for Reggie, silver for Mochi', 'A dog bowl with their name on it', 'Their favorite pretend food, in boxes with lids that open']],
+      ['What makes each one special', ['Biscuit, about 27 inches tall: lifts a paw while she tells a story. Food: biscuits and gravy', 'Reggie, about 25 inches tall: turns his head and wags his tail. Food: birthday cake and pizza', 'Mochi, about 16 inches tall: sits down. Food: pizza and a burger']],
+      ['Get all three', ['They talk to each other']]]},
+  minis: {name:'Mini Robot Dogs', price:'$450 each', soon:1, ask:'Who would you like to hear about?', picks:['Mini Biscuit', 'Mini Reggie', 'Mini Mochi', 'All three minis'], send:'Tell me when they are ready',
+    lists:[['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with turf on top, their name, and a food cabinet built in', 'Their own little bowl', 'Mini pretend food in mini boxes']]]},
+  food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
+    lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},
+};
+let saleNow = 'twins', saleSent = false; const salePick = new Set();
+function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S = SALE[id], el = (t, x) => { const n = document.createElement(t); n.textContent = x; return n; };
+  $('saleName').textContent = S.name; document.querySelectorAll('#sale .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sale === id));
+  const B = $('saleBody'); B.innerHTML = ''; const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
+  if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
+  S.lists.forEach(([h, l]) => { B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
+  if (id !== 'twins'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
+  $('saleAsk').textContent = S.ask; const P = $('salePicks'); P.innerHTML = '';
+  S.picks.forEach(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', false); P.appendChild(b);
+    b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
+      if (!S.many && S.picks.length > 1 && salePick.size === S.picks.length - 1){ salePick.clear(); salePick.add(S.picks[S.picks.length - 1]); }   // picking every one is the same as the set, at the set price
+      P.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', salePick.has(k.textContent))); }; });
+  const f = $('saleForm'); f.querySelector('.send').textContent = S.send; f.querySelector('.send').disabled = false;
+  $('saleMsg').textContent = S.made ? 'No payment now. Dr. O will write back to you by email.' : 'Dr. O will write to you by email.'; document.querySelector('#sale .card').scrollTop = 0; }
+function saleOpen(id){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); $('sale').classList.add('on'); $('saleClose').focus(); }
+function saleShut(){ $('sale').classList.remove('on'); }
+$('saleClose').onclick = saleShut; $('dogOrder').onclick = () => saleOpen('dogs');
+$('sale').addEventListener('click', e => { if (e.target === $('sale')) saleShut(); });
+['keydown', 'keyup'].forEach(t => addEventListener(t, e => { if ($('sale').classList.contains('on')){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') saleShut(); } }, true));
+document.querySelectorAll('#sale .tabs button').forEach(b => b.onclick = () => saleShow(b.dataset.sale));
+$('saleForm').onsubmit = async e => { e.preventDefault(); if (saleSent) return; const f = e.target, S = SALE[saleNow], btn = f.querySelector('.send'), msg = $('saleMsg');
+  if (!salePick.size){ msg.textContent = 'Please pick at least one first.'; return; }
+  btn.disabled = true; msg.textContent = 'Sending...'; let ok = false, why = '';
+  try { const r = await fetch('/.netlify/functions/rent-request', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kind:'contact', name:f.elements.name.value, email:f.elements.email.value,
+      interest:((S.made ? 'ORDER: ' : S.soon ? 'Tell me when ready: ' : 'Food prices: ') + [...salePick].join('; ')).slice(0, 200), notes:f.elements.notes.value, website:f.elements.website.value})});
+    ok = r.ok; if (!ok) why = (await r.json().catch(() => ({}))).error || ''; } catch (_) {}
+  if (ok){ saleSent = true; f.reset(); msg.textContent = 'Sent. Dr. O will write back to you by email.'; }
+  else { btn.disabled = false; msg.textContent = why || 'That did not go through. Please write to drterryoroszi@emerging-tech-lab.com.'; } };
 $('tedForm').onsubmit = async e => {
   e.preventDefault();
   const inp = $('tedIn'), msg = inp.value.trim(); if (!msg) return;
