@@ -601,6 +601,16 @@ A lamp with a magician inside, to honor a new series. The magician belongs to th
 - Before one is sold for children: ask the lawyer about children's privacy (a name, an age and a voice), and do the safety testing.
 - **To decide:** the magician's name and voice, whether the wake time can be changed, the price, and which series it honors and how that may be said.
 
+## Boxes for the Rising Sun Court lamps and candles (Dr. O, 2026-12-26)
+
+Dr. O, 2026-12-26: the lamps and candles can now be made. What is missing is boxes to put them in and deliver them.
+
+- **Lamp size:** the globe was designed 144 mm across (5.7 in). The whole lamp, judged from Dr. O's photo only, is about 220 mm tall (8.7 in). **Measure a finished one before any box is made or bought.**
+- **Candle size:** not measured yet.
+- **Suggested, not decided:** two boxes. A gift box with the Court's art that the customer keeps, and a plain shipping carton around it with about 2 inches of padding on every side. That makes the lamp's carton about 10 x 10 x 13 in, to check after measuring.
+- **In the box, suggested:** the lamp or candle, its cord, a card with its character's portrait and story (Dr. O's own idea for the candles), and a one-page start guide in print.
+- Do a drop test with a packed box before the first one is mailed.
+
 ## The Sphere, its own line (Dr. O's idea, 2026-12-26, to brainstorm)
 
 The globe that houses the HP Professor can house anyone. Suggestions to start from, none decided: a storyteller for bedtime, a grandparent's My Echo (with that family's permission), a Good Company friend, a teacher or a study helper, or a character made to order. **To decide:** who comes first, one size or two, colors, the price, and whether the magician lamp belongs to this line, the Rising Sun line, or both.
