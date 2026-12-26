@@ -601,6 +601,13 @@ A lamp with a magician inside, to honor a new series. The magician belongs to th
 - Before one is sold for children: ask the lawyer about children's privacy (a name, an age and a voice), and do the safety testing.
 - **To decide:** the magician's name and voice, whether the wake time can be changed, the price, and which series it honors and how that may be said.
 
+## Talking Pet Collar: the first one is built and works (Dr. O, 2026-12-25)
+
+Made by Dr. O on the evening of 2026-12-25. **It works.** It is **4.5 in (114 mm) long, too big for Cupcake.** The next one needs to be smaller.
+
+- **To measure first:** Cupcake's neck, and the length, width and thickness of each part inside, so it is clear which part sets the size.
+- **To decide:** whether this first size is also kept for bigger dogs.
+
 ## Boxes for the Rising Sun Court lamps and candles (Dr. O, 2026-12-26)
 
 Dr. O, 2026-12-26: the lamps and candles can now be made. What is missing is boxes to put them in and deliver them.
