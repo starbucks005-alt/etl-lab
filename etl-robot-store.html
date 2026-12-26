@@ -253,7 +253,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
   <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details><button type="button" id="dogOrder">Prices and what comes with them</button></div>
 <div id="sale" role="dialog" aria-modal="true" aria-label="Order a robot"><div class="card"><div class="top"><h2 id="saleName"></h2><button type="button" id="saleClose">Close</button></div>
-  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="food">Food</button></div>
+  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
   <div id="saleBody"></div>
   <form id="saleForm"><h3 id="saleAsk"></h3><div class="picks" id="salePicks" role="group" aria-labelledby="saleAsk"></div>
     <input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required>
@@ -6250,7 +6250,7 @@ function elleMenu(line){
     ['Roboteer Workshop', () => goFloor('lobby', 'workshop')],
     ['Second floor', () => elleSay('upstairs', [['Take the elevator up', () => goFloor('up', 'foyer')], ['Show me the staircase', () => goFloor('lobby', 'stairs')], ['Somewhere else', () => elleMenu('else')], leave])],
     ['Tell me about you', () => elleSay('me', [['Back', () => elleMenu('where')], leave])],
-    ['Robots you can order', () => saleOpen('twins')],
+    ['Robots you can order', () => saleOpen('twins')], ['Bring your treasure to life', () => saleOpen('treasures')],
     ['What does made to order mean?', () => elleSay('order', [['Back', () => elleMenu('where')], leave])],
     ['Take me to The Shop', shopReply],
     leave,
@@ -6419,6 +6419,10 @@ const SALE = {
     lists:[['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with turf on top, their name, and a food cabinet built in', 'Their own little bowl', 'Mini pretend food in mini boxes']]]},
   food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
     lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},
+  treasures: {name:'Bring Your Treasures to Life', price:'Every treasure is different, so ask for a quote', ask:'What is your treasure?', picks:['A stuffed animal', 'A doll', 'A statue or figure', 'Something else'], many:1, quote:1, send:'Ask for my quote',
+    lists:[['Your treasure gets', ['A voice chosen to suit it', 'A personality and a story of its own', 'A small round talking computer', 'It talks when somebody says its name']],
+      ['Already brought to life by Dr. O', ['Christmas Bear: a little bear cub who tells stories about the North Pole', 'Mayan Man: a clay and terra-cotta statue made in 1980, over four feet tall, who teaches a little Spanish', 'Princess: a plush cat, regal and dramatic, who acts as if she runs the house', 'Puppy: a plush Dalmatian, all heart, and Princess\u2019s best friend. Both sold and delivered']],
+      ['How it works', ['Tell Dr. O about your treasure: what it is, how big it is and its story', 'Dr. O writes back with a quote', 'Please do not send your treasure until you hear from Dr. O']]]},
 };
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
 function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S = SALE[id], el = (t, x) => { const n = document.createElement(t); n.textContent = x; return n; };
@@ -6426,7 +6430,7 @@ function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S
   const B = $('saleBody'); B.innerHTML = ''; const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
   if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
   S.lists.forEach(([h, l]) => { B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
-  if (id !== 'twins'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
+  if (id !== 'twins' && id !== 'treasures'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
   $('saleAsk').textContent = S.ask; const P = $('salePicks'); P.innerHTML = '';
   S.picks.forEach(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', false); P.appendChild(b);
     b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
@@ -6437,6 +6441,7 @@ function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S
 function saleOpen(id){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); $('sale').classList.add('on'); $('saleClose').focus(); }
 function saleShut(){ $('sale').classList.remove('on'); }
 $('saleClose').onclick = saleShut; $('dogOrder').onclick = () => saleOpen('dogs');
+{ const want = new URLSearchParams(location.search).get('see'); if (want && Object.prototype.hasOwnProperty.call(SALE, want)) setTimeout(() => saleOpen(want), 0); }   // an ad can open the panel, such as /bring-your-treasures-to-life
 $('sale').addEventListener('click', e => { if (e.target === $('sale')) saleShut(); });
 ['keydown', 'keyup'].forEach(t => addEventListener(t, e => { if ($('sale').classList.contains('on')){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') saleShut(); } }, true));
 document.querySelectorAll('#sale .tabs button').forEach(b => b.onclick = () => saleShow(b.dataset.sale));
@@ -6444,7 +6449,7 @@ $('saleForm').onsubmit = async e => { e.preventDefault(); if (saleSent) return; 
   if (!salePick.size){ msg.textContent = 'Please pick at least one first.'; return; }
   btn.disabled = true; msg.textContent = 'Sending...'; let ok = false, why = '';
   try { const r = await fetch('/.netlify/functions/rent-request', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kind:'contact', name:f.elements.name.value, email:f.elements.email.value,
-      interest:((S.made ? 'ORDER: ' : S.soon ? 'Tell me when ready: ' : 'Food prices: ') + [...salePick].join('; ')).slice(0, 200), notes:f.elements.notes.value, website:f.elements.website.value})});
+      interest:((S.made ? 'ORDER: ' : S.soon ? 'Tell me when ready: ' : S.quote ? 'QUOTE, Bring Your Treasures to Life: ' : 'Food prices: ') + [...salePick].join('; ')).slice(0, 200), notes:f.elements.notes.value, website:f.elements.website.value})});
     ok = r.ok; if (!ok) why = (await r.json().catch(() => ({}))).error || ''; } catch (_) {}
   if (ok){ saleSent = true; f.reset(); msg.textContent = 'Sent. Dr. O will write back to you by email.'; }
   else { btn.disabled = false; msg.textContent = why || 'That did not go through. Please write to drterryoroszi@emerging-tech-lab.com.'; } };

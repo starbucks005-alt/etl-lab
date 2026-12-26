@@ -581,3 +581,26 @@ Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
 **Feeding the dogs in the 3D store (Dr. O's idea, 2026-12-25, built):** the food boxes stand on shelves behind the dogs, samples sit on a low shelf in front with signs, and each dog has a bowl with its name (Mochi blue, Biscuit orange, Reggie green). A visitor picks up a sample with the mouse or a finger, drops it in a bowl, and that dog reacts out loud and in words. The big dogs stand on turf like their minis, and the minis are on a table beside them, marked coming soon. The pizza lines are Dr. O's script. The lines for the other nine foods are drafts for Dr. O to change; they are in `netlify/functions/_dog-food-lines.js` and in `DOG_FOOD` in `etl-robot-store.html`, and the two must match. The dogs, big and mini, are Dr. O's own Meshy models (`Biscuit_store_v1.glb`, `Reggie_store_v2.glb` which is v1 without the loose screwdriver, `Mochi_store_v1.glb`, and a light `_mini_store_v1.glb` of each for the minis and for phones). The Pizza Party, Burger Bites and Chicken & Waffles boxes carry Dr. O's box art with the scrambled small print replaced; the paw stands where the scan code goes. The pizza, burger, biscuit, waffle, chicken, cake, steak, hot dog and dog biscuit are Dr. O's Meshy foods (`*_food_store_v1.glb`; full-size originals are in Dr. O's Dog Food folder). The taco is still a simple shape. For printing, the minis' food is the same food made smaller (Dr. O, 2026-12-25). Dr. O makes each food once in Meshy, for the store and for printing, four colors at most.
 
 **In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-26. Anything for children needs its safety testing first.
+
+## Bring Your Treasures to Life (Dr. O, 2026-12-26)
+
+Dr. O, 2026-12-26: this can be advertised as a real business now, because there are several: Christmas Bear, Yoda, Princess, Puppy and Mayan Man. A person's own treasure gets a voice, a personality and a small round board.
+
+- **In the store:** the "Your treasures" tab on the order panel. Address for an ad: emerging-tech-lab.com/bring-your-treasures-to-life opens it directly. It asks for a quote. **Price: not decided.**
+- **Shown now:** Christmas Bear, Mayan Man, Princess and Puppy. Princess and Puppy were business: sold and delivered to a paying customer (Dr. O, 2026-12-26). The customer's names and story are never shown.
+- **Not shown yet:** Yoda is another company's character, so he stays out of ads until the lawyer has been asked.
+
+## The Rising Sun magician lamp (Dr. O's idea, 2026-12-26, to brainstorm)
+
+A lamp with a magician inside, to honor a new series. The magician belongs to the Rising Sun line but **is not one of the fairies**: the Court stays at seven.
+
+- It asks for a name and an age first, so its answers suit the age.
+- It glows and pulses, and wakes at 6:30 as a rising sun.
+- **The first one is built** (Dr. O's photos, 2026-12-26): a glowing globe on a round black base with two white bands, a copper star on the front and speaker holes, with a cord. The Wizarding Orb's file says a touch on the star wakes it.
+- **The HP Professor was only for Dr. O's family** and is not for sale. The lamp that is sold needs a magician of Dr. O's own: no Hogwarts, no Harry Potter names, no sorting into houses. Dr. O's rule stays: never dark, never against God.
+- Before one is sold for children: ask the lawyer about children's privacy (a name, an age and a voice), and do the safety testing.
+- **To decide:** the magician's name and voice, whether the wake time can be changed, the price, and which series it honors and how that may be said.
+
+## The Sphere, its own line (Dr. O's idea, 2026-12-26, to brainstorm)
+
+The globe that houses the HP Professor can house anyone. Suggestions to start from, none decided: a storyteller for bedtime, a grandparent's My Echo (with that family's permission), a Good Company friend, a teacher or a study helper, or a character made to order. **To decide:** who comes first, one size or two, colors, the price, and whether the magician lamp belongs to this line, the Rising Sun line, or both.

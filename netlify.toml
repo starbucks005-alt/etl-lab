@@ -317,6 +317,11 @@
   status = 301
 
 [[redirects]]
+  from = "/bring-your-treasures-to-life"
+  to = "/etl-robot-store?see=treasures"
+  status = 301
+
+[[redirects]]
   from = "/custom-build"
   to = "/etl-robot-store"
   status = 301

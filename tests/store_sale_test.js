@@ -8,6 +8,8 @@ const want = { twins: ['$800', '$1,500'], dogs: ['$1,200', '$3,000'], minis: ['$
 for (const [id, prices] of Object.entries(want)) prices.forEach((p) => { assert(SALE[id].price.includes(p), id + ' panel ' + p); assert(facts.includes(p), id + ' chat ' + p); });
 assert.deepStrictEqual([...new Set(facts.match(/\$[\d,]*\d/g))].sort(), Object.values(want).flat().sort(), 'no other price is told');
 assert(SALE.minis.soon && !SALE.minis.made && !SALE.food.made, 'the minis and the food are not orders yet');
+assert(SALE.treasures.quote && !/\$/.test(JSON.stringify(SALE.treasures)), 'treasures are by quote until Dr. O sets a price');
+assert(!/yoda|grogu/i.test(JSON.stringify(SALE.treasures)), 'Yoda is not shown until the lawyer has been asked');
 Object.values(SALE).forEach((s) => { assert(s.lists.length && s.picks.length); assert(!/[\u2011\u2013\u2014]/.test(JSON.stringify(s)), 'no long dashes'); });
 assert(!/Nothing can be bought yet/.test(chat), 'nobody says nothing can be bought');
 console.log('store sale: all checks passed');
