@@ -5087,7 +5087,7 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     box(5.0, .1, 2.0, M.deskBlack, 0, .05, 0, T); box(5.06, .03, 2.06, RM.gold, 0, .1, 0, T); box(4.9, .02, 1.9, turf, 0, .12, 0, T);
     box(4.3, .62, .8, M.deskBlack, 0, .42, -.1, T); box(4.44, .05, .92, RM.gold, 0, .75, -.1, T); box(1.42, .26, .84, M.deskBlack, 0, .9, -.1, T); box(1.5, .04, .9, RM.gold, 0, 1.05, -.1, T);
     [-1.8, -.9, 0, .9, 1.8].forEach(x => { const [a, b] = at(x, 0); solids.push({x:a, z:b, r:.85}); });
-    T.add(signPlane(4.1, .46, [{text:'$450 EACH   \u00b7   COMING SOON', size:62, weight:800, color:'#ffd49a', track:4}], 0, .43, .31, 0, '#120d0a'));
+    T.add(signPlane(4.1, .46, [{text:'$450 EACH   \u00b7   MADE TO ORDER', size:62, weight:800, color:'#ffd49a', track:4}], 0, .43, .31, 0, '#120d0a'));
     // the arch: two posts, a big sign you can read from both sides, and round bulbs all the way around
     [-2.36, 2.36].forEach(x => { box(.12, 3.7, .12, RM.gold, x, 1.95, -.62, T); });
     box(4.84, 1.12, .1, M.deskBlack, 0, 3.3, -.62, T);
@@ -6307,8 +6307,8 @@ const RTALK = {
       ['Prices and what comes with them', () => saleOpen('dogs')],
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   feed: () => feedView(),
-  minis: (nm, role) => { nm.textContent = 'Mini Robot Dogs'; role.textContent = 'Coming soon';
-    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one stands on turf, on a shiny black box with a food cabinet built into the front. They come with food, too.', [['Price and what comes with them', () => saleOpen('minis')], leave]); },
+  minis: (nm, role) => { nm.textContent = 'Mini Robot Dogs'; role.textContent = 'Made to order, $450 each';
+    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one stands on turf, on a shiny black box with a food cabinet built into the front. They come with food, too.', [['Order one, and what comes with them', () => saleOpen('minis')], leave]); },
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
     say('The walls going up show Terry’s robots, AI portraits, Echo families and customer stories. Upstairs is Create Your Digital Self: Echo Hall, the Software Tryout Arcade, the Custom Builds Studio and the Collectors Gallery.', [['Walk up', () => goFloor('up', 'stairsTop')], leave]); },
   princess: (nm, role) => { nm.textContent = 'Everly Castle'; role.textContent = 'Ten princesses';
@@ -6428,7 +6428,7 @@ const SALE = {
     lists:[['Each dog comes with', ['A full-size talking robot dog with their own voice and personality', 'Their own metal: gunmetal for Biscuit, copper for Reggie, silver for Mochi', 'A dog bowl with their name on it', 'Their favorite pretend food, in boxes with lids that open']],
       ['What makes each one special', ['Biscuit, about 27 inches tall: lifts a paw while she tells a story. Food: biscuits and gravy', 'Reggie, about 25 inches tall: turns his head and wags his tail. Food: birthday cake and pizza', 'Mochi, about 16 inches tall: sits down. Food: pizza and a burger']],
       ['Get all three', ['They talk to each other']]]},
-  minis: {name:'Mini Robot Dogs', price:'$450 each', soon:1, ask:'Who would you like to hear about?', picks:['Mini Biscuit', 'Mini Reggie', 'Mini Mochi', 'All three minis'], send:'Tell me when they are ready',
+  minis: {name:'Mini Robot Dogs', price:'$450 each', made:1, ask:'Who would you like?', picks:['Mini Biscuit, $450', 'Mini Reggie, $450', 'Mini Mochi, $450', 'All three minis, $1,350'], send:'Send my order',
     lists:[['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with turf on top, their name, and a food cabinet built in', 'Their own little bowl', 'Mini pretend food in mini boxes']]]},
   food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
     lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},

@@ -507,7 +507,7 @@ The notes it was drawn from:
 
 - **Made to order, her answer for the store:** work on a robot starts once the order is placed. A robot order takes 2 to 4 weeks before shipping (shipping, not delivery).
 - **The mini robots can cost less than the full-size ones, depending on print time.** Work out each mini's price from its real print hours, filament and parts, plus the time to put it together, once it is drawn. 
-- **Prices, decided by Dr. O, 2026-12-25, all made to order:** the twins $800 each, or both for $1,500. The full-size dogs $1,200 each, or all three for $3,000, with their bowls and food. The minis $450 each, with food; still marked coming soon. Food can be bought on its own (prices not set). Toys and bows are not decided.
+- **Prices, decided by Dr. O, 2026-12-25, all made to order:** the twins $800 each, or both for $1,500. The full-size dogs $1,200 each, or all three for $3,000, with their bowls and food. The minis $450 each, with food; orders open since 2026-12-25 (Dr. O). Food can be bought on its own (prices not set). Toys and bows are not decided.
 - **Dr. O, 2026-12-25: the robots are ready to sell.** The store has an order panel, `SALE` in `etl-robot-store.html`: what comes with each robot, and an order form that emails Dr. O. It takes no payment. More than one order means more printers (Dr. O), so 2 to 4 weeks stays.
 
 ### The dogs' digital pantry (Dr. O's idea, 2026-12-25, not built)
