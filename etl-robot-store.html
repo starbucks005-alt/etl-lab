@@ -5127,10 +5127,10 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   Object.keys(MESHY).forEach(id => { const N = id[0].toUpperCase() + id.slice(1);
     loadModel('/store-3d/models/' + N + '_mini_store_v1.glb', m => { [K9.dogs[id], ...MESHY[id].minis].forEach(d => wearMeshy(d, m, id));
       if (!isTouch) loadModel('/store-3d/models/' + N + (id === 'reggie' ? '_store_v2.glb' : '_store_v1.glb'), f => wearMeshy(K9.dogs[id], f, id)); }); });
-  // Dr. O's own Meshy food takes the place of the simple shapes: [file, longest side in the store, lay flat, turn]. The taco is still a simple shape.
-  const MEAL = {pizza:['Pizza', .3, 0, 0], burger:['Burger', .23, 0, 0], gravy:['Biscuit', .21, 0, 0], waffle:['Waffle', .24, 1, 0], chicken:['Chicken', .28, 0, 0], cake:['Cake', .24, 0, 0], steak:['Steak', .28, 0, 0], hotdog:['Hot_dog', .3, 0, 0], dogbiscuit:['Dog_biscuit', .27, 0, 0]};
-  Object.keys(MEAL).forEach(id => { const [file, size, flat, turn] = MEAL[id];
-    loadModel('/store-3d/models/' + file + '_food_store_v1.glb', m => { const g = new THREE.Group(), w = new THREE.Group(); w.add(m); if (flat) m.rotation.x = -Math.PI/2; w.rotation.y = turn; g.add(w); g.updateMatrixWorld(true);
+  // Dr. O's own Meshy food takes the place of the simple shapes: [file, longest side in the store, lay flat, turn, file version].
+  const MEAL = {pizza:['Pizza', .3, 0, 0], burger:['Burger', .23, 0, 0], gravy:['Biscuit', .21, 0, 0], waffle:['Waffle', .24, 1, 0], chicken:['Chicken', .28, 0, 0], cake:['Cake', .24, 0, 0], steak:['Steak', .28, 0, 0], hotdog:['Hot_dog', .3, 0, 0], dogbiscuit:['Dog_biscuit', .27, 0, 0], taco:['Taco', .27, 0, 1.45, 2]};
+  Object.keys(MEAL).forEach(id => { const [file, size, flat, turn, ver] = MEAL[id];
+    loadModel('/store-3d/models/' + file + '_food_store_v' + (ver || 1) + '.glb', m => { const g = new THREE.Group(), w = new THREE.Group(); w.add(m); if (flat) m.rotation.x = -Math.PI/2; w.rotation.y = turn; g.add(w); g.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(g), d = b.getSize(new THREE.Vector3()), k = size/Math.max(d.x, d.z), c = b.getCenter(new THREE.Vector3()); w.scale.setScalar(k); w.position.set(-c.x*k, -b.min.y*k, -c.z*k);
       FOOD[id] = t => t.add(g.clone()); [K9.foods[id], ...(MINI_FOOD[id] || [])].forEach(t => { t.clear(); FOOD[id](t); }); K9.foods[id].add(grab.clone()); }); });
   // talking collar on its own stand
