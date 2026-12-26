@@ -187,7 +187,7 @@
         "earlier": "ElevenLabs voice id mrQhZWGbb2k9qWJb5qeA, given by Dr. O. She says it does not sound like a little boy. Not heard by Claude.",
         "note": "Dr. O, 2026-11-01: neither earlier voice sounds like a child, so Teddy is the one to use. ElevenLabs costs money each time it speaks, so his fixed lines (greetings, game cheers, invitations) are to be recorded once and replayed as files. Azure is paid from credits Dr. O expects to keep renewing, but it is not child-like."
       },
-      "look": "champagne gold, with aged leather and copper over the access panels (leather straps fastened with copper buttons), leather fingerless gloves, teal-green eyes, a black collar, a round camera ring at the neckline, a gray ETL T-shirt, khaki shorts, a teddy bear in his hand (from Dr. O's concept picture)",
+      "look": "champagne gold, with aged leather and copper over the access panels (leather straps fastened with copper buttons), leather fingerless gloves, light-up blue eyes, a black collar, a round camera ring at the neckline, a gray ETL T-shirt, khaki shorts, a teddy bear in his hand (from Dr. O's concept picture)",
       "picture": {
         "src": "images/astro-pajamas_v3.webp",
         "max_width": "300px",
@@ -240,7 +240,7 @@
         ],
         "status": "Built and working."
       },
-      "look": "champagne gold, with aged leather and copper over the access panels (leather straps fastened with copper buttons), green eyes, pink cheeks, a black collar with a small pink bow, a lavender dress with a white collar and ETL on the chest, bare feet, a baby doll held by the hand (from Dr. O's concept picture)",
+      "look": "champagne gold, with aged leather and copper over the access panels (leather straps fastened with copper buttons), light-up pink eyes, pink cheeks, a black collar with a small pink bow, a lavender dress with a white collar and ETL on the chest, bare feet, a baby doll held by the hand (from Dr. O's concept picture)",
       "picture": {
         "src": "images/astri-pajamas_v3.webp",
         "max_width": "300px",
