@@ -5028,14 +5028,15 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     taco: g => { const sh = new THREE.Mesh(new THREE.CylinderGeometry(.115, .115, .012, 24, 1, false, 0, Math.PI), F.yellow); [-1, 1].forEach(q => { const m = sh.clone(); m.rotation.set(0, 0, 0); m.rotation.order = 'YXZ'; m.rotation.x = Math.PI/2 + q*.2; m.rotation.y = 0; m.rotation.z = Math.PI/2; m.position.set(0, .02, q*.03); g.add(m); });
       for (let i = 0; i < 7; i++){ const a = .35 + i*.4; sph(.026, [F.green, F.brown, F.red][i % 3], Math.cos(a)*.095, .025 + Math.sin(a)*.098, 0, g); } },
   };
-  const ORDER = [['chicken', 'CHICKEN'], ['waffle', 'WAFFLE'], ['cake', 'BIRTHDAY CAKE'], ['pizza', 'PIZZA'], ['burger', 'BURGER'], ['gravy', 'BISCUITS & GRAVY'], ['taco', 'TACO']];
+  const ORDER = [['chicken', 'CHICKEN'], ['waffle', 'WAFFLE'], ['steak', 'STEAK'], ['hotdog', 'HOT DOG'], ['pizza', 'PIZZA'], ['burger', 'BURGER'], ['cake', 'BIRTHDAY CAKE'], ['dogbiscuit', 'DOG BISCUIT'], ['gravy', 'BISCUITS & GRAVY'], ['taco', 'TACO']];
+  ['steak', 'hotdog', 'dogbiscuit'].forEach(id => FOOD[id] = () => {});  // these come only as Dr. O's models
   K9.order = ORDER; const MINI_FOOD = {};
   // samples: a low shelf along the front, where a child can reach
   box(.5, .04, 7.2, M.wood, RF.x0 + 3.86, .36, 0); box(.04, .34, 7.2, M.deskBlack, RF.x0 + 4.07, .17, 0); [-3.5, 3.5].forEach(z => box(.46, .34, .05, M.deskBlack, RF.x0 + 3.86, .17, z));
   const grab = new THREE.Mesh(new THREE.BoxGeometry(.38, .12, .38), new THREE.MeshBasicMaterial({visible:false})); grab.position.y = .05; // unseen, so a flat slice is as easy to pick up as a burger
-  ORDER.forEach(([id, label], i) => { const z = 2.94 - i*.98, x = RF.x0 + 3.88;
+  ORDER.forEach(([id, label], i) => { const z = 3.24 - i*.72, x = RF.x0 + 3.88;
     cyl(.17, .17, .015, RM.white, x, .388, z); const g = new THREE.Group(); g.scale.setScalar(1.15); g.position.set(x, .396, z); g.rotation.y = -.35; g.userData = {food:id, home:g.position.clone()}; FOOD[id](g); g.add(grab.clone()); scene.add(g); K9.foods[id] = g;
-    signPlane(.8, .17, [{text:label, size:label.length > 13 ? 17 : 22, weight:700, color:'#ffd49a', track:1}], RF.x0 + 4.095, .255, z, Math.PI/2, '#120d0a'); });
+    signPlane(.66, .15, [{text:label, size:label.length > 13 ? 15 : label.length > 10 ? 18 : 22, weight:700, color:'#ffd49a', track:1}], RF.x0 + 4.095, .255, z, Math.PI/2, '#120d0a'); });
   K9.make = id => { const g = new THREE.Group(); FOOD[id](g); return g; };
   signPlane(4.6, .15, [{text:'PICK A SAMPLE AND GIVE IT TO A DOG   \u00b7   PRETEND FOOD FOR ROBOT DOGS', size:20, weight:700, color:'#ffffff', track:2}], RF.x0 + 4.095, .085, 0, Math.PI/2, '#24552a');
 
@@ -5095,8 +5096,8 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   Object.keys(MESHY).forEach(id => { const N = id[0].toUpperCase() + id.slice(1);
     loadModel('/store-3d/models/' + N + '_mini_store_v1.glb', m => { [K9.dogs[id], ...MESHY[id].minis].forEach(d => wearMeshy(d, m, id));
       if (!isTouch) loadModel('/store-3d/models/' + N + (id === 'reggie' ? '_store_v2.glb' : '_store_v1.glb'), f => wearMeshy(K9.dogs[id], f, id)); }); });
-  // Dr. O's own Meshy food takes the place of the simple shapes: [file, longest side in the store, lay flat, turn]. Cake and taco are still simple shapes.
-  const MEAL = {pizza:['Pizza', .3, 0, 0], burger:['Burger', .23, 0, 0], gravy:['Biscuit', .21, 0, 0], waffle:['Waffle', .24, 1, 0], chicken:['Chicken', .28, 0, 0]};
+  // Dr. O's own Meshy food takes the place of the simple shapes: [file, longest side in the store, lay flat, turn]. The taco is still a simple shape.
+  const MEAL = {pizza:['Pizza', .3, 0, 0], burger:['Burger', .23, 0, 0], gravy:['Biscuit', .21, 0, 0], waffle:['Waffle', .24, 1, 0], chicken:['Chicken', .28, 0, 0], cake:['Cake', .24, 0, 0], steak:['Steak', .28, 0, 0], hotdog:['Hot_dog', .3, 0, 0], dogbiscuit:['Dog_biscuit', .27, 0, 0]};
   Object.keys(MEAL).forEach(id => { const [file, size, flat, turn] = MEAL[id];
     loadModel('/store-3d/models/' + file + '_food_store_v1.glb', m => { const g = new THREE.Group(), w = new THREE.Group(); w.add(m); if (flat) m.rotation.x = -Math.PI/2; w.rotation.y = turn; g.add(w); g.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(g), d = b.getSize(new THREE.Vector3()), k = size/Math.max(d.x, d.z), c = b.getCenter(new THREE.Vector3()); w.scale.setScalar(k); w.position.set(-c.x*k, -b.min.y*k, -c.z*k);
@@ -6468,6 +6469,9 @@ const DOG_FOOD = {
   waffle: {"reggie": "A waffle! It has little SQUARES! I am going to count ALL of them!", "biscuit": "A waffle. I knew a waffle once. Golden, it was. But that is a long story.", "mochi": "Square. Fine."},
   cake: {"reggie": "BIRTHDAY CAKE?! Is it my birthday? Is it YOUR birthday? HAPPY BIRTHDAY, EVERYBODY!", "biscuit": "Cake! Oh, hush, I'll only have a corner. Every corner.", "mochi": "Whose birthday? Never mind."},
   taco: {"reggie": "A TACO! It's a sandwich that is SMILING at me!", "biscuit": "A taco, sweet pea? It fell apart so beautifully. Most of the good stories do.", "mochi": "Crunchy."},
+  steak: {"reggie": "STEAK?! For ME?! Am I dreaming? Nobody wake me up!", "biscuit": "A steak, sugar? Well, I should put on my good collar.", "mochi": "Finally."},
+  hotdog: {"reggie": "A HOT DOG! Wait. I'M a dog! Is it a COUSIN?!", "biscuit": "A hot dog? Honey, in this fur coat, so am I.", "mochi": "Odd name. Good food."},
+  dogbiscuit: {"reggie": "A bone! It's a BISCUIT that looks like a BONE! Who THOUGHT of this?!", "biscuit": "A biscuit for Biscuit. Sugar, they named it after me. I have never once denied it.", "mochi": "A classic."},
 };
 const feed = {held:null, down:null, moved:false, over:null, act:null, timer:0};
 const K9 = window.__k9, feedRay = new THREE.Raycaster(), feedV = new THREE.Vector2(), feedPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.92), feedHit = new THREE.Vector3();
