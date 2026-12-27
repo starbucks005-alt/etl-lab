@@ -363,6 +363,7 @@ The letters are the spools: **Bl** black, **Oa** oak, **Br** brown, **Co** coppe
 
 01 neck (Bl-Oa-Br, printing) · 02 front torso (Bl-Oa-Br) · 03 middle torso (Bl-Oa-Br) · 04 neck lock test and servo plates (ANY) · 05 neck lock ring and switch test (ANY) · 06, 07 front legs left, right (Bl-Oa-Br-Co) · 08, 09 front paws left, right (Bl-Oa-Br) · 10 bands: strap and arms (Co) · 11 heart shield (Co) · 12 heart and screw rings (white PETG) · 13 tail joint (Co) · 14 ring front to middle · 15 ring middle to rear · 16 leg rings · battery cover for the belly: not drawn yet.
 
+- **03 is on hold (Dr. O, 2026-12-26):** more oak alone is not worth a reprint, so the printed middle torso (v4) stays for now. Hold the new front torso against it first, and print 03 only if the seam looks bad.
 - Files 14 to 16 (v6 rings) still carry cream in their coloring; the printed set is v4.
 
 ### Dr. O's own Reggie: cut plan, version 1 (2026-12-25)
