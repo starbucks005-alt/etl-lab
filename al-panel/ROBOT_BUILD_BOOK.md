@@ -559,6 +559,17 @@ The notes it was drawn from:
 
 **Sizes, measured from Dr. O's model files, 2026-12-25 (height x length x width):** Reggie 640 x 893 x 272 mm (25.2 x 35.2 x 10.7 in), to the tip of the ear and with the tail. Mochi's file `MOCHI.stl` is set at 400 x 423 x 271 mm (15.7 x 16.6 x 10.7 in). Biscuit's files are only 50 mm tall previews. Dr. O, 2026-12-25: Biscuit is taller than Reggie. About 27 in (686 mm) tall is the working size, not drawn. The mannequin listings, no longer the plan for Reggie, were 51.3, 48.9 and 70 cm tall.
 
+**Each mini gets a little scene on the base (Dr. O, 2026-12-26):** so nobody thinks the dog lifts off. Picture: `images/mini_dogs_scenery_bases_v3.png`, a picture only, nothing drawn for printing.
+
+- **Reggie:** a worn rug with fringe, and a mail package. He does not chew it. He is suspicious of the man who drops things off without talking.
+- **Biscuit:** her fallen leaf.
+- **Mochi:** a ball, not food, because he has his bowl. The tipped trash can is a suggestion.
+- **Built into the robot (Dr. O):** Reggie looks over at the package and talks about it.
+  - To work out: he turns his head to it, waits, looks away, looks back. His head only turns, and version 2 limits it to about 25 degrees each way, so the package has to sit forward and to one side, where that turn points at it. The servo rests after each move. Not confirmed: whether the round board can run the servo.
+  - Draft words, for Dr. O to change: "He came to the door. He put it down. He LEFT. He never said one word. Who DOES that?!"
+- **For version 2:** everything on the base is one piece with the top or fixed to it, the ball above all, since a loose one is a choking hazard. Fringe as raised strands, not loose threads. If the bowl moves, the food reader under it moves too. Biscuit comes out about 12 in long at her height, so a 10 in base is short for her.
+- **Not decided:** turf or a floor of their own for Biscuit and Mochi (Reggie's picture has a wood floor), and when the store shows any of this.
+
 **Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: how the board powers the servo, sound and heat in a closed box.
 
 ### Made to order, and prices (Dr. O, 2026-12-25)
