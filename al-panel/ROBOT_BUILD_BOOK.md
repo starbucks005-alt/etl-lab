@@ -355,6 +355,15 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
 - **Paints used on ALICE's plate:** Dr. O will look and say which.
 
+### Battery cover, file 17, version 1, drawn 2026-12-27, not sliced and not printed
+
+- **`17_Reggie_battery_cover_and_tray_Co_v1`:** a riveted copper plate over the belly opening of the printed middle v4, and a flat battery tray behind it. Cover 59 cm3, tray 23 cm3, one filament. Sent to Dr. O in the chat, not kept here. Picture `3D_printer_files/3mf/reggie_battery_cover_v1.png`, scripts `scripts/reggie_belly_cover_v1`.
+- **Fit in the drawing:** the plate laps 4.5 mm over the fur all round and touches nothing. The tray (76 x 92 mm) passes through the opening (80 x 98 mm). Room for a battery pack inside the tray's edge: about 70 x 86 mm.
+- **Screws, no glue, no nuts:** 6 of M3 x 10 through the cover into the holes already in the middle, 4 of M3 x 10 through the tray into the cover. Two hook and loop straps, 20 mm wide or less, hold the battery.
+- **Printing:** the cover stands on its low edge with an 8 mm brim, the tray lies flat. Thinnest places are around the side screw heads, a little under 1.5 mm.
+- **Not known:** the size of the real battery pack, and how the second battery turns off.
+- **Rings 14, 15, 16:** one color copies (`ONE_COLOR_v6`) are in Dr. O's folder beside the originals, 2026-12-27.
+
 ### New chest, files 4 and 16, and what prints next (2026-12-26)
 
 - **File 4, `4_Reggie_chest_strap_and_arms_v13`:** the chest with a seat for the copper strap and four screw holes for the shoulder arms. One solid piece, 399.7 cm3, 223 x 220 x 152 mm. Black, oak and brown only: the chest cream is oak now.
@@ -369,7 +378,7 @@ Not yet done when this was written: the final film height, and fitting the carri
 
 The letters are the spools: **Bl** black, **Oa** oak, **Br** brown, **Co** copper. Spots 1, 2, 3, 4 in that order. ANY means one color of any kind. These numbers replace every older file number in this book.
 
-01 neck (Bl-Oa-Br, printing) · 02 front torso (Bl-Oa-Br) · 03 middle torso (Bl-Oa-Br) · 04 neck lock test and servo plates (ANY) · 05 neck lock ring and switch test (ANY) · 06, 07 front legs left, right (Bl-Oa-Br-Co) · 08, 09 front paws left, right (Bl-Oa-Br) · 10 bands: strap and arms (Co) · 11 heart shield (Co) · 12 heart and screw rings (white PETG) · 13 tail joint (Co) · 14 ring front to middle · 15 ring middle to rear · 16 leg rings · battery cover for the belly: not drawn yet.
+01 neck (Bl-Oa-Br, printing) · 02 front torso (Bl-Oa-Br) · 03 middle torso (Bl-Oa-Br) · 04 neck lock test and servo plates (ANY) · 05 neck lock ring and switch test (ANY) · 06, 07 front legs left, right (Bl-Oa-Br-Co) · 08, 09 front paws left, right (Bl-Oa-Br) · 10 bands: strap and arms (Co) · 11 heart shield (Co) · 12 heart and screw rings (white PETG) · 13 tail joint (Co) · 14 ring front to middle · 15 ring middle to rear · 16 leg rings · 17 battery cover and tray (Co).
 
 - **03 is on hold (Dr. O, 2026-12-26):** more oak alone is not worth a reprint, so the printed middle torso (v4) stays for now. Hold the new front torso against it first, and print 03 only if the seam looks bad.
 - Files 14 to 16 (v6 rings) still carry cream in their coloring; the printed set is v4.
