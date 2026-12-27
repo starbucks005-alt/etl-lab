@@ -5080,18 +5080,42 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
   [[1.86, 0, 5], [2.62, 5, 9]].forEach(([y, a, b]) => { box(.36, .05, 6.4, M.wood, RF.x0 + .2, y, 0); [-2.6, 0, 2.6].forEach(z => box(.3, .16, .05, M.deskBlack, RF.x0 + .18, y - .1, z));
     const n = b - a, step = 6.2/n; for (let i = a; i < b; i++){ const z = 3.1 - step*(i - a + .5); [-.23, .23].forEach((d, k) => foodBox(BOXES[i][1], RF.x0 + .24 + k*.02, y + .025, z + d, 1.05)); } });
 
-  // the mini robot dogs on their turf boxes (Dr. O: Biscuit 8 1/2 in, Reggie 8, Mochi 5 3/4; shiny black with copper, gunmetal or silver; name, bowl and food cabinet in the base)
+  // each mini has a little scene, so nobody thinks the dog lifts off (Dr. O, 2026-12-26): Biscuit's fallen leaf, Reggie's worn rug and the package
+  // somebody left without a word, Mochi's ball. The top of the base is y = .26; everything here is part of the base.
+  const miniScene = (id, g) => { const put = (geo, m, x, y, z) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); g.add(e); return e; }, std = o => new THREE.MeshStandardMaterial(Object.assign({roughness:.9}, o)), q = rand(17);
+    if (id === 'biscuit'){ const H = [[.05, -.62], [.1, -.6], [.62, -.72], [.52, -.5], [1, -.22], [.86, -.12], [.98, .22], [.66, .14], [.58, .3], [.3, .02], [.4, .62], [.22, .54], [0, 1]], s = new THREE.Shape();
+      H.concat(H.slice(0, -1).reverse().map(([x, y]) => [-x, y])).forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y));
+      const G = new THREE.ExtrudeGeometry(s, {depth:.09, bevelEnabled:false}), P = G.attributes.position, U = G.attributes.uv; for (let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i); U.setXY(i, .5 + x*.49, .5 + y*.49); P.setZ(i, P.getZ(i) + .18*x*x + .1*Math.max(0, y)); } G.computeVertexNormals();
+      const t = canvasTex(256, 256, c => { const k = c.createRadialGradient(128, 150, 5, 128, 128, 135); k.addColorStop(0, '#f0a526'); k.addColorStop(.55, '#dd6a16'); k.addColorStop(1, '#a92f12'); c.fillStyle = k; c.fillRect(0, 0, 256, 256); c.strokeStyle = '#7c2c0c';
+        [[0, .95], [.9, -.2], [-.9, -.2], [.9, .18], [-.9, .18], [.36, .55], [-.36, .55], [.55, -.66], [-.55, -.66]].forEach(([x, y], i) => { c.lineWidth = i ? 3 : 5; c.beginPath(); c.moveTo(128, 203); c.lineTo(128 + x*125, 128 - y*125); c.stroke(); }); });
+      const L = new THREE.Group(); L.position.set(.13, .265, .135); L.rotation.set(-Math.PI/2, 0, .5); L.scale.setScalar(.075); g.add(L); L.add(new THREE.Mesh(G, std({map:t, side:THREE.DoubleSide, roughness:.7}))); const st = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .75, 8), matOf(0x7c2c0c)); st.position.set(0, -.95, .05); L.add(st); }
+    if (id === 'reggie'){ const rug = canvasTex(1024, 512, (c, w, h) => { const bd = (i, k) => { c.fillStyle = k; c.fillRect(i, i, w - 2*i, h - 2*i); }, dm = (x, y, a, b, k) => { c.fillStyle = k; c.beginPath(); c.moveTo(x - a, y); c.lineTo(x, y - b); c.lineTo(x + a, y); c.lineTo(x, y + b); c.fill(); };
+        bd(0, '#7c2f28'); bd(16, '#c9a878'); bd(24, '#2d3a52'); bd(68, '#c9a878'); bd(76, '#8a382d'); for (let x = 46; x < w - 30; x += 42) [46, h - 46].forEach(y => { dm(x, y, 12, 12, (x/42 | 0) % 2 ? '#c9a878' : '#b25a3a'); }); for (let y = 88; y < h - 70; y += 42) [46, w - 46].forEach(x => dm(x, y, 12, 12, (y/42 | 0) % 2 ? '#c9a878' : '#b25a3a'));
+        [[275, 154, '#2d3a52'], [256, 140, '#c9a878'], [246, 132, '#6d2a26'], [160, 84, '#c9a878'], [151, 78, '#2d3a52'], [70, 37, '#b25a3a']].forEach(([a, b, k]) => dm(w/2, h/2, a, b, k)); [[160, 135], [864, 135], [160, 377], [864, 377]].forEach(([x, y]) => { dm(x, y, 50, 33, '#2d3a52'); dm(x, y, 37, 24, '#c9a878'); });
+        for (let i = 0; i < 90; i++){ const x = w*(.5 + (q() - .5)*.8), y = h*(.5 + (q() - .5)*.8), r = 20 + q()*75, k = c.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(198,172,138,${.08 + q()*.16})`); k.addColorStop(1, 'rgba(198,172,138,0)'); c.fillStyle = k; c.fillRect(x - r, y - r, 2*r, 2*r); }
+        for (let i = 0; i < 2600; i++){ c.strokeStyle = `rgba(${q() < .5 ? '222,204,172' : '60,30,24'},${.08 + q()*.22})`; const x = q()*w, y = q()*h, v = q() < .5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (v ? 0 : 4 + q()*12), y + (v ? 4 + q()*9 : 0)); c.stroke(); } });
+      box(.82, .02, .4, M.wood, 0, .25, 0, g); const side = matOf(0x5a2a22); put(new THREE.BoxGeometry(.69, .008, .355), [side, side, std({map:rug, roughness:1}), side, side, side], .01, .264, 0);
+      const fr = matOf(0xd3ba90); [-1, 1].forEach(s => { for (let i = 0; i < 36; i++) if (q() > .06){ const l = .024 + q()*.016, e = put(new THREE.BoxGeometry(l, .005, .005), fr, .01 + s*(.343 + l/2), .263, -.172 + i*.344/35); e.rotation.y = (q() - .5)*.5; } });
+      const card = n => std({map:canvasTex(380, 240, (c, w, h) => { c.fillStyle = '#b98a56'; c.fillRect(0, 0, w, h); if (n < 2){ c.fillStyle = '#e2cea0'; c.fillRect(w/2 - 24, 0, 48, n ? h : 62); } if (n) return; c.fillStyle = '#fbf8f0'; c.fillRect(22, 78, 176, 132); c.fillStyle = '#1c1c1c'; c.font = '700 24px Arial'; c.fillText('TO:', 34, 110); c.font = '800 40px Arial'; c.fillText('REGGIE', 34, 154); c.fillRect(34, 172, 130, 5); c.fillRect(34, 186, 95, 5);
+        c.strokeStyle = c.fillStyle = '#a3241c'; c.lineWidth = 5; c.strokeRect(222, 98, 140, 88); c.textAlign = 'center'; c.font = '800 29px Arial'; c.fillText('LEFT AT', 292, 136); c.fillText('DOOR', 292, 170); })}), plain = card(2);
+      const pk = put(new THREE.BoxGeometry(.105, .066, .07), [plain, plain, card(1), plain, card(0), plain], -.185, .301, .145); pk.rotation.y = .16; }
+    if (id === 'mochi'){ const zn = new THREE.MeshStandardMaterial({color:0x9aa3a8, metalness:.4, roughness:.4, side:THREE.DoubleSide}), can = new THREE.Group(); can.position.set(-.27, .322, -.1); can.rotation.set(0, .55, Math.PI/2); can.scale.setScalar(.8); g.add(can);
+      const add = (geo, y) => { const e = new THREE.Mesh(geo, zn); e.position.y = y; can.add(e); return e; }; add(new THREE.CylinderGeometry(.078, .064, .17, 28, 1, true), 0); add(new THREE.CylinderGeometry(.064, .064, .006, 28), -.083); [-.045, 0, .045, .084].forEach(y => { add(new THREE.TorusGeometry(.071 + .082*y, .004, 6, 30), y).rotation.x = Math.PI/2; });
+      put(new THREE.CylinderGeometry(.078, .078, .008, 28), zn, -.15, .266, .135); put(new THREE.TorusGeometry(.018, .004, 6, 14, Math.PI), zn, -.15, .27, .135);
+      const t = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#c9e03a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++){ c.strokeStyle = `rgba(${q() < .5 ? '238,248,150' : '130,158,20'},.25)`; const x = q()*w, y = q()*h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + q()*6 - 3, y + q()*6 - 3); c.stroke(); } c.strokeStyle = '#fbfbf0'; c.lineWidth = 11; c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, h/2 + 62*Math.sin(x/w*Math.PI*4)); c.stroke(); });
+      put(new THREE.SphereGeometry(.046, 26, 18), std({map:t, roughness:1}), .16, .303, .14).rotation.set(.5, .6, .3); } };
+  // the mini robot dogs on their boxes (Dr. O: Biscuit 8 1/2 in, Reggie 8, Mochi 5 3/4; shiny black with copper, gunmetal or silver; name, bowl and food cabinet in the base)
   // Dr. O, 2026-12-25: "they're hiding in the corner", "CELEBRATE THEM!!" Their own lit stage in the open floor, facing people as they walk in from the lobby.
   { const SX = 20.7, SZ = -2.9, SR = -1.98, T = new THREE.Group(); T.position.set(SX, 0, SZ); T.rotation.y = SR; scene.add(T);
     const at = (x, z) => [SX + x*Math.cos(SR) + z*Math.sin(SR), SZ - x*Math.sin(SR) + z*Math.cos(SR)];
     box(5.0, .1, 2.0, M.deskBlack, 0, .05, 0, T); box(5.06, .03, 2.06, RM.gold, 0, .1, 0, T); box(4.9, .02, 1.9, turf, 0, .12, 0, T);
     box(4.3, .62, .8, M.deskBlack, 0, .42, -.1, T); box(4.44, .05, .92, RM.gold, 0, .75, -.1, T); box(1.42, .26, .84, M.deskBlack, 0, .9, -.1, T); box(1.5, .04, .9, RM.gold, 0, 1.05, -.1, T);
     [-1.8, -.9, 0, .9, 1.8].forEach(x => { const [a, b] = at(x, 0); solids.push({x:a, z:b, r:.85}); });
-    T.add(signPlane(4.1, .46, [{text:'$450 EACH   \u00b7   MADE TO ORDER', size:62, weight:800, color:'#ffd49a', track:4}], 0, .43, .31, 0, '#120d0a'));
+    T.add(signPlane(4.1, .46, [{text:'$450 EACH   \u00b7   MADE TO ORDER', size:38, weight:800, color:'#ffd49a', track:4}, {text:'DOG AND BASE ARE ONE PIECE', size:24, weight:700, color:'#ffffff', track:3}], 0, .43, .31, 0, '#120d0a'));
     // the arch: two posts, a big sign you can read from both sides, and round bulbs all the way around
     [-2.36, 2.36].forEach(x => { box(.12, 3.7, .12, RM.gold, x, 1.95, -.62, T); });
     box(4.84, 1.12, .1, M.deskBlack, 0, 3.3, -.62, T);
-    [0, Math.PI].forEach(a => T.add(signPlane(4.5, .94, [{text:'MINI ROBOT DOGS', size:104, weight:800, color:'#ffd49a', track:6}, {text:'They talk. They come with food.', size:44, weight:600, color:'#ffffff'}], 0, 3.3, a ? -.68 : -.56, a, '#17110c')));
+    [0, Math.PI].forEach(a => T.add(signPlane(4.5, .94, [{text:'MINI ROBOT DOGS', size:104, weight:800, color:'#ffd49a', track:6}, {text:'All your robot dog needs: toys, food, dish, digital pantry', size:32, weight:700, color:'#ffffff'}], 0, 3.3, a ? -.68 : -.56, a, '#17110c')));
     const bulbs = [], bulb = (x, y) => [-.55, -.69].forEach(z => { const m = new THREE.MeshBasicMaterial({color:0xffe2a8}), b = new THREE.Mesh(new THREE.SphereGeometry(.036, 10, 8), m); b.position.set(x, y, z); T.add(b); bulbs.push(m); });
     for (let i = 0; i <= 20; i++){ const x = -2.36 + i*.236; bulb(x, 3.86); if (i > 0 && i < 20) bulb(x, 2.74); } for (let i = 1; i < 14; i++) [-2.36, 2.36].forEach(x => bulb(x, .3 + i*.25));
     // spotlights: a soft beam on each dog
@@ -5101,9 +5125,9 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
     window.__miniBulbs = bulbs; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { const t = performance.now()/900; bulbs.forEach((m, i) => { const k = .72 + .28*Math.sin(t + (i >> 1)*.55); m.color.setRGB(k, k*.86, k*.62); }); }, 90);
     const veins = (col) => canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, w, h); const q = rand(5); for (let i = 0; i < 9; i++){ g.strokeStyle = col; g.globalAlpha = .55 + q()*.45; g.lineWidth = 2 + q()*7; const y = q()*h; g.beginPath(); g.moveTo(-10, y); g.bezierCurveTo(w*.3, y - 70 + q()*140, w*.6, y - 80 + q()*160, w + 10, q()*h); g.stroke(); } g.globalAlpha = 1; });
     [['biscuit', 1.42, '#8b949e', .345], ['reggie', 0, '#c8703a', .3], ['mochi', -1.42, '#d3d8de', .22]].forEach(([id, x, col, k]) => { const g = new THREE.Group(); g.position.set(x, x ? .775 : 1.07, -.1); g.scale.setScalar(1.4); g.rotation.y = .12; T.add(g);
-      const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); box(.82, .02, .4, turf, 0, .25, 0, g);
+      const m = new THREE.MeshStandardMaterial({map:veins(col), roughness:.18, metalness:.25}); box(.84, .24, .42, m, 0, .12, 0, g); if (id !== 'reggie') box(.82, .02, .4, turf, 0, .25, 0, g);
       const d = dog(0, Object.assign({s:k*1.75}, LOOK[id]), g, .12, .26); d.rotation.y = Math.PI + .28;  // toward the visitors (Dr. O, 2026-12-25)
-       MESHY[id].minis.push(d);
+       MESHY[id].minis.push(d); miniScene(id, g);
       const b = bowlOf(SPOT[id][2], '', g, -.32, .262, .09, .3); const mf = {biscuit:'gravy', reggie:'chicken', mochi:'pizza'}[id], p = FOOD[mf]; const f = new THREE.Group(); (MINI_FOOD[mf] = MINI_FOOD[mf] || []).push(f); f.scale.setScalar(.34); f.position.set(-.32, .275, .09); p(f); g.add(f);
       // the open food cabinet in the front of the base, and the name
       box(.36, .17, .012, matOf(0x2a1c12), -.17, .12, .206, g); box(.35, .008, .02, M.wood, -.17, .115, .214, g);
@@ -5111,19 +5135,25 @@ const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair besid
       plane(.36, .1, new THREE.MeshBasicMaterial({map:canvasTex(360, 100, (c, w, h) => { c.font = '800 70px Montserrat, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(SPOT[id][3], w/2, h/2, w - 10); }), transparent:true}), .21, .12, .213, 0, g); }); }
   // Dr. O's own Meshy dogs take the place of the simple ones as soon as they load. Each model is one solid piece, so the head and
   // tail move by bending it: `neck` is the middle of the collar and the way the neck points, `rump` is the root of the tail, as parts of the dog's height. A phone keeps the light copies.
-  const wearMeshy = (d, m, id) => { const q = MESHY[id], inner = new THREE.Group(), u = {uHead:{value:0}, uTail:{value:0}}; m.updateMatrixWorld(true);
+  const wearMeshy = (d, m, id) => { const q = MESHY[id], inner = new THREE.Group(), u = {uHead:{value:0}, uTail:{value:0}, uLook:{value:0}}; m.updateMatrixWorld(true);
     m.traverse(o => { if (!o.isMesh) return; const G = o.geometry.clone();
       ['position', 'normal'].forEach(n => { const a = G.attributes[n], k = a.normalized ? 1/32767 : 1, f = new Float32Array(a.count*3); for (let i = 0; i < a.count; i++){ f[i*3] = a.getX(i)*k; f[i*3 + 1] = a.getY(i)*k; f[i*3 + 2] = a.getZ(i)*k; } G.setAttribute(n, new THREE.BufferAttribute(f, 3)); });
       G.applyMatrix4(o.matrixWorld); G.rotateY(Math.PI/2 - q.turn*Math.PI/180); G.computeBoundingBox(); const b = G.boundingBox, h = b.max.y - b.min.y; G.translate(-(b.min.x + b.max.x)/2, -b.min.y, -(b.min.z + b.max.z)/2); G.scale(1/h, 1/h, 1/h);
       const mat = o.material.clone(), v = n => n.map(x => x.toFixed(3)).join(',');
-      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = `uniform float uHead, uTail;
-        float kHead(vec3 p){ return uHead*smoothstep(-.03, .09, dot(p.xy - vec2(${v(q.neck.slice(0, 2))}), vec2(${v(q.neck.slice(2))}))); }
+      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = `uniform float uHead, uTail, uLook;
+        float kNeck(vec3 p){ return smoothstep(-.03, .09, dot(p.xy - vec2(${v(q.neck.slice(0, 2))}), vec2(${v(q.neck.slice(2))}))); }
+        float kHead(vec3 p){ return uHead*kNeck(p); }
         float kTail(vec3 p){ return uTail*(1. - smoothstep(${v([q.rump[0] - .1, q.rump[0]])}, p.x))*smoothstep(${v([q.rump[1] - .06, q.rump[1] + .04])}, p.y); }
-        vec3 bend(vec3 n, vec3 p){ float a = kHead(p), t = kTail(p); n.xy = mat2(cos(a), sin(a), -sin(a), cos(a))*n.xy; n.xz = mat2(cos(t), sin(t), -sin(t), cos(t))*n.xz; return n; }
+        vec3 bend(vec3 n, vec3 p){ float a = kHead(p), t = kTail(p), l = uLook*kNeck(p); n.xz = mat2(cos(l), sin(l), -sin(l), cos(l))*n.xz; n.xy = mat2(cos(a), sin(a), -sin(a), cos(a))*n.xy; n.xz = mat2(cos(t), sin(t), -sin(t), cos(t))*n.xz; return n; }
         ` + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = bend(objectNormal, position);')
           .replace('#include <begin_vertex>', `vec3 pH = vec3(${v([q.neck[0], q.neck[1], 0])}), pT = vec3(${v([q.rump[0], q.rump[1], 0])}); vec3 transformed = kTail(position) != 0. ? bend(position - pT, position) + pT : bend(position - pH, position) + pH;`); };
       mat.customProgramCacheKey = () => 'dog-' + id; inner.add(new THREE.Mesh(G, mat)); });
-    d.clear(); inner.scale.setScalar(1.25); d.add(inner); d.userData = {bend:u}; };
+    d.clear(); inner.scale.setScalar(1.25); d.add(inner); d.userData = {bend:u};
+    if (id === 'biscuit' && q.minis.includes(d)){ const p = new THREE.Group(), w = new THREE.Group(), m = new THREE.MeshStandardMaterial({color:0xe0559a, roughness:.55, side:THREE.DoubleSide}); p.position.set(q.neck[0], q.neck[1], 0); inner.add(p); p.add(w); u.bow = p;   // her bow, held on by magnets in her head (Dr. O)
+      w.position.set(.09, .275, -.085); w.rotation.set(0, Math.PI - .35, 0); w.scale.setScalar(1.35); [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.ConeGeometry(.052, .1, 20), m); c.scale.z = .5; c.rotation.z = s*Math.PI/2; c.position.x = s*.05; w.add(c); const r = new THREE.Mesh(new THREE.BoxGeometry(.028, .075, .008), m); r.position.set(s*.028, -.045, 0); r.rotation.z = s*.45; w.add(r); }); w.add(new THREE.Mesh(new THREE.SphereGeometry(.024, 16, 12), m)); } };
+  // mini Reggie keeps an eye on that package: he looks at it, looks away, looks back (Dr. O, 2026-12-26)
+  { const ease = t => { t = Math.max(0, Math.min(1, t)); return t*t*(3 - 2*t); }, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setInterval(() => { const t = still ? 2 : (performance.now()/1000) % 11, look = ease((t - .5)/.8) - ease((t - 4)/.7) + ease((t - 5.4)/.35) - ease((t - 8)/1); MESHY.reggie.minis.forEach(d => { const u = d.userData.bend; if (u) u.uLook.value = -.44*look; }); MESHY.biscuit.minis.forEach(d => { const u = d.userData.bend; if (u && u.bow) u.bow.rotation.z = u.uHead.value; }); }, still ? 1000 : 40); }
   Object.keys(MESHY).forEach(id => { const N = id[0].toUpperCase() + id.slice(1);
     loadModel('/store-3d/models/' + N + '_mini_store_v1.glb', m => { [K9.dogs[id], ...MESHY[id].minis].forEach(d => wearMeshy(d, m, id));
       if (!isTouch) loadModel('/store-3d/models/' + N + (id === 'reggie' ? '_store_v2.glb' : '_store_v1.glb'), f => wearMeshy(K9.dogs[id], f, id)); }); });
@@ -6308,7 +6338,7 @@ const RTALK = {
       ['Say “Sit!”', () => say('Biscuit sits. Reggie sits, mostly. Mochi was already sitting.', [leave])], leave]); },
   feed: () => feedView(),
   minis: (nm, role) => { nm.textContent = 'Mini Robot Dogs'; role.textContent = 'Made to order, $450 each';
-    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one stands on turf, on a shiny black box with a food cabinet built into the front. They come with food, too.', [['Order one, and what comes with them', () => saleOpen('minis')], leave]); },
+    say('Little Biscuit is about 8\u00bd inches tall, Reggie is 8 and Mochi is about 5\u00be. Each one lives on a shiny black base with a little scene: Biscuit has the leaf that fell, Reggie has a package somebody left without a word, and Mochi has his ball. The base has all your robot dog needs: toys, food, a dish and a digital pantry. A food reader is hidden under the bowl, so they know what you feed them. The dog and the base are one piece, so the dog does not come off.', [['Order one, and what comes with them', () => saleOpen('minis')], leave]); },
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
     say('The walls going up show Terry’s robots, AI portraits, Echo families and customer stories. Upstairs is Create Your Digital Self: Echo Hall, the Software Tryout Arcade, the Custom Builds Studio and the Collectors Gallery.', [['Walk up', () => goFloor('up', 'stairsTop')], leave]); },
   princess: (nm, role) => { nm.textContent = 'Everly Castle'; role.textContent = 'Ten princesses';
@@ -6427,9 +6457,13 @@ const SALE = {
   dogs: {name:'Biscuit, Reggie and Mochi', price:'$1,200 each, or all three for $3,000', made:1, ask:'Who would you like?', picks:['Biscuit, $1,200', 'Reggie, $1,200', 'Mochi, $1,200', 'All three dogs, $3,000'], send:'Send my order',
     lists:[['Each dog comes with', ['A full-size talking robot dog with their own voice and personality', 'Their own metal: gunmetal for Biscuit, copper for Reggie, silver for Mochi', 'A dog bowl with their name on it', 'Their favorite pretend food, in boxes with lids that open']],
       ['What makes each one special', ['Biscuit, about 27 inches tall: lifts a paw while she tells a story. Food: biscuits and gravy', 'Reggie, about 25 inches tall: turns his head and wags his tail. Food: birthday cake and pizza', 'Mochi, about 16 inches tall: sits down. Food: pizza and a burger']],
-      ['Get all three', ['They talk to each other']]]},
+      ['Get all three', ['They talk to each other']],
+      ['Good to know', ['The big dogs stand on their own four paws, with no base. The turf in our store is only for show and does not come with them']]]},
   minis: {name:'Mini Robot Dogs', price:'$450 each', made:1, ask:'Who would you like?', picks:['Mini Biscuit, $450', 'Mini Reggie, $450', 'Mini Mochi, $450', 'All three minis, $1,350'], send:'Send my order',
-    lists:[['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with turf on top, their name, and a food cabinet built in', 'Their own little bowl', 'Mini pretend food in mini boxes']]]},
+    lists:[['All your robot dog needs', ['Toys, food, a dish and a digital pantry, all in one base']],
+      ['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with their name on it and a digital pantry built in, for their food and toys', 'Their own little scene: Biscuit\u2019s fallen leaf, Reggie\u2019s worn rug and the package he does not trust, Mochi\u2019s ball and trash can', 'Their own little bowl, with a food reader hidden under it', 'Mini pretend food in mini boxes', 'Mini Biscuit has bows, too. They stay on with magnets sealed inside her head and inside each bow']],
+      ['They know what you feed them', ['Each mini food has a code. Put it in the bowl, the reader under the bowl reads it, and your dog tells you what they think of it']],
+      ['Good to know', ['The dog and the base are one piece. The dog does not come off, because what makes them talk is inside the base']]]},
   food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
     lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},
   treasures: {name:'Bring Your Treasures to Life', price:'Every treasure is different, so ask for a quote', ask:'What is your treasure?', picks:['A stuffed animal', 'A doll', 'A statue or figure', 'Something else'], many:1, quote:1, send:'Ask for my quote',

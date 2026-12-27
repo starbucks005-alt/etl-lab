@@ -564,13 +564,15 @@ The notes it was drawn from:
 - **Reggie:** a worn rug with fringe, and a mail package. He does not chew it. He is suspicious of the man who drops things off without talking.
 - **Biscuit:** her fallen leaf. She is a storyteller and makes a falling leaf a drama; a visitor who sees the leaf will know (Dr. O).
   - Built in: she looks down toward the leaf's side, waits, and tells it, a longer version each time she is asked. Big Biscuit lifts her paw while she tells it.
+  - **Bows (Dr. O, 2026-12-26):** she has bows, so she needs the magnets in her head. As already noted: two in the head and two in each bow, fully sealed inside. In the store she wears a pink one; the color is a placeholder.
   - Draft words, for Dr. O to change: "You see that leaf? Don't look straight at it, sugar. It's been through enough." / "It was a Tuesday. There was no wind. I want you to remember I said that. There was no wind." / "It let go, sweet pea. Nobody pushed it. And I was the only one who saw."
 - **Mochi:** a ball, not food, because he has his bowl. The tipped trash can is a suggestion.
 - **Built into the robot (Dr. O):** Reggie looks over at the package and talks about it.
   - To work out: he turns his head to it, waits, looks away, looks back. His head only turns, and version 2 limits it to about 25 degrees each way, so the package has to sit forward and to one side, where that turn points at it. The servo rests after each move. Not confirmed: whether the round board can run the servo.
   - Draft words, for Dr. O to change: "He came to the door. He put it down. He LEFT. He never said one word. Who DOES that?!"
 - **For version 2:** everything on the base is one piece with the top or fixed to it, the ball above all, since a loose one is a choking hazard. Fringe as raised strands, not loose threads. If the bowl moves, the food reader under it moves too. Biscuit comes out about 12 in long at her height, so a 10 in base is short for her.
-- **Not decided:** turf or a floor of their own for Biscuit and Mochi (Reggie's picture has a wood floor), and when the store shows any of this.
+- **Not decided:** turf or a floor of their own for Biscuit and Mochi (Reggie's has a wood floor).
+- **In the store, on Dr. O's yes, 2026-12-26:** all three scenes, with Reggie's package small and beside the bowl, and his head turning to look at it. Selling points: the food reader under the bowl, "All your robot dog needs: toys, food, dish, digital pantry" (Dr. O's words; the digital pantry is the cabinet), and the dog and base are one piece. So a mini has to ship with toys, and version 2 needs the reader working under the bowl. Still to test: the reader's plug into the round board.
 
 **Mini heights, decided by Dr. O, 2026-12-25:** Biscuit about 8 1/2 in, Reggie 8 in, Mochi about 5 3/4 in. By proportion Reggie is then about 11 in long with his tail, longer than the printer's 270 mm bed, so he prints in pieces. This replaces the first 6 in suggestion, and the box, cabinet and food sizes worked out for it above need redoing. Not checked: how the board powers the servo, sound and heat in a closed box.
 
