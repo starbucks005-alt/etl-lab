@@ -347,6 +347,14 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Talking with the dogs in the 3D store (Dr. O's idea, 2026-12-25: "in the way we can talk to Ted, we can do the same for the dogs"):** walk up to Biscuit, Reggie or Mochi in the K9 Command Center and type to them, the way Ted works. Each answers in character and the words show on the screen. Who they are is in `netlify/functions/store-chat.js` (`DOG_SELF`), taken from Dr. O's notes of 2026-12-24 and their words on the robots page. The Good Company versions list other breeds (Biscuit a golden retriever, Mochi an English bulldog), so those were not used. The play area with the hurdles is out of the store, also Dr. O, 2026-12-25.
 
 
+### Metal parts: paint and mixed metals (Dr. O, 2026-12-27)
+
+- **Dr. O's concern:** metal filament looks like plastic and may cheapen the dog. Two fixes from Dr. O: paint it like ALICE's face plate, or mix two metals on a dog, such as gunmetal and copper or gunmetal and silver.
+- **Suggested, not decided:** both. Reggie aged copper with gunmetal, Biscuit gunmetal with copper, Mochi silver with gunmetal, the second metal on the shoulder discs and rivets.
+- **To try first:** paint one arm from file 10 and hold it beside the unpainted one.
+- **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
+- **Paints used on ALICE's plate:** Dr. O will look and say which.
+
 ### New chest, files 4 and 16, and what prints next (2026-12-26)
 
 - **File 4, `4_Reggie_chest_strap_and_arms_v13`:** the chest with a seat for the copper strap and four screw holes for the shoulder arms. One solid piece, 399.7 cm3, 223 x 220 x 152 mm. Black, oak and brown only: the chest cream is oak now.
