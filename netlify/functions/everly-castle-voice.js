@@ -15,13 +15,11 @@
       opens Posy's garden three hundred times pays ElevenLabs for the greeting
       precisely once.
 
-   2. LIVE LINES. Pass { agent, text } for a generated reply. These are cached
-      too, keyed on a hash of the exact words. That looks pointless until you
-      watch a four-year-old use it: the princesses ask "what color shall we
-      make it?" and "shall we count them?" over and over, across sessions and
-      across children, and every one of those is a free repeat after the first.
+   2. LIVE LINES. Pass { agent, text } for a generated reply. These are NOT
+      stored: a live reply can carry a child's name, so it is generated,
+      played and dropped. A repeated live line is bought again each time.
 
-   Both paths share one store, and the key is a fingerprint of the words, the
+   Scripted lines are stored, and the key is a fingerprint of the words, the
    voice and the settings. There is nothing to bump: change the words and the
    key changes with them, leave them alone and that line is never bought a
    second time. A bio that never changes is paid for exactly once, ever.
@@ -496,7 +494,7 @@ exports.handler = async (event) => {
   {
     const azHit = await azure.blobGet(cacheKey);
     if (azHit && azHit.length) {
-      if (store) { try { await store.set(cacheKey, azHit, { metadata: { contentType: 'audio/mpeg', agent: agentId, kind: 'azure-copy' } }); } catch (_) {} }
+      if (store && lineKey) { try { await store.set(cacheKey, azHit, { metadata: { contentType: 'audio/mpeg', agent: agentId, kind: 'azure-copy' } }); } catch (_) {} }
       return audioResponse(azHit, true, 'ok');
     }
   }
@@ -547,15 +545,17 @@ exports.handler = async (event) => {
 
   const buf = Buffer.from(await resp.arrayBuffer());
 
-  if (store) {
+  /* Only fixed lines are kept. A live reply is spoken to one child and can
+     carry her name, so it is played once and never stored. */
+  if (store && lineKey) {
     try {
-      await store.set(cacheKey, buf, { metadata: { contentType: 'audio/mpeg', agent: agentId, kind: lineKey ? 'script' : 'live' } });
+      await store.set(cacheKey, buf, { metadata: { contentType: 'audio/mpeg', agent: agentId, kind: 'script' } });
     } catch (err) {
       console.error('[everly-castle-voice] cache write failed (non-fatal):', err && err.message);
     }
   }
 
-  await azure.blobPut(cacheKey, buf, 'audio/mpeg');   // second copy; returns false and logs if Azure is off or fails
+  if (lineKey) await azure.blobPut(cacheKey, buf, 'audio/mpeg');   // second copy; returns false and logs if Azure is off or fails
 
   return audioResponse(buf, false, storeError ? 'DOWN: ' + storeError : 'ok');
 };

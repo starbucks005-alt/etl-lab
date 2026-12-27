@@ -19,8 +19,7 @@
       quiet so it does not compete with the picture.
 
    2. SHE NEVER TYPES. She answers by tapping one of two or three big emoji.
-      The microphone is a bonus on top of that, never the way through, for the
-      reason documented at listen() below.
+      There is no microphone.
 
    3. SHE IS NEVER TOLD SHE FAILED. There is no wrong answer, no error message,
       no "I did not understand", no empty state. Every path forward is a warm
@@ -1406,52 +1405,10 @@ async function speak(text, scriptLine){
   } catch (_) { done(); }
 }
 
-/* ── Voice in ──────────────────────────────────────────────────────────────
-   Read this before making the microphone the main way through, because it is
-   tempting and it is wrong.
-
-   Speech recognition is trained overwhelmingly on adult speech. A four-year-
-   old has a smaller vocal tract, less consistent articulation and a habit of
-   trailing off, and recognition accuracy on preschoolers is dramatically
-   worse than on adults. Any design that REQUIRES her to be understood will
-   fail her several times a minute, and a small child who is not understood
-   does not retry, she gives up and goes away.
-
-   So: the emoji buttons are the guaranteed path and are always on screen. The
-   microphone sits alongside them as a bonus. When it hears nothing, mishears,
-   errors, or is not supported at all, nothing is announced and nothing is
-   blamed. The turn simply carries on with the buttons already sitting there.
-
-   The princesses are also briefed (rule 2 in everly-castle-chat.js) to write lines
-   that survive a garbled answer, which is the other half of the same fix. */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let listening = false;
-function listen(btn){
-  if (!SR || listening) return;
-  let rec;
-  try { rec = new SR(); } catch { return; }
-  rec.lang = 'en-US';
-  rec.interimResults = false;
-  rec.maxAlternatives = 3;
-  rec.continuous = false;
-
-  listening = true;
-  btn.classList.add('on');
-  const stop = () => { listening = false; btn.classList.remove('on'); };
-
-  rec.onresult = (ev) => {
-    stop();
-    const said = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
-    if (said && said.trim()) turn(said.trim());
-    // No transcript means we say nothing at all. The buttons are still there.
-  };
-  rec.onerror = stop;
-  rec.onend = stop;
-  // Four-year-olds pause mid-thought. Give her longer than the default before
-  // the browser decides she has finished.
-  setTimeout(() => { try { rec.stop(); } catch(_){} }, 7000);
-  try { rec.start(); } catch { stop(); }
-}
+/* ── No voice in ───────────────────────────────────────────────────────────
+   There is no microphone here on purpose. The browser's speech recognition can
+   send a child's voice to an outside service, and small children are often
+   misheard anyway. She answers by tapping a picture. */
 
 /* ── A turn ────────────────────────────────────────────────────────────────── */
 let history = [];
@@ -1462,7 +1419,6 @@ let busy = false;
    on a phone with nothing stranded on its own line, and a four-year-old
    choosing between a tidy pair is calmer than one facing a ragged three.
 
-   The mic counts as a button, so whether it is present changes the padding.
    Anything short is filled with a "something else" door, which is never a
    dead end: it is a real answer the princess can pick up. */
 /* ── Mirror of everly-castle-chat.js's SCRIPT ─────────────────────────────────
@@ -2687,24 +2643,23 @@ function setAnswers(choices){
   host.innerHTML = '';
 
   const items = (choices || []).slice(0, 3)
-    .map((c) => ({ emoji:safeEmoji(c.emoji), rawEmoji:c.emoji, say:c.say, mic:false }));
+    .map((c) => ({ emoji:safeEmoji(c.emoji), rawEmoji:c.emoji, say:c.say }));
   /* Which photographs this row has already spent. */
   const usedPictures = new Set();
-  if (SR) items.push({ emoji:'🎤', say:null, mic:true });
-  if (items.length && items.length % 2 === 1) items.push({ emoji:'🤷', say:'something else', mic:false });
+  if (items.length && items.length % 2 === 1) items.push({ emoji:'🤷', say:'something else' });
 
   items.forEach((it) => {
     const b = document.createElement('button');
-    b.className = 'answer' + (it.mic ? ' mic' : '');
-    b.setAttribute('aria-label', it.mic ? 'Say something' : it.say);
+    b.className = 'answer';
+    b.setAttribute('aria-label', it.say);
     /* Our photograph beats the model's emoji every time we have one. It picks
        the emoji freely and nothing checks it, which is how a child who cannot
        read was shown a pickle and told it was lettuce. */
     /* A country or a language: her flag face, which is the one thing that says
        "this is the language we would be speaking" to somebody who cannot read.
        It also replaces the flag emoji Windows draws as two capital letters. */
-    const face = it.mic ? null : countryFace(countryInChoice(it.rawEmoji, it.say));
-    const named = (it.mic || face) ? null : pictureInPhrase(it.say);
+    const face = countryFace(countryInChoice(it.rawEmoji, it.say));
+    const named = face ? null : pictureInPhrase(it.say);
     /* Once per row. Two choices that both mention the wind resolved to the
        same photograph and the child was asked to choose between two identical
        pictures, which is worse than a rough emoji: it makes the choice
@@ -2722,7 +2677,7 @@ function setAnswers(choices){
     } else {
       b.textContent = it.emoji;
     }
-    b.addEventListener('click', () => { if (it.mic) listen(b); else turn(it.say); });
+    b.addEventListener('click', () => turn(it.say));
     host.appendChild(b);
   });
 }

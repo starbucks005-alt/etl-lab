@@ -1295,13 +1295,13 @@ exports.handler = async (event) => {
        || first.input.join || first.input.race || first.input.choose);
     if (mayRetry && !reasked && firstReply && promised(firstReply) && !showed) {
       reasked = true;
-      console.warn('[everly-castle-chat] promised nothing: ' + String(firstReply).slice(0, 60));
+      console.warn('[everly-castle-chat] promised nothing, asking again');
       resp = await ask('\n\nURGENT, THIS OVERRIDES EVERYTHING ELSE: you just said "' + String(firstReply).slice(0, 120) + '" and sent her nothing to look at. She is four. She is staring at the screen right now waiting for it, and when it does not come she will not decide the app is broken, she will decide she missed it. Say it again AND send it, this turn, using show or find with a picture name from the list. If there is no picture for it, do not promise it: say something you can keep instead.');
     }
 
     if (mayRetry && !reasked && firstReply && said.some((s) => samePlace(firstReply, s))) {
       reasked = true;
-      console.warn('[everly-castle-chat] circled, asking again: ' + String(firstReply).slice(0, 60));
+      console.warn('[everly-castle-chat] circled, asking again');
       resp = await ask('\n\nURGENT, THIS OVERRIDES EVERYTHING ELSE: you have just circled back to something you already said. She is four, and she will keep agreeing to it forever without ever telling you she is bored. Drop that subject completely. Go somewhere new in your wing, and put something on her screen this turn with show or find or count, so there is something for her to do rather than something to agree to.');
     }
     /* Last resort: she named a picture, so send it.
