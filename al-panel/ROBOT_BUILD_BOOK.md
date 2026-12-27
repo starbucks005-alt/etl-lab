@@ -356,6 +356,15 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Neck:** the oak throat version (`3_Reggie_neck_oak_throat_v2`) is printing. Slicer: 10h30m, 263 g. The old white throat neck is in `archive`.
 - **Order:** Dr. O chose a torso piece for the long print starting that night. The middle (file 15) is ready for that. File 1 (neck lock test) comes before the chest, because the chest holds the other half of that lock.
 
+
+### Reggie's files renumbered in print order (Dr. O, 2026-12-26)
+
+The letters are the spools: **Bl** black, **Oa** oak, **Br** brown, **Co** copper. Spots 1, 2, 3, 4 in that order. ANY means one color of any kind. These numbers replace every older file number in this book.
+
+01 neck (Bl-Oa-Br, printing) · 02 front torso (Bl-Oa-Br) · 03 middle torso (Bl-Oa-Br) · 04 neck lock test and servo plates (ANY) · 05 neck lock ring and switch test (ANY) · 06, 07 front legs left, right (Bl-Oa-Br-Co) · 08, 09 front paws left, right (Bl-Oa-Br) · 10 bands: strap and arms (Co) · 11 heart shield (Co) · 12 heart and screw rings (white PETG) · 13 tail joint (Co) · 14 ring front to middle · 15 ring middle to rear · 16 leg rings · battery cover for the belly: not drawn yet.
+
+- Files 14 to 16 (v6 rings) still carry cream in their coloring; the printed set is v4.
+
 ### Dr. O's own Reggie: cut plan, version 1 (2026-12-25)
 
 A fresh build from `Reggie_robot_v1.glb`, 640 mm tall, straightened, screwdriver left out. It does not have to match anything already printed. **This is a plan with numbers and pictures. There are no print files yet.** Pictures: `3D_printer_files/plans/reggie_new_cut_plan_v1/`, assembled and pulled apart. Front v10 and front legs v2 belong to the first Reggie and are not on hold.
