@@ -346,6 +346,16 @@ Not yet done when this was written: the final film height, and fitting the carri
 
 - **Talking with the dogs in the 3D store (Dr. O's idea, 2026-12-25: "in the way we can talk to Ted, we can do the same for the dogs"):** walk up to Biscuit, Reggie or Mochi in the K9 Command Center and type to them, the way Ted works. Each answers in character and the words show on the screen. Who they are is in `netlify/functions/store-chat.js` (`DOG_SELF`), taken from Dr. O's notes of 2026-12-24 and their words on the robots page. The Good Company versions list other breeds (Biscuit a golden retriever, Mochi an English bulldog), so those were not used. The play area with the hurdles is out of the store, also Dr. O, 2026-12-25.
 
+
+### New chest, files 4 and 16, and what prints next (2026-12-26)
+
+- **File 4, `4_Reggie_chest_strap_and_arms_v13`:** the chest with a seat for the copper strap and four screw holes for the shoulder arms. One solid piece, 399.7 cm3, 223 x 220 x 152 mm. Black, oak and brown only: the chest cream is oak now.
+- **File 16, `16_Reggie_copper_strap_and_arms_v1`:** the strap with rivets and two shoulder arms, one filament, 35.8 cm3. The arms start level with the copper on the front legs and end in a ringed disc.
+- **Screws for the arms, metal, no soldering:** 2 of M3 x 12 (discs) and 2 of M3 x 16 (lower holes), with 4 nylon lock nuts from the inside. Put them in before the chest joins the middle. The strap has no screws; it rests in its seat.
+- **Checked in the drawing:** nothing overlaps, the opening at the joint with the middle is unchanged, the neck and lock ring still clear. A few fur tips stay under 1 mm; the largest patch is about 10 mm3 near the neck opening. **Not sliced and not printed.**
+- **Neck:** the oak throat version (`3_Reggie_neck_oak_throat_v2`) is printing. Slicer: 10h30m, 263 g. The old white throat neck is in `archive`.
+- **Order:** Dr. O chose a torso piece for the long print starting that night. The middle (file 15) is ready for that. File 1 (neck lock test) comes before the chest, because the chest holds the other half of that lock.
+
 ### Dr. O's own Reggie: cut plan, version 1 (2026-12-25)
 
 A fresh build from `Reggie_robot_v1.glb`, 640 mm tall, straightened, screwdriver left out. It does not have to match anything already printed. **This is a plan with numbers and pictures. There are no print files yet.** Pictures: `3D_printer_files/plans/reggie_new_cut_plan_v1/`, assembled and pulled apart. Front v10 and front legs v2 belong to the first Reggie and are not on hold.
