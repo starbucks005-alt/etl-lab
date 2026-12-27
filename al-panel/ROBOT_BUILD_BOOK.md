@@ -562,7 +562,9 @@ The notes it was drawn from:
 **Each mini gets a little scene on the base (Dr. O, 2026-12-26):** so nobody thinks the dog lifts off. Picture: `images/mini_dogs_scenery_bases_v3.png`, a picture only, nothing drawn for printing.
 
 - **Reggie:** a worn rug with fringe, and a mail package. He does not chew it. He is suspicious of the man who drops things off without talking.
-- **Biscuit:** her fallen leaf.
+- **Biscuit:** her fallen leaf. She is a storyteller and makes a falling leaf a drama; a visitor who sees the leaf will know (Dr. O).
+  - Built in: she looks down toward the leaf's side, waits, and tells it, a longer version each time she is asked. Big Biscuit lifts her paw while she tells it.
+  - Draft words, for Dr. O to change: "You see that leaf? Don't look straight at it, sugar. It's been through enough." / "It was a Tuesday. There was no wind. I want you to remember I said that. There was no wind." / "It let go, sweet pea. Nobody pushed it. And I was the only one who saw."
 - **Mochi:** a ball, not food, because he has his bowl. The tipped trash can is a suggestion.
 - **Built into the robot (Dr. O):** Reggie looks over at the package and talks about it.
   - To work out: he turns his head to it, waits, looks away, looks back. His head only turns, and version 2 limits it to about 25 degrees each way, so the package has to sit forward and to one side, where that turn points at it. The servo rests after each move. Not confirmed: whether the round board can run the servo.
