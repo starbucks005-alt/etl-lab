@@ -355,6 +355,17 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
 - **Paints used on ALICE's plate:** Dr. O will look and say which.
 
+### Neck and head parts, file 04 version 2 (2026-12-28), drawn, not printed
+
+- **Print `04_Reggie_neck_and_head_parts_ANY_v2`, not v1.** Sent to Dr. O in the chat, not kept here. Eight pieces, any one color, flat on the bed, supports off, about 145 cm3: mounting plate (called bearing plate before), servo plate, head disc, servo link and four clamps. The two lock test rings from v1 are left out, because the real neck and chest now exist to test. Scripts: `3D_printer_files/scripts/reggie_head_disc_v1`. Picture: `3D_printer_files/3mf/reggie_head_disc_and_clamp_v1_picture.png`.
+- **Why v2:** the lazy Susan's holes, worked out from Dr. O's photo of it in the neck, are 57.5 to 59 mm apart. The v1 holes only suited about 59. Now they are slots that take about 57.5 to 60.
+- **How the head holds on:** four clamps park inside the 90 mm opening, swing out over the step inside the head and pull down. The servo's square post slides in the disc, so the servo only turns the head and the lazy Susan carries the weight. For travel the head stays on the neck, and the neck twists off the chest.
+- **Screws, nylon lock nuts on all but the horn:** 8 of #6-32 x 1/2 (lazy Susan, 4 below and 4 above), 2 of #6-32 x 1 3/4, 4 of M4 x 16, 4 of M3 x 16, 4 of M3 x 30 (clamps), 2 to 4 of M3 x 10 (link to horn). Head width of the #6 screws 7 mm or less.
+- **Order:** the 1 3/4 screws go down through the mounting plate first, then lazy Susan bottom, then plate to neck, then disc, all before the head. The servo unit slides up last.
+- **Thin spots that stay:** about 1.2 mm beside the link's center hole, about 1.5 mm outside the four neck screw holes of the mounting plate, about 2.1 mm at the clamp nuts.
+- **Checked in the computer:** no overlaps from 25 degrees one way to 25 the other. **Not known:** the horn that comes with the servo, and how thick the step in the printed head is (clamps take 7.5 to 13.5 mm).
+- **Servo screws on the older robots come loose even with Loctite (Dr. O).** Which screws, and why, is not known yet. From here on Dr. O installs the servos.
+
 ### Torso prints: the supports need their own brim (Dr. O, 2026-12-28)
 
 - The first front torso print (file 02) was stopped after a night because the supports did not hold. Dr. O gave the supports a brim, made them stronger, and restarted it on the morning of 2026-12-27. The other torsos had the same trouble.
