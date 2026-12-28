@@ -59,9 +59,9 @@
 
   /* ---------- the twins' sitting models. If one is missing, the standing model the store already has is used. tall = floor to top of head ---------- */
   const TWINS = {
-    astro: {sit: 'teddy-sitting.glb', stand: 'teddy-v2.json', chair: 'tea-chair-astro.glb', x: -.44, turn: .22, 
+    astro: {sit: 'teddy-sitting.glb', stand: 'teddy-v2.json', chair: 'tea-chair-astro-v2.glb', seat: .330, knee: .016, x: -.44, turn: .22, 
       plainEyes: {stand: [[-.0545, .6972, .1005]], sit: [[.0259, .6256, .0545], [.0619, .6267, .0570]]}},
-    astri: {sit: 'astri-sitting.glb', stand: 'astri-v2.json', chair: 'tea-chair-astri.glb', x: .44, turn: -.22},
+    astri: {sit: 'astri-sitting.glb', stand: 'astri-v2.json', chair: 'tea-chair-astri-v2.glb', seat: .352, knee: .050, x: .44, turn: -.22},
   };
   /* plainEyes: TB the teddy bear's eyes do not glow, so a plain shiny black eye, like the real bear's, covers the blue one in the model. */
   /* Short videos of the real twins. The frame by the table shows the still of the clips marked table, and a click opens a player. The twins' Buy page shows them all. Nothing plays or downloads until a visitor presses play.
@@ -79,7 +79,7 @@
     return f; }
   function films() { const all = CLIPS.map((c, i) => { const f = filmPlayer(c); if (i) { const h = document.createElement('h3'); h.textContent = c.title; f.insertBefore(h, f.firstChild); } return f; }); all.forEach(f => f.video.addEventListener('play', () => all.forEach(o => { if (o !== f) o.video.pause(); }))); return all; }
   const TABLE = 'tea-table.glb';                    // the same table and chairs as the printed playset
-  const SEATED = {tall: 1.02, seat: .352, z: -.84}, STANDING = {tall: 1.15, z: -.82}, TOP = .47;   // TOP = table height, low enough to see the toys on their laps
+  const SEATED = {tall: 1.02, z: -.84}, STANDING = {tall: 1.15, z: -.82}, TOP = .47;   // TOP = table height, low enough to see the toys on their laps
 
   const CSS = `
 #teaChat{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 24px));max-height:min(56vh,calc(100% - 32px));overflow-y:auto;z-index:9;display:none;box-sizing:border-box;background:rgba(14,10,7,.94);border:1px solid rgba(240,169,85,.5);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);color:#f4ebdd;font:16px/1.45 Montserrat,Arial,sans-serif}
@@ -158,10 +158,11 @@
     const load = (f, ok, no) => H.loadModel(f, ok, no || (() => {}));
     const box3 = o => new T.Box3().setFromObject(o);
     load(H.models + TABLE, m => { plain(m); const h = box3(m).max.y, R = box3(m).max.x; m.scale.set(.70/R, TOP/h, .70/R); root.add(m); plainTable.visible = false; });
-    const chair = (x, z, turn, m, file) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = turn; root.add(g); const bx = (w, h, d, a, b, c, k) => add(g, new T.BoxGeometry(w, h, d), k || m, a, b, c); const s = SEATED.seat;
-      bx(.38, .035, .36, 0, s - .0175, 0); bx(.38, .10, .03, 0, s + .33, -.17); bx(.38, .06, .03, 0, s + .19, -.17); [-1, 1].forEach(q => { bx(.035, s + .38, .035, q*.172, (s + .38)/2, -.17); bx(.035, s, .035, q*.172, s/2, .16); });
-      load(H.models + file, c => { plain(c); c.scale.setScalar(s/.046); while (g.children.length) g.remove(g.children[0]); g.add(c); }); return g; };      // .046 = seat height in the model file
-    [[-.74, .66, 'astro'], [.74, .66, 'astri']].forEach(([x, z, w]) => chair(x, z, Math.PI + Math.atan2(x, z), C.white, TWINS[w].chair));
+    const DEEP = .282;      // chair depth: the seat stops just behind the twins' knees, so their legs hang free
+    const chair = (x, z, turn, m, d) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = turn; root.add(g); const bx = (w, h, d, a, b, c, k) => add(g, new T.BoxGeometry(w, h, d), k || m, a, b, c); const s = d.seat;
+      bx(.48, .035, DEEP, 0, s - .0175, 0); [-1, 1].forEach(q => { bx(.08, s + .23, .035, q*.2, (s + .23)/2, .0175 - DEEP/2); bx(.035, s, .035, q*.222, s/2, DEEP/2 - .0175); });
+      load(H.models + d.chair, c => { plain(c); c.scale.setScalar(6.71); while (g.children.length) g.remove(g.children[0]); g.add(c); }); return g; };      // the model file is the take-home size, 6.71 times smaller
+    [[-.74, .66, 'astro'], [.74, .66, 'astri']].forEach(([x, z, w]) => chair(x, z, Math.PI + Math.atan2(x, z), C.white, TWINS[w]));
 
     /* everything that can be clicked: {kind, id, group} */
     const hits = [], pieces = {}, twins = {}, plates = [];
@@ -190,7 +191,7 @@
       ((d.plainEyes || {})[pose] || []).forEach(p => { const e = new T.Mesh(new T.SphereGeometry(1, 20, 14), mat(0x050505, {roughness: .15})); e.position.set(p[0]*k, p[1]*k, p[2]*k); e.scale.set(.0082*k, .0082*k, .005*k); g.add(e); }); }
     Object.keys(TWINS).forEach(id => { const d = TWINS[id];
       const put = (m, S, sitting) => { const g = fit(plain(m), S.tall, true); g.position.set(d.x, 0, S.z); g.rotation.y = d.turn; root.add(g); twins[id] = {g, base: d.turn, t: 9}; hits.push({kind: 'twin', id, g});
-        if (sitting) chair(d.x, S.z - .02, d.turn, C.white, d.chair); eyes(g, d, S.tall, sitting ? 'sit' : 'stand'); };
+        if (sitting) { const b = d.knee - DEEP/2; chair(d.x + Math.sin(d.turn)*b, S.z + Math.cos(d.turn)*b, d.turn, C.white, d); } eyes(g, d, S.tall, sitting ? 'sit' : 'stand'); };
       load(H.models + d.sit, m => put(m, SEATED, true), () => load(H.models + d.stand, m => put(m, STANDING, false), () => {})); });
 
     /* the framed video of the real twins */
