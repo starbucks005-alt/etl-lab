@@ -39,7 +39,10 @@ const json = (status, obj) => ({
   body: JSON.stringify(obj),
 });
 
-const MODEL = 'claude-sonnet-4-5-20250929';
+/* MORE THAN ONE, IN ORDER. Tansy ran on claude-sonnet-4-5 alone, Anthropic shut it off 2026-11-30, and she
+   answered "Could not reach her just now" until 2026-12-28. If the first will not answer, the next one is asked.
+   tests/retired-models.test.js fails if a model that has been shut off is named anywhere the site runs. */
+const MODELS = ['claude-sonnet-4-6', 'claude-haiku-4-5-20251001'];
 const CLASSIFY_MODEL = 'claude-haiku-4-5-20251001';
 const MAX_HISTORY = 6;
 
@@ -151,16 +154,24 @@ exports.handler = async (event) => {
     .map((m) => ({ role: m.mine ? 'user' : 'assistant', content: String(m.text).slice(0, 2000) }))
     .concat([{ role: 'user', content: said }]);
 
-  let out;
-  try {
-    out = await client.messages.create({
-      model: MODEL,
-      max_tokens: 400,
-      system: buildSystem(),
-      messages: turns,
-    });
-  } catch (err) {
-    return json(502, { error: 'model_unreachable', detail: String(err && err.message || err).slice(0, 300) });
+  let out = null;
+  let lastErr = null;
+  for (const model of MODELS) {
+    try {
+      out = await client.messages.create({
+        model,
+        max_tokens: 400,
+        system: buildSystem(),
+        messages: turns,
+      });
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.error('gc-help-chat: ' + model + ' did not answer: ' + String(err && err.message || err).slice(0, 300));
+    }
+  }
+  if (!out) {
+    return json(502, { error: 'model_unreachable', detail: String(lastErr && lastErr.message || lastErr).slice(0, 300) });
   }
 
   const reply = (out.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
