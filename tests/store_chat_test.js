@@ -62,6 +62,16 @@ const ev = (over) => Object.assign({
   }
   { const sp = []; await handler(ev({ body: JSON.stringify({ message: 'hi', vid: 'd', persona: 'constructor' }) }), {}, { store: memoryStore(), client: fakeClient('hi', sp) }); assert(sp[0].system.startsWith('You are Tansy')); }
 
+  // the twins answer as themselves, with the rules for children last, and nothing is stamped for the voice
+  for (const who of ['astri', 'astro']) {
+    const sp = [];
+    r = await handler(ev({ body: JSON.stringify({ message: 'hi', vid: 't', persona: who }) }), {}, { store: memoryStore(), client: fakeClient('hi', sp) });
+    assert.strictEqual(r.statusCode, 200); assert(!('stamp' in JSON.parse(r.body)));
+    const sys = sp[0].system; assert(sys.startsWith('You are ' + who[0].toUpperCase() + who.slice(1)), who + ' is itself');
+    ['Never ask for a name', '988', 'Never ask anyone to buy', 'tea party table', 'Dr. Terry Oroszi, one person'].forEach((x) => assert(sys.includes(x), who + ': ' + x));
+    assert(!/[\u2010-\u2015]/.test(sys) && !/plainly/i.test(sys), who + ' wording');
+  }
+
   // visitor limit
   const st = memoryStore();
   for (let i = 0; i < 20; i++) {

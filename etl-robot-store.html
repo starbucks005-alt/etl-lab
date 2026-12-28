@@ -253,7 +253,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
   <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details><button type="button" id="dogOrder">Prices and what comes with them</button></div>
 <div id="sale" role="dialog" aria-modal="true" aria-label="Order a robot"><div class="card"><div class="top"><h2 id="saleName"></h2><button type="button" id="saleClose">Close</button></div>
-  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="princesses">Princesses</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
+  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="tea">Tea party</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="princesses">Princesses</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
   <div id="saleBody"></div>
   <form id="saleForm"><h3 id="saleAsk"></h3><div class="picks" id="salePicks" role="group" aria-labelledby="saleAsk"></div>
     <input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required>
@@ -283,6 +283,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 <script>/* Old links carry #cast, #events or #workshop, sections of the page this shop replaced. Dr. O, 2026-12-21: "why cast? it makes no sense." Drop it from the address bar. */
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/store-3d/tea-party.js"></script>
 <script>
 /* three.js r128 GLTFLoader (MIT), from three/examples/js/loaders */
 if (window.THREE) {
@@ -4921,13 +4922,13 @@ let cine = null;
 // ---------- two Guardians flanking the front doors (mall side) ----------
 const gltfLoader = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
 window.__models = {loaded:[], failed:[]};
-function loadModel(url, onLoad){
+function loadModel(url, onLoad, onFail){
   if (!gltfLoader){ window.__models.failed.push(url + ' (no loader)'); return; }
   // each file loads once; later callers get their own copy (clone) of the untouched first one
   const MC = window.__modelCache = window.__modelCache || {};
   if (MC[url]){ if (MC[url].pristine) onLoad(MC[url].pristine.clone()); else MC[url].wait.push(onLoad); return; }
   MC[url] = {pristine:null, wait:[]};
-  const fail = e => { window.__models.failed.push(url); console.warn('Model failed to load', url, e && e.message); };
+  const fail = e => { window.__models.failed.push(url); console.warn('Model failed to load', url, e && e.message); if (onFail) onFail(); };
   const fl = new THREE.FileLoader(); fl.setResponseType('arraybuffer');
   fl.load(url, buf => {
     // textures go through <img> with blob: URLs, which the page's security policy allows
@@ -5198,33 +5199,13 @@ const TEA = {x:-3, z:1.4};
     [[126, '#f6e6ea'], [118, '#efb3c4'], [104, '#f7d3dc'], [96, '#eaa3b8'], [88, '#f9dfe6'], [40, '#f6cdd8']].forEach(([r, c]) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); });
     const r = rand(7); g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 900; i++){ const a = r()*7, d = r()*124; g.fillRect(128 + Math.cos(a)*d, 128 + Math.sin(a)*d, 1.5, 1.5); }
   }), transparent:true, roughness:.95}), TX, .012, TZ).rotation.set(-Math.PI/2, 0, 0);
-  // round table with a cloth, teapot and cups
-  cyl(.7, .7, .04, RM.white, TX, .62, TZ); cyl(.72, .74, .14, RM.white, TX, .55, TZ); cyl(.06, .12, .6, RM.white, TX, .3, TZ);
-  const china = matOf(0xfdf7f2), rose = matOf(0xe58fa8);
-  sph(.11, china, TX, .74, TZ, scene, 1.1, .9, 1.1); sph(.028, rose, TX, .85, TZ);
-  { const sp = cyl(.015, .025, .14, china, TX + .14, .76, TZ); sp.rotation.z = -.9; }
-  for (let i = 0; i < 5; i++){ const a = i/5*Math.PI*2 + .3, x = TX + Math.cos(a)*.48, z = TZ + Math.sin(a)*.48;
-    cyl(.05, .04, .06, china, x, .67, z); cyl(.085, .085, .01, china, x, .645, z); }
-  // tiered cake stand
-  cyl(.012, .012, .3, RM.gold, TX - .25, .79, TZ - .2); [[.7, .14], [.82, .1]].forEach(([y, r]) => cyl(r, r, .01, china, TX - .25, y, TZ - .2));
-  // cupcakes on the stand and a plate of them by the teapot
-  const cupcake = (x, y, z, c) => { cyl(.03, .022, .035, matOf(0xf4e3c8), x, y + .018, z); sph(.032, matOf(c), x, y + .045, z, scene, 1, .8, 1); sph(.008, matOf(0xd8344a), x, y + .074, z); };
-  [[.71, .09], [.83, .06]].forEach(([y, d]) => [0, 2.1, 4.2].forEach((a, k) => cupcake(TX - .25 + Math.cos(a)*d, y, TZ - .2 + Math.sin(a)*d, [0xf2a9c4, 0xfff1c9, 0xf7c6d8][k])));
-  cyl(.13, .13, .01, china, TX + .28, .645, TZ + .12); [[-.05, 0], [.05, .02], [0, -.06]].forEach(([dx, dz], k) => cupcake(TX + .28 + dx, .65, TZ + .12 + dz, [0xf2a9c4, 0xfde8f0, 0xf2a9c4][k]));
-  const kidChair = (x, z, ry, col) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const m = matOf(col);
-    box(.42, .05, .42, m, 0, .4, 0, g); box(.42, .5, .05, m, 0, .66, -.2, g); [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => box(.04, .4, .04, m, a*.18, .2, b*.18, g)); return g; };
-  // guests' chairs on the near side, facing the twins
-  [[-.62, .58, 0xfbf8f4], [0, .9, 0xfbf8f4], [.62, .58, 0xfbf8f4]].forEach(([dx, dz, c]) => kidChair(TX + dx, TZ + dz, Math.PI + Math.atan2(dx, dz), c));
-  // Terry's 3D models of the twins (made in Meshy) stand at the far side of the table, facing the lobby doors.
-  // Teddy is Astro. The same models are what peek out of the window panels.
-  [['/store-3d/models/teddy.json', 0, -.36, .25], ['/store-3d/models/astri.json', 1, .36, -.25]].forEach(([url, who, dx, ry]) => {
-    kidChair(TX + dx, TZ - .95, ry, 0xfbf8f4);
-    loadModel(url, m => {
-      const S = 1.15/1.9; m.scale.setScalar(S); m.position.set(TX + dx, .951*S, TZ - .72); m.rotation.y = ry; scene.add(m);
-      if (window.__addTwinShot) window.__addTwinShot(who, m);
-      (window.__twinMain = window.__twinMain || [])[who] = m;
-    });
-  });
+  // the table, the tea set, the treats and the twins are in /store-3d/tea-party.js: everything there can be clicked (Dr. O, 2026-12-27)
+  window.__tea = window.TeaParty ? TeaParty.install({THREE, scene, camera, canvas:renderer.domElement, at:TEA, models:'/store-3d/models/', loadModel, reduce,
+    free:() => started && !seated && !talking && !cine && !window.__frontOn && player.floor !== 'up' && !feed.held && !$('sale').classList.contains('on'), sit:teaSit, stand:teaStand, hush:voiceHush, voiceOn:() => voiceOn, sale:(id, picks) => saleOpen(id, picks),
+    send:async body => { const r = await fetch('/.netlify/functions/rent-request', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); return {ok:r.ok, error:r.ok ? '' : (await r.json().catch(() => ({}))).error}; },
+    chat:async (persona, message, history) => { const r = await fetch('/.netlify/functions/store-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({persona, message, history, vid:tedVid})}); return r.json(); }}) : null;
+  // the standing models still peek out of the window panels and stand in the lab picture. Teddy is Astro.
+  [['/store-3d/models/teddy-v2.json', 0], ['/store-3d/models/astri-v2.json', 1]].forEach(([url, who]) => loadModel(url, m => { if (window.__addTwinShot) window.__addTwinShot(who, m); (window.__twinMain = window.__twinMain || [])[who] = m; }));
   // brass ring chandelier hung on cables, with bare Edison bulbs all the way round
   { const CR = 1.6, CY = 3.45, brass = new THREE.MeshStandardMaterial({color:0xd8b468, metalness:.55, roughness:.32});
     const hoop = new THREE.Mesh(new THREE.TorusGeometry(CR, .04, 10, 80), brass); hoop.rotation.x = Math.PI/2; hoop.position.set(TX, CY, TZ); scene.add(hoop);
@@ -5238,11 +5219,13 @@ const TEA = {x:-3, z:1.4};
       const gs = new THREE.Sprite(glowM); gs.position.set(x, CY - d - .075, z); gs.scale.set(.26, .26, 1); scene.add(gs); }
     rLight(0xffcf90, .8, 5, TX, CY - .2, TZ); }
   // easel sign
-  { const g = new THREE.Group(); g.position.set(TX + 1.45, 0, TZ - .95); g.rotation.y = .3; scene.add(g);
-    [-1, 1].forEach(s => box(.05, 1.6, .05, RM.gold, s*.45, .8, -.06, g)); box(.05, 1.6, .05, RM.gold, 0, .75, -.34, g);
-    g.add(signPlane(1.05, 1.15, [{text:'TEA PARTY', size:32, weight:700, color:'#c2557a', track:2}, {text:'WITH THE TWINS', size:22, weight:700, color:'#c2557a', track:2}, {text:'Astro & Astri', size:20, weight:500, color:'#7a5a6a'}, {text:' ', size:8},
-      {text:'Tea party', size:20, weight:500, color:'#5a4a40'}, {text:'Storytelling', size:20, weight:500, color:'#5a4a40'}, {text:'Jokes', size:20, weight:500, color:'#5a4a40'}, {text:'Birthday photos', size:20, weight:500, color:'#5a4a40'}, {text:'$800 each, both $1,500', size:20, weight:700, color:'#c2557a'}], 0, 1.3, 0, 0, '#fff4f7'));
-    solids.push({x:TX + 1.45, z:TZ - .95, r:.4}); }
+  { const g = new THREE.Group(); g.position.set(TX + 1.68, 0, TZ - .95); g.rotation.y = .3; scene.add(g);
+    [-1, 1].forEach(s => box(.05, 1.6, .05, RM.gold, s*.6, .8, -.06, g)); box(.05, 1.6, .05, RM.gold, 0, .75, -.34, g);
+    // Dr. O's words, 2026-12-27. The price is on the Buy page, not here.
+    g.add(plane(1.5, 1.42, new THREE.MeshBasicMaterial({map:panelTex([{text:'REAL ROBOTS.', size:36, weight:700, color:'#c2557a', track:1}, {text:'REAL CONVERSATIONS.', size:27, weight:700, color:'#c2557a', track:1}, {text:'Meet Astro & Astri', size:25, weight:700, color:'#7a5a6a'}, {text:' ', size:6},
+      {text:'Ask them anything. They answer you.', size:18, weight:600, color:'#5a4a40'}, {text:'As big as a 3-year-old', size:18, weight:600, color:'#5a4a40'}, {text:'Each with a voice and', size:18, weight:600, color:'#5a4a40'}, {text:'personality of their own', size:18, weight:600, color:'#5a4a40'},
+      {text:'Built by hand by Dr. O in Dayton, Ohio', size:16.5, weight:600, color:'#5a4a40'}, {text:' ', size:6}, {text:'Say hello, then take them home', size:20, weight:700, color:'#c2557a'}].map(l => Object.assign({}, l, {size:l.size*2})), 720, 682, '#fff4f7')}), 0, 1.36, 0, 0));
+    solids.push({x:TX + 1.68, z:TZ - .95, r:.55}); }
   solids.push({x:TX, z:TZ - .15, r:1.2});
   rLight(0xffd6e0, .9, 6, TX, 2.8, TZ + .3);
 }
@@ -5491,7 +5474,7 @@ const TEA = {x:-3, z:1.4};
   for (let k = 0; k < 12; k++){ const z = SZ0 + .25 + k*.32, c = [0xf6f1ea, 0x161616, 0x2a9d93][k % 3]; cyl(.055, .05, .11, matOf(c), SX - .05, .63, z);
     const h = new THREE.Mesh(new THREE.TorusGeometry(.03, .008, 6, 12), matOf(c)); h.position.set(SX - .05, .63, z + .06); h.rotation.y = Math.PI/2; scene.add(h); }
   // third: mini robots
-  [['/store-3d/models/teddy.json', .5], ['/store-3d/models/astri.json', 1.1], ['/store-3d/models/guardian-f.json', 1.7], ['/store-3d/models/guardian-m.json', 2.3], ['/store-3d/models/teddy.json', 2.9], ['/store-3d/models/astri.json', 3.5]].forEach(([url, dz]) => loadModel(url, m => {
+  [['/store-3d/models/teddy-v2.json', .5], ['/store-3d/models/astri-v2.json', 1.1], ['/store-3d/models/guardian-f.json', 1.7], ['/store-3d/models/guardian-m.json', 2.3], ['/store-3d/models/teddy-v2.json', 2.9], ['/store-3d/models/astri-v2.json', 3.5]].forEach(([url, dz]) => loadModel(url, m => {
     const s = .36/1.9; m.scale.setScalar(s); m.position.set(SX - .02, 1.04 + .951*s, SZ0 + dz); m.rotation.y = -Math.PI/2; scene.add(m); }));
   // fourth: Found Fairies figurines and small cages
   for (let k = 0; k < 7; k++){ const z = SZ0 + .3 + k*.57, g = new THREE.Group(); g.position.set(SX - .02, 1.51, z); g.rotation.y = -Math.PI/2; scene.add(g);
@@ -5654,7 +5637,7 @@ const PRINTS = [];
   }));
   { const ab = cyl(.015, .02, .18, M.steel, -12.45, 1.0, zB); ab.rotation.x = 1.2; cyl(.025, .025, .05, M.copper, -12.45, 1.06, zB - .07); }
   // mini prototypes of Terry's robots on bench A
-  [['/store-3d/models/teddy.json', zA - .15], ['/store-3d/models/astri.json', zA + .15]].forEach(([url, z]) => loadModel(url, m => { const s = .32/1.9; m.scale.setScalar(s); m.position.set(-12.55, .95 + .951*s, z); m.rotation.y = Math.PI/2; scene.add(m); }));
+  [['/store-3d/models/teddy-v2.json', zA - .15], ['/store-3d/models/astri-v2.json', zA + .15]].forEach(([url, z]) => loadModel(url, m => { const s = .32/1.9; m.scale.setScalar(s); m.position.set(-12.55, .95 + .951*s, z); m.rotation.y = Math.PI/2; scene.add(m); }));
   // shelf of Everly Castle princess figurines on the back wall, above the printers
   box(.4, .05, 5.0, M.wood, WK.x0 + .22, 3.6, WZ);
   for (let i = 0; i < 10; i++){ const g = new THREE.Group(); g.position.set(WK.x0 + .25, 3.63, WK.z0 + .55 + i*.5); g.rotation.y = Math.PI/2; scene.add(g); if (window.__princessFigure) window.__princessFigure(i, g, .55); }
@@ -5698,7 +5681,7 @@ const PRINTS = [];
   box(.9, .7, 2.9, M.deskBlack, -10.8, .35, -9.25);                          // low counter, kid height
   solids.push({x:-10.8, z:-9.25, w:.45, d:1.45});
   const BED = .76;
-  [['Teddy', '/store-3d/models/teddy.json', -10.15, 0], ['Astri', '/store-3d/models/astri.json', -9.25, 40], ['Guardian', '/store-3d/models/guardian-f.json', -8.35, 80]].forEach(([name, url, z, off]) => {
+  [['Teddy', '/store-3d/models/teddy-v2.json', -10.15, 0], ['Astri', '/store-3d/models/astri-v2.json', -9.25, 40], ['Guardian', '/store-3d/models/guardian-f.json', -8.35, 80]].forEach(([name, url, z, off]) => {
     const pr = new THREE.Group(); pr.position.set(-10.8, BED, z); scene.add(pr);
     box(.66, .03, .66, M.dark, 0, 0, 0, pr); box(.66, .04, .66, M.dark, 0, .74, 0, pr);
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => box(.035, .74, .035, M.steel, a*.31, .37, b*.31, pr));
@@ -5761,7 +5744,7 @@ window.__tickPrints = (tt) => {
     box(1.12, .84, .05, M.brass, x, y, Z0 - .08);
     plane(1.0, .72, new THREE.MeshBasicMaterial({map:panelTex([{text:a, size:40, weight:700, color:col, track:3}, {text:b, size:26, weight:500, color:'#f0d6b0'}], 400, 290, '#1a1410')}), x, y, Z0 - .05);
   });
-  [['/store-3d/models/teddy.json', 0], ['/store-3d/models/astri.json', 1], ['/store-3d/models/guardian-f.json', 2], ['/store-3d/models/guardian-m.json', 3], ['/store-3d/models/elle.json', 4]].forEach(([url, i]) => {
+  [['/store-3d/models/teddy-v2.json', 0], ['/store-3d/models/astri-v2.json', 1], ['/store-3d/models/guardian-f.json', 2], ['/store-3d/models/guardian-m.json', 3], ['/store-3d/models/elle.json', 4]].forEach(([url, i]) => {
     const x = X0 + 1.12 + i*1.45, y = sy(x) + .95;
     box(.5, .05, .3, M.brass, x, y, Z0 + .03);
     loadModel(url, m => { const bx = new THREE.Box3().setFromObject(m), s = .42/(bx.max.y - bx.min.y); m.scale.setScalar(s); m.position.set(x, y + .025 - bx.min.y*s, Z0 + .03); scene.add(m); });
@@ -6097,7 +6080,7 @@ const upElevators = [];
   { const g = vRetired; [[-1.0, 0xb8a890], [0, 0x8a8a88], [1.0, 0xa89070]].forEach(([x, c]) => { const m = matOf(c); box(.26, .3, .2, m, x, 1.1, .55, g); box(.2, .16, .16, m, x, 1.34, .55, g); [-.06, .06].forEach(dx => sph(.022, M.amberGlow, x + dx, 1.35, .64, g)); [-.18, .18].forEach(dx => box(.06, .22, .06, m, x + dx, 1.08, .55, g)); }); }
   { const g = vStudent; [[-1.1, 0x2a6ac8], [-.35, 0xd9b46a], [.4, 0xf2a9c4], [1.1, 0x2f8a4a]].forEach(([x, c], i) => { const m = matOf(c); cyl(.1, .12, .22, m, x, 1.04, .55, g); sph(.09, m, x, 1.24, .55, g); cyl(.005, .005, .14, M.steel, x, 1.38, .55, g); sph(.02, M.redGlow, x, 1.45, .55, g); }); }
   // Terry's robots in miniature in the Famous Builds case
-  [['/store-3d/models/teddy.json', -1.15], ['/store-3d/models/astri.json', -.4], ['/store-3d/models/fireside-ted.json', .4], ['/store-3d/models/elle.json', 1.15]].forEach(([url, x]) => loadModel(url, m => {
+  [['/store-3d/models/teddy-v2.json', -1.15], ['/store-3d/models/astri-v2.json', -.4], ['/store-3d/models/fireside-ted.json', .4], ['/store-3d/models/elle.json', 1.15]].forEach(([url, x]) => loadModel(url, m => {
     const f = fitModel(m, .58); m.position.set(x, .93 - f.minY, .5); m.rotation.y = 0; vFamous.add(m); }));
   // gallery bench and a sign on the end wall
   box(1.8, .1, .5, M.leather, 37.5, .45, -.2, U); [-.75, .75].forEach(dx => box(.06, .4, .4, M.steel, 37.5 + dx, .2, -.2, U)); solidsUp.push({x:37.5, z:-.2, w:.95, d:.3});
@@ -6464,6 +6447,8 @@ function openTalk(spot){
     talking = false; talkSpot = null; $('talk').style.display = 'none'; sitWithTed(); return; }
   if (DOGS[spot.id]){   // Dr. O, 2026-12-25: "in the way we can talk to Ted, we can do the same for the dogs"
     talking = false; talkSpot = null; $('talk').style.display = 'none'; meetDog(spot.id); return; }
+  if (spot.id === 'twins' && window.__tea){   // Dr. O, 2026-12-27: the twins talk one at a time, like Fireside with Ted
+    talking = false; talkSpot = null; $('talk').style.display = 'none'; window.__tea.open('astri'); return; }
   if (RTALK[spot.id]){ dot.style.display = 'none'; RTALK[spot.id](nm, role); return; }
   if (spot.id === 'elle'){
     nm.textContent = 'Elle'; role.textContent = 'Astra-9 Lite · front desk'; dot.style.display = '';
@@ -6528,6 +6513,12 @@ function standFromTed(){
   player.x = TED_CHAIR.x - .3; player.z = TED_CHAIR.z + 2.1; player.yaw = b.yaw; player.pitch = .04;
 }
 $('tedStand').onclick = standFromTed;
+/* sitting down at the twins' table (Dr. O, 2026-12-27). The chat itself is in /store-3d/tea-party.js. */
+let teaFrom = null;
+function teaSit(){ teaFrom = {x:player.x, z:player.z, yaw:player.yaw, pitch:player.pitch}; seated = true; player.vx = player.vz = 0;
+  const tall = innerWidth < innerHeight; player.x = TEA.x + (tall ? 0 : .40); player.z = TEA.z + (tall ? 2.3 : 1.45); player.yaw = 0; player.pitch = tall ? -.57 : -.40;   // the table sits clear of the chat panel
+  $('act').style.display = 'none'; $('pad').style.visibility = 'hidden'; document.body.classList.add('seated'); }
+function teaStand(){ seated = false; document.body.classList.remove('seated'); $('pad').style.visibility = ''; if (teaFrom) Object.assign(player, teaFrom); }
 // Dr. O, 2026-12-21: Buy Ted / Rent Ted under the chat. It goes by email to Dr. O through rent-request.js (kind 'contact').
 // Dr. O, 2026-12-21: his bio, rewritten by Dr. O to be current, spoken in his own robot voice (Azure Christopher Multilingual) by
 // ted-bio-voice.js. The words always show. If his voice cannot be had, the button goes away rather than play another voice.
@@ -6552,9 +6543,12 @@ $('tedAsk').onsubmit = async e => {
 /* ---------- what is for sale (Dr. O's prices, 2026-12-26). An order goes by email to Dr. O through rent-request.js, the same way as Buy Ted.
    No payment is taken here. The same prices are in netlify/functions/store-chat.js (FOR_SALE); tests/store_sale_test.js checks they match. ---------- */
 const SALE = {
-  twins: {name:'Astro and Astri, the twins', price:'$800 each, or both for $1,500', made:1, ask:'Who would you like?', picks:['Astro, $800', 'Astri, $800', 'Both twins, $1,500'], send:'Send my order',
+  twins: {name:'Astro and Astri, the twins', why:'This is a real robot, and it talks with you. Tell Astri about your day and she answers, in her own voice, with her own ideas. Dr. O builds each one by hand, from the paint to the brain, and yours is made just for you.', price:'$800 each, or both for $1,500', made:1, ask:'Who would you like?', picks:['Astro, $800', 'Astri, $800', 'Both twins, $1,500'], send:'Send my order',
     lists:[['Each twin comes with', ['A talking robot the size of a 3-year-old, champagne with copper accents', 'Their own voice and personality', 'Eyes that light up: blue for Astro, pink for Astri', 'An outfit to wear']],
       ['And their favorite toy', ['Astro: his teddy bear, TB', 'Astri: her baby doll']]]},
+  tea: {name:'The twins\u2019 tea party', price:'The whole party, $139', soon:1, ask:'What would you like?', picks:['The whole party, $139', 'Tea set for two, $85', 'Four treats, $39', 'Treat stand, $35', 'Extra cup and saucer, $20', 'Cupcake, $12', 'Star cookie, $12', 'Triangle sandwich, $12', 'Slice of layer cake, $12'], many:1, send:'Tell me when it is ready',
+    lists:[['The whole party', ['Tea set for two: a teapot, a sugar bowl, a creamer, two cups and two saucers', 'Four treats: a cupcake, a star cookie, a triangle sandwich and a slice of layer cake', 'The two-level treat stand']],
+      ['Good to know', ['For pretend tea only. Please do not put real food or drinks in it, because printed layers can hold germs', 'For ages 3 and up', '3D printed in color, not painted. You may see fine lines from the printer']]]},
   dogs: {name:'Biscuit, Reggie and Mochi', price:'$1,200 each, or all three for $3,000', made:1, ask:'Who would you like?', picks:['Biscuit, $1,200', 'Reggie, $1,200', 'Mochi, $1,200', 'All three dogs, $3,000'], send:'Send my order',
     lists:[['Each dog comes with', ['A full-size talking robot dog with their own voice and personality', 'Their own metal: gunmetal for Biscuit, copper for Reggie, silver for Mochi', 'A dog bowl with their name on it', 'Their favorite pretend food, in boxes with lids that open']],
       ['What makes each one special', ['Biscuit, about 27 inches tall: lifts a paw while she tells a story. Food: biscuits and gravy', 'Reggie, about 25 inches tall: turns his head and wags his tail. Food: birthday cake and pizza', 'Mochi, about 16 inches tall: sits down. Food: pizza and a burger']],
@@ -6579,11 +6573,11 @@ const SALE = {
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
 function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S = SALE[id], el = (t, x) => { const n = document.createElement(t); n.textContent = x; return n; };
   $('saleName').textContent = S.name; document.querySelectorAll('#sale .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sale === id));
-  const B = $('saleBody'); B.innerHTML = ''; const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
+  const B = $('saleBody'); B.innerHTML = ''; if (id === 'twins' && window.TeaParty) TeaParty.films().forEach(f => B.appendChild(f)); if (S.why) B.appendChild(el('p', S.why)); const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
   if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
   S.lists.forEach(([h, l]) => { B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
   if (id === 'princesses'){ const g = document.createElement('div'); g.className = 'ladyBoxes'; window.__princesses.forEach(([n]) => { const im = document.createElement('img'); im.src = '/store-3d/img/princess/' + n.toLowerCase() + '-box_v1.webp'; im.alt = n + ' in her box'; im.loading = 'lazy'; g.appendChild(im); }); B.insertBefore(g, B.firstChild); }
-  if (id !== 'twins' && id !== 'treasures' && id !== 'princesses'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
+  if (id !== 'twins' && id !== 'treasures' && id !== 'princesses' && id !== 'tea'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
   $('saleAsk').textContent = S.ask; const P = $('salePicks'); P.innerHTML = '';
   S.picks.forEach(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', false); P.appendChild(b);
     b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
@@ -6591,8 +6585,8 @@ function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S
       P.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', salePick.has(k.textContent))); }; });
   const f = $('saleForm'); f.querySelector('.send').textContent = S.send; f.querySelector('.send').disabled = false;
   $('saleMsg').textContent = S.made ? 'No payment now. Dr. O will write back to you by email.' : 'Dr. O will write to you by email.'; document.querySelector('#sale .card').scrollTop = 0; }
-function saleOpen(id, pick){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); if (pick) [...$('salePicks').children].forEach(b => { if (b.textContent.startsWith(pick)) b.click(); }); $('sale').classList.add('on'); $('saleClose').focus(); }
-function saleShut(){ $('sale').classList.remove('on'); }
+function saleOpen(id, picks){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); [].concat(picks || []).forEach(x => { const all = [...$('salePicks').children], b = all.find(k => k.textContent === x) || all.find(k => k.textContent.startsWith(x)); if (b) b.click(); }); $('sale').classList.add('on'); $('saleClose').focus(); }
+function saleShut(){ $('sale').classList.remove('on'); $('saleBody').querySelectorAll('video').forEach(v => v.pause()); }
 $('saleClose').onclick = saleShut; $('dogOrder').onclick = () => saleOpen('dogs');
 { const want = new URLSearchParams(location.search).get('see'); if (want && Object.prototype.hasOwnProperty.call(SALE, want)) setTimeout(() => saleOpen(want), 0); }   // an ad can open the panel, such as /bring-your-treasures-to-life
 $('sale').addEventListener('click', e => { if (e.target === $('sale')) saleShut(); });
@@ -6986,7 +6980,7 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
   // middle step: little dogs (Reggie, Biscuit, Mochi colors)
   [[0x2a2422, 0x1a1414], [0xd9b27a, 0xb08850], [0xf4f0ea, 0xd8cfc4], [0x2a2422, 0x1a1414], [0xd9b27a, 0xb08850]].forEach(([c, e], i) => miniDog(c, e, KX - .56 + i*.28, tierY[1] - .17, tierZ[1], -Math.PI/2));
   // top step: mini robots
-  [['/store-3d/models/teddy.json', -.45], ['/store-3d/models/astri.json', -.15], ['/store-3d/models/guardian-f.json', .15], ['/store-3d/models/guardian-m.json', .45]].forEach(([url, dx]) => loadModel(url, m => {
+  [['/store-3d/models/teddy-v2.json', -.45], ['/store-3d/models/astri-v2.json', -.15], ['/store-3d/models/guardian-f.json', .15], ['/store-3d/models/guardian-m.json', .45]].forEach(([url, dx]) => loadModel(url, m => {
     const s = .17/1.9; m.scale.setScalar(s); m.position.set(KX + dx, tierY[2] - .17 + .951*s, tierZ[2]); m.rotation.y = 0; scene.add(m); }));
   signPlane(1.5, .4, [{text:'LITTLE FRIENDS', size:34, weight:700, color:'#c2557a', track:3}, {text:'Something for every kid', size:19, weight:500, color:'#5a4a40'}], KX, .9, tierZ[2] - .16, 0, '#fbf4ea');
   window.__checkout = {x:DESK.x, z:DESK.z, kids:{x:KX, z:KZ}};
@@ -7627,6 +7621,7 @@ function frame(){
     b.mouth.forEach((m, i) => m.scale.y = d.waving && speaking ? 1 + 2.2*Math.abs(Math.sin(t*12 + i*.9)) : 1);
   });
 
+  if (window.__tea) window.__tea.tick(dt);
   if (window.__tickWalkers) window.__tickWalkers(dt);
   if (window.__tickBack) window.__tickBack();
   if (!window.__frontOn || (++frontSkip % 12) === 0) renderer.render(scene, camera);   // while the photo is up, the 3D store barely needs drawing
