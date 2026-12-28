@@ -3974,21 +3974,19 @@ function tracked(g, text, x, y, track, max){   // centred text with letter spaci
   g.textAlign = al;
 }
 
-const brickTex = canvasTex(512, 512, (g, w, h) => {
-  const r = rand(11);
-  g.fillStyle = '#2a1710'; g.fillRect(0, 0, w, h);
-  const rows = 16, bw = w/4, bh = h/rows;
-  for (let j = 0; j < rows; j++) for (let i = -1; i < 5; i++){
-    const x = i*bw + (j % 2 ? bw/2 : 0), y = j*bh;
-    const v = r(); const base = [[128,58,36],[110,48,30],[146,72,44],[96,44,30],[120,64,44]][Math.floor(v*5)];
-    const k = .75 + r()*.35;
-    g.fillStyle = `rgb(${base[0]*k|0},${base[1]*k|0},${base[2]*k|0})`;
-    g.fillRect(x + 3, y + 3, bw - 6, bh - 6);
-    for (let n = 0; n < 6; n++){ g.fillStyle = `rgba(0,0,0,${r()*.18})`; g.fillRect(x + 3 + r()*(bw - 12), y + 3 + r()*(bh - 10), 4 + r()*10, 2 + r()*4); }
-    g.fillStyle = `rgba(255,200,150,${r()*.08})`; g.fillRect(x + 3, y + 3, bw - 6, 3);
-  }
-});
-brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping;
+// Realistic brick (Dr. O, 2026-12-27: "the brick too. I want to make it more realistic"). One picture of 12 x 18 bricks, 2.4 m wide and 1.3 m tall, and one
+// of its bumps, so the joints and worn edges catch the light. Every brick wall shares these two, which is lighter on phones than a copy for each wall.
+// They are made by a script of our own, not from a photo. A plain brick color shows until they arrive.
+const brickPic = (url, color) => {
+  const t = canvasTex(8, 8, (g, w, h) => { g.fillStyle = color; g.fillRect(0, 0, w, h); }); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  new THREE.ImageLoader().load(url, img => { t.image = img; t.needsUpdate = true; }); return t;
+};
+const brickTex = brickPic('/store-3d/img/brick_v1.webp', '#6d4034');
+const brickBumps = brickPic('/store-3d/img/brick-bumps_v1.webp', '#8080ff'); brickBumps.encoding = THREE.LinearEncoding;
+const brickMat = (o = {}) => new THREE.MeshStandardMaterial(Object.assign({map:brickTex, normalMap:brickBumps, roughness:.88}, o));
+const BRICK = brickMat();
+// lay the bricks at their real size on a flat wall w by h meters (size 2 = twice as big)
+const layBrick = (m, w, h, size = 1) => { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)*w/2.4/size, uv.getY(i)*h/1.3/size); uv.needsUpdate = true; return m; };
 
 const concreteTex = canvasTex(512, 512, (g, w, h) => {
   const r = rand(5);
@@ -4100,8 +4098,7 @@ function plane(w, h, mat, x, y, z, ry = 0, parent = scene){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m;
 }
 function brickWall(w, h, x, y, z, ry){
-  const t = brickTex.clone(); t.needsUpdate = true; t.repeat.set(w/1.2, h/1.3);
-  return plane(w, h, new THREE.MeshStandardMaterial({map:t, roughness:.85}), x, y, z, ry);
+  return layBrick(plane(w, h, BRICK, x, y, z, ry), w, h);
 }
 
 /* ---------- lobby shell ---------- */
@@ -4369,7 +4366,7 @@ const doors = {open:0, L:null, R:null};
   // ---- the brick front, up to the mall ceiling ----
   const FH = MALL_H - .2, half = 11.2;
   const FX0 = 7.3, FY1 = 6.3;                                   // storefront frame: x -7.3..7.3, up to 6.3 m
-  const bw = (w, h, x, y) => { const m = brickWall(w, h, x, y, ZF + .02, 0); m.material.emissive = new THREE.Color(0xffffff); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = .22; return m; };
+  const bw = (w, h, x, y) => { const m = brickWall(w, h, x, y, ZF + .02, 0); m.material = brickMat(); m.material.emissive = new THREE.Color(0xffffff); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = .22; return m; };
   bw(half - FX0, FH, -(FX0 + (half - FX0)/2), FH/2); bw(half - FX0, FH, FX0 + (half - FX0)/2, FH/2);
   bw(FX0*2, FH - FY1, 0, FY1 + (FH - FY1)/2);
   box(half*2 + .1, .3, .45, M.steel, 0, FH + .05, ZF + .1);                     // black cap at the top of the brick
@@ -5586,7 +5583,7 @@ const PRINTS = [];
   [.06, 3.4, H - .1].forEach(y => box(.16, .12, WD, M.steel, -RX, y, WZ));
   plane(WD - .6, 1.5, cutMat(haloText([{text:'ROBOTEER WORKSHOP', size:120, track:10}, {text:'Watch us build, paint and print', size:52, weight:500, color:'#3FE0D0'}], 1400, 360, {lit:true})), -RX + .06, 5.2, WZ, Math.PI/2);
   // low brick ledge under the glass with a wood cap, and a step so kids can lean on it and look in
-  { const bw = (w, h, x, y, z, ry) => { const t = brickTex.clone(); t.needsUpdate = true; t.repeat.set(w/1.2, h/1.3); const mm = new THREE.MeshStandardMaterial({map:t, roughness:.85}); return plane(w, h, mm, x, y, z, ry); };
+  { const bw = brickWall;
     box(.42, .78, WD - .2, matOf(0x5a2a1e), -RX + .21, .39, WZ);
     bw(WD - .2, .78, -RX + .425, .39, WZ, Math.PI/2);
     box(.5, .06, WD - .1, M.wood, -RX + .24, .81, WZ);
@@ -5783,12 +5780,11 @@ const solidsUp = [];
 const U = new THREE.Group(); U.position.y = UP; U.visible = false; scene.add(U);
 window.__UP = UP; window.__upGroup = U;
 const upLight = (col, inten, dist, x, y, z) => { const l = rLight(col, inten, dist, x, UP + y, z); l.userData.up = true; return l; };
-const uWallMat = (len, h) => { const t = brickTex.clone(); t.needsUpdate = true; t.repeat.set(len/1.2, h/1.3); return new THREE.MeshStandardMaterial({map:t, roughness:.85}); };
-const uBrick = (w, h, x, y, z, ry) => plane(w, h, uWallMat(w, h), x, y, z, ry, U);
+const uBrick = (w, h, x, y, z, ry) => layBrick(plane(w, h, BRICK, x, y, z, ry, U), w, h);
 // a solid interior wall from (x0, z0) to (x1, z1), brick on both faces, collision included
 function uWall(x0, z0, x1, z1, h = UH, y0 = 0, collide = true){
   const len = Math.hypot(x1 - x0, z1 - z0), alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-  const m = box(alongX ? len : .2, h, alongX ? .2 : len, uWallMat(len, h), (x0 + x1)/2, y0 + h/2, (z0 + z1)/2, U);
+  const m = layBrick(box(alongX ? len : .2, h, alongX ? .2 : len, BRICK, (x0 + x1)/2, y0 + h/2, (z0 + z1)/2, U), len, h);
   if (collide && y0 < 1) solidsUp.push({x:(x0 + x1)/2, z:(z0 + z1)/2, w:alongX ? len/2 : .1, d:alongX ? .1 : len/2});
   return m;
 }
@@ -7265,8 +7261,7 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
     const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color, roughness:.75, metalness:.15}, o));
     const add = (geo, mat, x, y, z, parent = ls) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
     // room: brick back wall, dark floor, workbench, pegboard of tools, two hanging work lamps, THE LAB sign
-    const bt = brickTex.clone(); bt.needsUpdate = true; bt.repeat.set(4, 1.7);
-    add(new THREE.PlaneGeometry(8, 3.4), std(0xffffff, {map:bt, roughness:.9}), 0, 1.7, -1.3);
+    layBrick(add(new THREE.PlaneGeometry(8, 3.4), brickMat(), 0, 1.7, -1.3), 8, 3.4);
     const fl = add(new THREE.PlaneGeometry(8, 4), std(0x2a221c, {roughness:.6}), 0, 0, .7); fl.rotation.x = -Math.PI/2;
     const wood = std(0x5a3c22, {roughness:.65}), steel = std(0x3a3a3e, {metalness:.6, roughness:.4}), brass = std(0xb08a4a, {metalness:.7, roughness:.35});
     const gL = new THREE.Group(), gR = new THREE.Group(); ls.add(gL, gR);
@@ -7327,10 +7322,8 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
     // present on the left, her crochet teddy with a green present on the right, and her knit snowman at the far right.
     const XW = 1.3, FY = .9;
     add(new THREE.BoxGeometry(2*XW + .1, .1, 1.9), std(0x4e2418, {roughness:.6}), 0, FY - .05, -.35, gR);   // floor
-    const bb = brickTex.clone(); bb.needsUpdate = true; bb.repeat.set(5.2, 2.6);
-    add(new THREE.PlaneGeometry(2*XW + .1, 1.3), std(0xffffff, {map:bb, roughness:.9}), 0, FY + .65, -1.28, gR);   // smaller brick, as in her picture
-    const sb = brickTex.clone(); sb.needsUpdate = true; sb.repeat.set(3.6, 3);
-    const sideR = add(new THREE.PlaneGeometry(1.9, 1.5), std(0xffffff, {map:sb, roughness:.9}), XW, FY + .75, -.35, gR); sideR.rotation.y = -Math.PI/2;
+    layBrick(add(new THREE.PlaneGeometry(2*XW + .1, 1.3), brickMat(), 0, FY + .65, -1.28, gR), 2*XW + .1, 1.3, .4);   // smaller brick, as in her picture
+    const sideR = layBrick(add(new THREE.PlaneGeometry(1.9, 1.5), brickMat(), XW, FY + .75, -.35, gR), 1.9, 1.5, .4); sideR.rotation.y = -Math.PI/2;
     const sideL = add(new THREE.PlaneGeometry(1.9, 1.5), std(0xe8e2da, {roughness:.9}), -XW, FY + .75, -.35, gR); sideL.rotation.y = Math.PI/2;
     const ceil = add(new THREE.PlaneGeometry(2*XW + .1, 1.9), std(0xece8e2, {roughness:.9, emissive:0x5a564e}), 0, 2.16, -.35, gR); ceil.rotation.x = Math.PI/2;
     add(new THREE.BoxGeometry(2*XW + .1, .2, .04), std(0xece8e2, {roughness:.9}), 0, 2.06, -1.26, gR);   // white band above the brick
