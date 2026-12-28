@@ -355,6 +355,23 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
 - **Paints used on ALICE's plate:** Dr. O will look and say which.
 
+### Reggie's full screw list, all pieces drawn so far (2026-12-28)
+
+| Size | Total | Where |
+|---|---|---|
+| M3 x 10 mm, low round head | 25 | lock ring 5, servo link 4, front paws 4, tail joint 2, battery cover and tray 10 |
+| M3 x 12 mm | 11 | heart shield 4 (copper or bronze color), shoulder arms 2, tail joint 5 |
+| M3 x 16 mm | 10 | mounting plate to neck 4, shoulder arms 2, tail joint 4 |
+| M3 x 30 mm | 4 | head clamps |
+| M3 nylon lock nuts | 36 | all of the above except the battery cover (no nuts) and the heart shield |
+| M3 plain hex nuts | 4 | heart shield |
+| M4 x 16 mm, and M4 nylon lock nuts | 4 and 4 | neck servo |
+| #6-32 x 1/2 in, round or pan head | 8 | lazy Susan, 4 below and 4 above |
+| #6-32 x 1 3/4 in | 2 | servo plate |
+| #6-32 nylon lock nuts | 10 | the ten above |
+
+Lengths worked out, not tried. Not on the list: the copper seam bands (not drawn yet) and the small screws that come with the servos.
+
 ### Neck and head parts, file 04 version 2 (2026-12-28), drawn, not printed
 
 - **Print `04_Reggie_neck_and_head_parts_ANY_v2`, not v1.** Sent to Dr. O in the chat, not kept here. Eight pieces, any one color, flat on the bed, supports off, about 145 cm3: mounting plate (called bearing plate before), servo plate, head disc, servo link and four clamps. The two lock test rings from v1 are left out, because the real neck and chest now exist to test. Scripts: `3D_printer_files/scripts/reggie_head_disc_v1`. Picture: `3D_printer_files/3mf/reggie_head_disc_and_clamp_v1_picture.png`.
