@@ -67,8 +67,8 @@
   /* Short videos of the real twins. The frame by the table shows the still of the clips marked table, and a click opens a player. The twins' Buy page shows them all. Nothing plays or downloads until a visitor presses play.
      To add a clip, add a line: src, poster (its still), title, size [wide, tall] and words = the address of its .vtt caption file. */
   const CLIPS = [
-    {src: '/store-3d/video/twins-play-a-game.mp4', poster: '/store-3d/video/twins-play-a-game.jpg', title: 'Meet the real twins', size: [512, 246], words: '/store-3d/video/twins-play-a-game.vtt', table: true},
-    {src: '/store-3d/video/twins-santa.mp4', poster: '/store-3d/video/twins-santa.jpg', title: '\u201cDo you think Santa brings robot kids gifts on Christmas Eve?\u201d', size: [512, 316], words: '/store-3d/video/twins-santa.vtt'},   // Astri's own question to Astro
+    {src: '/store-3d/video/twins-play-a-game_v2.mp4', poster: '/store-3d/video/twins-play-a-game.jpg', title: 'Meet the real twins', size: [512, 246], words: '/store-3d/video/twins-play-a-game.vtt', table: true},
+    {src: '/store-3d/video/twins-santa_v2.mp4', poster: '/store-3d/video/twins-santa.jpg', title: '\u201cDo you think Santa brings robot kids gifts on Christmas Eve?\u201d', size: [512, 316], words: '/store-3d/video/twins-santa.vtt'},   // Astri's own question to Astro
   ];
   const FRAME = {at: [-1.5, -1.0], turn: .35, wide: 1.2, tall: .577};   // at = [side, front], from the middle of the table
   /* a clip with its captions. The words show in large type under the picture as they are spoken, because captions drawn on a small video are too small to read on a phone. In full screen they show on the video itself. */
