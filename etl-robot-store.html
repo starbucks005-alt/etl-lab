@@ -6,7 +6,7 @@
 <title>Almost Human Store</title>
 <meta name="claude:search" content="A walk-through 3D test of a robot store that runs in the browser like a first-person video game. Visitors start in a mall concourse outside a brick storefront with a backlit sign, where two Guardian security robots flank the front doors and welcome them, walk in through sliding glass doors, and cross a warm industrial lobby with brick walls, timber beams, amber lights and a merch corner with a village of fairy cages and a Rising Sun Court window with sunrise lights and fairy candles, to a robot concierge at a dark front desk, who greets them in on-screen text. A viewing window on the left wall looks into the back-room lab, with Roboteers at work, 3D printers and a sign reading See. Believe. Become. The elevator rides up to a Robots floor, where three greeter robots step down out of glass tubes to welcome visitors, with a robot by a fireplace, a pink tea room with robot twins, an Everly Castle princess corner with a hologram box, and a Dog Zone with three robot dogs and a talking collar. The elevators and the grand staircase go up to a second floor, Create Your Digital Self, with Echo Hall, a software tryout arcade, glass consultation rooms for custom builds, a collectors gallery and a balcony that looks down into the workshop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Spectral:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--green:#17110c;--deep:#0b0806;--gold:#F0A955;--copper:#B8734A;--teal:#3FE0D0;--ink:#F3E7D6;--muted:#C8B49C}
 *{box-sizing:border-box;min-width:0}
@@ -151,7 +151,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #sale .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#sale h2{font:700 22px Montserrat,Arial,sans-serif;color:var(--gold);margin:0}
 #sale button{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 #sale .tabs,#sale .picks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#sale button[aria-pressed="true"],#sale .send{background:var(--gold);color:#1a1206}
-#sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
+#sale .ladyBoxes{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}#sale .ladyBoxes img{height:190px;border-radius:6px;scroll-snap-align:start;flex:none}#sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
 #sale form{display:flex;flex-direction:column;gap:8px}#sale input,#sale textarea{font:16px Montserrat,Arial,sans-serif;background:rgba(255,255,255,.06);color:#f4ebdd;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:9px 12px;box-sizing:border-box;width:100%}
 #dogOrder{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;margin-top:10px}
 #dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
@@ -214,7 +214,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
       <li class="touch-only"><b>Talk or use:</b> tap the gold button when it appears</li>
     </ul>
     <button id="go" disabled>Loading the lobby…</button>
-    <p class="note">Elle, Ted and the dogs talk out loud, and everything they say shows on screen as text. A button turns the voices off.</p>
+    <p class="note">Elle, Ted, the dogs and the princesses talk out loud, and everything they say shows on screen as text. A button turns the voices off.</p>
   </div>
 </div>
 
@@ -253,7 +253,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
   <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details><button type="button" id="dogOrder">Prices and what comes with them</button></div>
 <div id="sale" role="dialog" aria-modal="true" aria-label="Order a robot"><div class="card"><div class="top"><h2 id="saleName"></h2><button type="button" id="saleClose">Close</button></div>
-  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
+  <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="princesses">Princesses</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
   <div id="saleBody"></div>
   <form id="saleForm"><h3 id="saleAsk"></h3><div class="picks" id="salePicks" role="group" aria-labelledby="saleAsk"></div>
     <input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required>
@@ -3930,7 +3930,7 @@ if (!window.THREE) {
   goBtn.textContent = 'The 3D engine did not load. Please reload.';
 } else {
 /* start once fonts are ready so the signs draw in the right lettering */
-const fontsReady = document.fonts ? Promise.race([Promise.all([document.fonts.load('800 100px Montserrat'), document.fonts.load('500 40px Montserrat'), document.fonts.load('700 40px Montserrat')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+const fontsReady = document.fonts ? Promise.race([Promise.all([document.fonts.load('800 100px Montserrat'), document.fonts.load('500 40px Montserrat'), document.fonts.load('700 40px Montserrat'), document.fonts.load('700 40px Spectral')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 fontsReady.catch(() => {}).then(() => {
 const C = {amber:0xFFB04A, teal:0x3FE0D0, red:0xE0413A};
 
@@ -5247,115 +5247,177 @@ const TEA = {x:-3, z:1.4};
   rLight(0xffd6e0, .9, 6, TX, 2.8, TZ + .3);
 }
 
-// ---------- Everly Castle Pavilion: front left of the lobby, near the tea party ----------
+// ---------- Everly Castle: front left of the lobby, near the tea party ----------
+// Dr. O's own picture of the room, 2026-12-27: pink walls, the castle, two steps with gold plates, the rug, the string lights, and a lit castle
+// at each side. The ten princesses stand on round white bases. Touch one and she talks (EVERLY and the lines are further down).
+// Her pictures stand in for the models: each one gives way to /store-3d/models/princess/NAME.glb as soon as that file loads.
 {
-  const P = {x0:-RX, x1:-5.6, z0:-.2, z1:5.5}, PZ = (P.z0 + P.z1)/2;
-  const mural = canvasTex(1024, 620, (g, w, h) => {
-    g.fillStyle = '#f3c3d0'; g.fillRect(0, 0, w, h);
-    const arch = (cx, aw, top, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(cx - aw/2, h); g.lineTo(cx - aw/2, top + aw*.5); g.quadraticCurveTo(cx - aw/2, top + aw*.12, cx, top); g.quadraticCurveTo(cx + aw/2, top + aw*.12, cx + aw/2, top + aw*.5); g.lineTo(cx + aw/2, h); g.fill(); };
-    [[140, 250, 70], [512, 330, 20], [884, 250, 70]].forEach(([cx, aw, top]) => arch(cx, aw, top, '#f8d8e1'));
-    [[140, 200, 120], [512, 270, 70], [884, 200, 120]].forEach(([cx, aw, top]) => arch(cx, aw, top, '#fce9ee'));
-    const twr = (x, tw, th) => { const roofH = tw*1.25, top = h - th; g.fillStyle = '#fffaf6'; g.fillRect(x, top, tw, th);
-      g.fillStyle = '#efa6bd'; g.beginPath(); g.moveTo(x - 7, top); g.lineTo(x + tw/2, top - roofH); g.lineTo(x + tw + 7, top); g.fill();
-      g.fillStyle = '#c9a24a'; g.fillRect(x + tw/2 - 1.5, top - roofH - 34, 3, 34); g.beginPath(); g.moveTo(x + tw/2 + 1.5, top - roofH - 34); g.lineTo(x + tw/2 + 24, top - roofH - 27); g.lineTo(x + tw/2 + 1.5, top - roofH - 20); g.fill();
-      g.fillStyle = '#f5d2dc'; g.beginPath(); g.moveTo(x + tw*.35, top + 34 + tw*.4); g.lineTo(x + tw*.35, top + 34); g.arc(x + tw/2, top + 34, tw*.15, Math.PI, 0); g.lineTo(x + tw*.65, top + 34 + tw*.4); g.fill(); };
-    g.fillStyle = '#fffaf6'; g.fillRect(330, h - 240, 364, 240); for (let x = 330; x < 694; x += 34) g.fillRect(x, h - 258, 20, 20);
-    twr(392, 56, 300); twr(576, 56, 300); twr(296, 66, 340); twr(662, 66, 340); twr(468, 88, 430);
-    g.fillStyle = '#efa6bd'; g.beginPath(); g.arc(512, h, 54, Math.PI, 0); g.fill(); g.fillStyle = '#d4a640'; g.beginPath();
-    for (let k = 0; k < 10; k++){ const a = -Math.PI/2 + k*Math.PI/5, rr = k % 2 ? 12 : 28; g.lineTo(512 + Math.cos(a)*rr, h - 150 + Math.sin(a)*rr); } g.fill();
-    const r = rand(12); g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 50; i++){ g.beginPath(); g.arc(r()*w, r()*h*.45, 1 + r()*2, 0, 7); g.fill(); }
-  });
-  plane(P.z1 - P.z0, 4.2, new THREE.MeshStandardMaterial({map:mural, roughness:.8}), -RX + .05, 2.1, PZ, Math.PI/2);
-  // low cream walls with gold trim on the open sides
-  const lowWall = (len, x, z, along) => { const w = along ? len : .16, d = along ? .16 : len;
-    box(w, 1.1, d, RM.cream, x, .55, z); box(w + .04, .06, d + .04, RM.gold, x, 1.13, z); solids.push({x, z, w:w/2, d:d/2}); };
-  lowWall(3.9, -RX + 1.95, P.z1, true);
-  // two turrets with pink roofs either side of the way in, and the arch sign between them
-  const roofGold = new THREE.MeshStandardMaterial({color:0xd9b468, metalness:.45, roughness:.35});
-  [P.z0, P.z1].forEach(z => { cyl(.36, .38, 3.6, RM.cream, P.x1, 1.8, z); cyl(.36, .42, .14, RM.cream, P.x1, .07, z);
-    cyl(.54, .4, .26, RM.cream, P.x1, 3.6, z); cyl(.54, .54, .42, RM.cream, P.x1, 3.94, z); cyl(.55, .55, .035, roofGold, P.x1, 3.47, z);
-    for (let k = 0; k < 10; k++){ const a = k/10*Math.PI*2; box(.17, .2, .1, RM.cream, P.x1 + Math.cos(a)*.48, 4.25, z + Math.sin(a)*.48).rotation.y = -a; }
-    [0, 1, 2, 3].forEach(k => { const a = k*Math.PI/2 + Math.PI/4; box(.08, .16, .02, matOf(0x5a4a44), P.x1 + Math.cos(a)*.545, 3.98, z + Math.sin(a)*.545).rotation.y = -a + Math.PI/2; });
-    cone(.56, 1.25, roofGold, P.x1, 4.85, z); sph(.07, roofGold, P.x1, 5.5, z); solids.push({x:P.x1, z, r:.42}); });
-  // white sign board with lit gold letters
+  const P = {x0:-RX, x1:-5.6, z0:-.2, z1:5.5}, PZ = (P.z0 + P.z1)/2, W = P.z1 - P.z0, WH = 4.2;
+  const flat = (o) => new THREE.MeshBasicMaterial(Object.assign({toneMapped:false}, o)), hex = c => '#' + c.toString(16).padStart(6, '0');
+  const tone = (c, k) => flat({color:new THREE.Color(c).convertSRGBToLinear().multiplyScalar(k)});
+  const webp = (url, ready) => { const t = new THREE.TextureLoader().load(url, ready); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+  // a block shaded by hand, like the picture: light on top, softer at the sides
+  const block = (w, h, d, c, x, y, z, parent = scene, top) => box(w, h, d, [tone(c, 1), tone(c, .72), top || tone(c, 1.12), tone(c, .5), tone(c, .8), tone(c, .8)], x, y, z, parent);
+  const tube = (rt, rb, h, mat, x, y, z, parent = scene, seg = 48) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const TAN = 0xd9b896, BLUSH = 0xf0cfc6, CREAM = 0xf6e6d8, GOLD = 0xc9a05c;
+  // gold with a soft shine, for round things
+  const goldTex = canvasTex(256, 8, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, 0); [[0, '#8f6a34'], [.2, '#c99f58'], [.42, '#f4dca0'], [.55, '#d4aa62'], [.8, '#a47a3c'], [1, '#8f6a34']].forEach(([a, c]) => k.addColorStop(a, c)); g.fillStyle = k; g.fillRect(0, 0, w, h); });
+  const goldM = flat({map:goldTex}), goldFlat = tone(GOLD, 1);
+  const round = (a, b, c) => flat({map:canvasTex(256, 8, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, 0); k.addColorStop(0, a); k.addColorStop(.25, b); k.addColorStop(.55, c); k.addColorStop(.85, b); k.addColorStop(1, a); g.fillStyle = k; g.fillRect(0, 0, w, h); })});
+  const creamR = round('#c9a892', '#ecd3c0', '#fdf1e6'), blushR = round('#c98d84', '#e9b3a8', '#f8d2c8'), pinkR = round('#c96f78', '#ea98a0', '#f9b9bd');
+
+  // the room: her castle on the back wall, pink walls at both sides
+  plane(W, WH, flat({map:webp('/store-3d/img/everly/castle-wall_v1.webp')}), -RX + .05, WH/2, PZ, Math.PI/2);
+  const sideTex = (flip) => canvasTex(512, 512, (g, w, h) => { const k = g.createLinearGradient(flip ? w : 0, 0, flip ? 0 : w, 0); k.addColorStop(0, '#e8b4a8'); k.addColorStop(.35, '#eebdb3'); k.addColorStop(1, '#f3c8be'); g.fillStyle = k; g.fillRect(0, 0, w, h);
+    const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, 'rgba(255,226,180,.28)'); d.addColorStop(.4, 'rgba(255,220,200,0)'); d.addColorStop(1, 'rgba(150,60,60,.24)'); g.fillStyle = d; g.fillRect(0, 0, w, h); });
+  const SX1 = P.x1 - .32, SL = SX1 - P.x0, SCX = (P.x0 + SX1)/2;
+  [[P.z0, 0, false], [P.z1, Math.PI, true]].forEach(([z, ry, flip]) => { const s = flip ? 1 : -1;
+    plane(SL, WH, flat({map:sideTex(flip)}), SCX, WH/2, z - s*.001, ry); plane(SL, WH, tone(CREAM, .78), SCX, WH/2, z + s*.1, ry + Math.PI);
+    box(.05, WH, .13, goldFlat, SX1, WH/2, z + s*.05); box(SL, .06, .13, goldFlat, SCX, WH, z + s*.05); block(SL, .14, .03, CREAM, SCX, .07, z - s*.015);
+    solids.push({x:SCX, z:z + s*.05, w:SL/2, d:.08}); });
+
+  // the ceiling, warm gray as in her picture
+  { const m = plane(SL, W, tone(0xe9cfc6, 1), 0, 0, 0); m.rotation.set(Math.PI/2, 0, 0); m.position.set(SCX, WH - .005, PZ); const t = plane(SL, W, tone(CREAM, .5), 0, 0, 0); t.rotation.set(-Math.PI/2, 0, 0); t.position.set(SCX, WH + .03, PZ); }
+
+  // the rug, from her picture
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(5.42, 4.62), flat({map:webp('/store-3d/img/everly/rug_v1.webp')})); m.rotation.set(-Math.PI/2, 0, Math.PI/2); m.position.set(-7.38, .014, PZ); scene.add(m); }
+
+  // the way in: Dr. O's own rose towers (2026-12-27), one at each side, with the gold roofs on top. This one is drawn from her picture;
+  // /store-3d/models/princess/tower.glb takes its place as soon as it loads.
+  const TH = 4.3, towers = [], stone = round('#cfc3b2', '#ece3d4', '#fbf6ec'), stoneT = tone(0xf3ecdf, 1);
+  const leafG = (() => { const s = new THREE.Shape(); [[0, -.5], [.18, -.3], [.5, -.32], [.3, -.02], [.42, .26], [.14, .2], [0, .56], [-.14, .2], [-.42, .26], [-.3, -.02], [-.5, -.32], [-.18, -.3]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return new THREE.ShapeGeometry(s); })();
+  const roseMat = c => new THREE.MeshBasicMaterial({alphaTest:.5, toneMapped:false, side:THREE.DoubleSide, map:canvasTex(128, 128, (g) => { const [a, b, d] = c; g.translate(64, 64); for (let k = 0; k < 7; k++){ const t = k*.898; g.fillStyle = k % 2 ? a : b; g.beginPath(); g.arc(Math.cos(t)*24, Math.sin(t)*24, 33, 0, 7); g.fill(); }
+    for (let r = 46; r > 5; r -= 7){ const k = g.createRadialGradient(0, -r*.3, 1, 0, 0, r); k.addColorStop(0, a); k.addColorStop(.75, b); k.addColorStop(1, d); g.fillStyle = k; g.beginPath(); for (let i = 0; i <= 40; i++){ const t = i/40*Math.PI*2; const q = r*(1 + .07*Math.sin(t*3 + r)); g.lineTo(Math.cos(t)*q, Math.sin(t)*q); } g.fill(); g.strokeStyle = d; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, r*.92, r*.4, r*.4 + 3.9); g.stroke(); } })});
+  const roses = [roseMat(['#fbd3d6', '#f0a3ad', '#d97f8d']), roseMat(['#fffaf0', '#f3e4cb', '#d9c3a0']), roseMat(['#ebe6fb', '#c6bdec', '#a196d3'])], roseG = new THREE.CircleGeometry(.5, 20);
+  [P.z0, P.z1].forEach((z, n) => { const T = new THREE.Group(); T.position.set(P.x1, 0, z); scene.add(T); const D = new THREE.Group(); T.add(D);
+    tube(.345, .345, 3.3, stone, 0, 1.65, 0, D); tube(.35, .41, .2, stone, 0, .1, 0, D); tube(.54, .54, .045, goldM, 0, 3.3, 0, D); tube(.53, .43, .26, stone, 0, 3.45, 0, D); tube(.53, .53, .5, stone, 0, 3.83, 0, D);
+    for (let k = 0; k < 10; k++){ const a = k/10*Math.PI*2, b = box(.12, .24, .17, tone(0xf6f0e4, 1.02 - .22*Math.abs(Math.sin(a/2 + .4))), Math.cos(a)*.48, 4.18, Math.sin(a)*.48, D); b.rotation.y = -a; } [0, 1, 2, 3].forEach(k => { const a = k*Math.PI/2 + Math.PI/4, b = box(.02, .17, .08, tone(0xa77c55, 1), Math.cos(a)*.53, 3.88, Math.sin(a)*.53, D); b.rotation.y = -a; });
+    // the ivy climbs round the shaft and round the top, with roses in it
+    const q = rand(31 + n), N = 760, LV2 = new THREE.InstancedMesh(leafG, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, toneMapped:false}), N), O = new THREE.Object3D(), col = new THREE.Color(), flip = n ? -1 : 1, vine = [];
+    const path = t => t < .8 ? [t/.8*Math.PI*2*2.1, .3 + t/.8*2.95, .355] : [(2.1 + (t - .8)*4.4)*Math.PI*2, 3.42 + (t - .8)*1.9 + .12*Math.sin(t*40), .54];
+    for (let i = 0; i < N; i++){ const t = i/N, [a0, y, r] = path(t), a = a0*flip + (q() - .5)*.36, rr = r + q()*.05, dr = i % 95 < 9 ? (i % 95)*.035 : 0; O.position.set(Math.cos(a)*rr, y + (q() - .5)*.15 - dr, Math.sin(a)*rr); O.rotation.set((q() - .5)*.9, Math.PI/2 - a + (q() - .5)*.9, q()*6.3, 'YXZ'); O.scale.setScalar(.055 + q()*.06); O.updateMatrix(); LV2.setMatrixAt(i, O.matrix); const k = .5 + q()*.6; LV2.setColorAt(i, col.setRGB(.13*k, .27*k, .09*k)); if (i % 6 === 0) vine.push(new THREE.Vector3(Math.cos(a0*flip)*(r + .008), y, Math.sin(a0*flip)*(r + .008))); }
+    LV2.frustumCulled = false; D.add(LV2); D.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vine), 200, .008, 5), tone(0x6d5a35, 1)));
+    for (let i = 0; i < 46; i++){ const t = (i + .5)/46, [a0, y, r] = path(t), a = a0*flip + (q() - .5)*.12, s = .1 + q()*.09, m = new THREE.Mesh(roseG, roses[[0, 1, 2, 0, 1, 0, 2][i % 7]]); m.position.set(Math.cos(a)*(r + .055), y + (q() - .5)*.05, Math.sin(a)*(r + .055)); m.rotation.y = Math.PI/2 - a; m.scale.setScalar(s); D.add(m); }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(.5, 1.25, 48), goldM); roof.position.set(0, 4.78, 0); T.add(roof); sph(.055, goldFlat, 0, 5.43, 0, T); cyl(.012, .012, .42, goldFlat, 0, 5.62, 0, T);
+    { const s = new THREE.Shape(); s.moveTo(0, .09); s.lineTo(.32, 0); s.lineTo(0, -.09); const e = new THREE.Mesh(new THREE.ShapeGeometry(s), flat({color:0xf3a6b0, side:THREE.DoubleSide})); e.position.set(0, 5.72, 0); e.rotation.y = -Math.PI/2; T.add(e); }
+    towers.push({T, D}); solids.push({x:P.x1, z, r:.56}); });
+  // her finished models: mostly their own colors, with a little of the room's light for shape. Phones skip the fine surface map, to spare their memory
+  const showModel = f => f.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(q => { q.toneMapped = false; q.roughness = 1; q.metalness = 0; q.side = THREE.FrontSide; if (q.map){ q.emissive = new THREE.Color(0xffffff); q.emissiveMap = q.map; q.map.anisotropy = 8; q.emissiveIntensity = isTouch ? .88 : .84; q.color.setScalar(isTouch ? .24 : .28); } if (isTouch) q.normalMap = null; q.roughnessMap = q.metalnessMap = null; q.needsUpdate = true; }); });
+  const fitted = (m, h) => { const f = new THREE.Group(); f.add(m); f.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(f), c = b.getCenter(new THREE.Vector3()); m.position.set(m.position.x - c.x, m.position.y - b.min.y, m.position.z - c.z); f.scale.setScalar(h/(b.max.y - b.min.y)); showModel(f); return f; };
+  const askTower = done => loadModel('/store-3d/models/princess/tower.glb', m => { towers.forEach(({T, D}, n) => { const f = fitted(n ? m.clone() : m, TH); f.rotation.y = n ? Math.PI*.75 : Math.PI*.25; T.add(f); T.remove(D); }); done(); });
   box(.12, .84, 3.96, RM.white, P.x1 - .04, 3.45, PZ);
-  plane(3.9, .78, new THREE.MeshBasicMaterial({map:canvasTex(1100, 220, (g, w, h) => {
+  const signTex = canvasTex(1100, 220, (g, w, h) => {
     g.fillStyle = '#fffaf4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 2; g.strokeRect(26, 26, w - 52, h - 52);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 108px Montserrat, Arial, sans-serif';
     g.shadowColor = 'rgba(255,186,80,.95)'; g.shadowBlur = 30; g.fillStyle = '#e0b24c'; tracked(g, 'EVERLY CASTLE', w/2, h/2 + 6, 6);
-    g.shadowBlur = 0; g.fillStyle = '#c99a36'; tracked(g, 'EVERLY CASTLE', w/2, h/2 + 6, 6); })}), P.x1 + .03, 3.45, PZ, Math.PI/2);
-  // gold crown motif above the sign
+    g.shadowBlur = 0; g.fillStyle = '#c99a36'; tracked(g, 'EVERLY CASTLE', w/2, h/2 + 6, 6); });
+  plane(3.9, .78, new THREE.MeshBasicMaterial({map:signTex}), P.x1 + .03, 3.45, PZ, Math.PI/2);
   plane(1.2, .7, cutMat(canvasTex(256, 150, (g) => { g.fillStyle = '#d9b46a'; g.strokeStyle = '#b8862e'; g.lineWidth = 4;
     g.beginPath(); g.moveTo(20, 130); g.lineTo(236, 130); g.lineTo(220, 40); g.lineTo(178, 90); g.lineTo(128, 20); g.lineTo(78, 90); g.lineTo(36, 40); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#e8c878'; [[36, 36], [128, 16], [220, 36]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); }); g.fillStyle = '#f3dc9a'; g.fillRect(40, 108, 176, 8); })), P.x1 + .03, 4.3, PZ, Math.PI/2);
-  // white Princess LumVivo on display with its note (left), and the white companion box (right), against the mural
-  const LV = {x:-RX + .75, z:P.z0 + 1.0}, CB = {x:-RX + .75, z:P.z1 - .75};
-  cyl(.38, .42, 1.0, RM.white, LV.x, .5, LV.z); box(.5, 1.0, .04, RM.pink, LV.x, .5, LV.z + .4);
-  cyl(.32, .34, .22, RM.white, LV.x, 1.11, LV.z);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(.31, 24, 16, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.18, roughness:.05})); dome.position.set(LV.x, 1.22, LV.z); scene.add(dome);
-  const holo = new THREE.Group(); holo.position.set(LV.x, 1.24, LV.z); scene.add(holo);
-  box(.22, .1, .1, RM.holo, 0, .05, 0, holo); [-.1, 0, .1].forEach((x, i) => { box(.05, .14 + (i === 1)*.06, .05, RM.holo, x, .1 + (i === 1)*.03, 0, holo); cone(.04, .07, RM.holo2, x, .2 + (i === 1)*.06, 0, holo); });
-  sph(.02, RM.holo2, .12, .05, .07, holo); cone(.03, .07, RM.holo, .12, .02, .07, holo);
-  window.__holo = holo;
-  signPlane(.7, .5, [{text:'PRINCESS LUMVIVO', size:22, weight:700, color:'#b8862e', track:2}, {text:'On display.', size:20, weight:500, color:'#5a4a40'}, {text:'Buy one, then download', size:18, weight:500, color:'#5a4a40'}, {text:'the holograms you choose.', size:18, weight:500, color:'#5a4a40'}], LV.x + .43, .62, LV.z, Math.PI/2, '#fff6ee');
-  solids.push({x:LV.x, z:LV.z, r:.48});
-  box(.7, 1.0, .7, RM.white, CB.x, .5, CB.z);
-  box(.3, .32, .44, RM.white, CB.x, 1.16, CB.z);
-  plane(.16, .15, cutMat(canvasTex(128, 128, (g) => { g.fillStyle = '#d9b46a'; g.fillRect(24, 60, 80, 60); [24, 54, 10].forEach(x => { g.fillRect(x, 36, 20, 30); g.beginPath(); g.moveTo(x - 4, 38); g.lineTo(x + 10, 10); g.lineTo(x + 24, 38); g.fill(); }); g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 120, 14, Math.PI, 0); g.fill(); })), CB.x + .155, 1.17, CB.z, Math.PI/2);
-  box(.02, .03, .66, RM.pinkGlow, CB.x + .355, .93, CB.z); box(.02, .03, .4, RM.pinkGlow, CB.x + .155, 1.29, CB.z);
-  rLight(0xff8fc0, .5, 2.5, CB.x + .5, 1.0, CB.z);
-  signPlane(.7, .3, [{text:'PRINCESS COMPANION', size:22, weight:700, color:'#b8862e', track:2}, {text:'Everly Castle edition', size:18, weight:500, color:'#5a4a40'}], CB.x + .36, .62, CB.z, Math.PI/2, '#fff6ee');
-  solids.push({x:CB.x, z:CB.z, w:.4, d:.4});
-  // ten princesses on their bases, in two tiers facing the lobby
+
+  // string lights across the room, with lanterns and jars
+  { const pts = [], glowTex = canvasTex(64, 64, (g) => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, 'rgba(255,252,236,1)'); k.addColorStop(.2, 'rgba(255,238,190,.95)'); k.addColorStop(.42, 'rgba(255,200,120,.32)'); k.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = k; g.fillRect(0, 0, 64, 64); });
+    const mid = PZ, wire = goldFlat, lamp = flat({color:0xffe9b8}), glass = new THREE.MeshBasicMaterial({color:0xfff2e4, transparent:true, opacity:.22, depthWrite:false, toneMapped:false}), hang = [];
+    [[-9.6, 3.5, P.z0, -8.2, 4.17, mid - .5], [-9.0, 3.25, P.z0, -7.2, 4.17, mid - .35], [-7.4, 3.6, P.z0, -6.4, 4.17, mid - .3], [-9.6, 3.5, P.z1, -8.2, 4.17, mid + .5], [-9.0, 3.25, P.z1, -7.2, 4.17, mid + .35], [-7.4, 3.6, P.z1, -6.4, 4.17, mid + .3]].forEach(([x, y, z, x2, y2, z2], s) => {
+      const sag = .8, c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, y, z), new THREE.Vector3((x + x2)/2, Math.min(y, y2) - sag, (z + z2)/2), new THREE.Vector3(x2, y2, z2));
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, .009, 6), wire)); for (let i = 1; i < 34; i++){ const p = c.getPoint(i/34); pts.push(p.x + (i % 3 - 1)*.02, p.y - .035 - (i % 2)*.03, p.z); }
+      [.24, .5, .74].forEach((k, i) => hang.push([c.getPoint(k), (i + s) % 2])); });
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); const m = new THREE.PointsMaterial({map:glowTex, size:.17, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}); scene.add(new THREE.Points(G, m)); window.__everlyBulbs = m;
+    hang.forEach(([p, jar]) => { const g = new THREE.Group(); g.position.set(p.x, p.y - .3, p.z); scene.add(g); cyl(.004, .004, .14, wire, 0, .22, 0, g);
+      if (jar){ tube(.07, .07, .2, glass, 0, 0, 0, g, 20); tube(.05, .055, .04, goldM, 0, .125, 0, g, 20); sph(.022, lamp, 0, -.02, 0, g); [-.1, .09].forEach(y => { const h = new THREE.Mesh(new THREE.TorusGeometry(.066, .005, 6, 24), wire); h.rotation.x = Math.PI/2; h.position.y = y; g.add(h); }); } else { tube(.062, .062, .2, lamp, 0, 0, 0, g, 20); [-.105, .105].forEach(y => tube(.072, .072, .022, goldM, 0, y, 0, g, 20)); tube(.03, .06, .04, goldM, 0, .135, 0, g, 20); } }); }
+
+  // the two steps with their gold plates, exactly as in her picture. Everything a princess stands on is here
   const PR = [['Posy', 'France', 0xf6b3c8], ['Nerida', 'Greece', 0x8fc3e6], ['Zephyra', 'Nepal', 0xe86a5a], ['Neva', 'Norway', 0xc9e3f4], ['Lenora', 'Mongolia', 0x6ab3a0],
               ['Elowyn', 'New Zealand', 0x9ad0b0], ['Clementine', 'America', 0xf2c46a], ['Piper', 'Germany', 0xb79ae0], ['Almasi', 'Kenya', 0xf29a4a], ['Bex', 'Brazil', 0x7ad0a0]];
-  const skins = [0xf3d6c2, 0xe7c3a5, 0xc99a74, 0xf5dccb, 0xd8ad86, 0xe4bea0, 0xf0cdb3, 0xf3d9c6, 0x8a5a3c, 0xb07a52];
   window.__princesses = PR;
-  const princess = (i, parent, s) => { const [, , col] = PR[i]; const f = new THREE.Group(); f.scale.setScalar(s); parent.add(f);
-    const dm = matOf(col), sk = matOf(skins[i]), hm = matOf([0x4a2a18, 0x1a1210, 0xd9b46a, 0x7a4a2a][i % 4]);
-    cone(.17, .34, dm, 0, .17, 0, f); cyl(.17, .175, .03, dm, 0, .015, 0, f); cyl(.042, .062, .14, dm, 0, .41, 0, f);
-    [-1, 1].forEach(a => { cyl(.022, .022, .03, dm, a*.055, .465, 0, f); const arm = cyl(.013, .012, .14, sk, a*.07, .4, .012, f); arm.rotation.z = a*.22; });
-    cyl(.016, .018, .04, sk, 0, .49, 0, f); sph(.058, sk, 0, .55, 0, f);
-    sph(.062, hm, 0, .565, -.012, f, 1, .95, 1); cyl(.05, .062, .2, hm, 0, .47, -.04, f);
-    cyl(.032, .042, .035, RM.gold, 0, .615, 0, f); return f; };
-  window.__princessFigure = princess;
-  box(.8, .42, 3.2, RM.cream, -7.65, .21, PZ); box(.6, .84, 3.2, RM.cream, -8.35, .42, PZ);       // the two tiers
-  box(.84, .03, 3.24, RM.gold, -7.65, .43, PZ); box(.64, .03, 3.24, RM.gold, -8.35, .85, PZ);
-  PR.forEach(([n, c], i) => {
-    const back = i >= 5, x = back ? -8.35 : -7.65, z = PZ - 1.32 + (i % 5)*.66 + (back ? .33 : 0), y = back ? .86 : .44;
-    cyl(.2, .22, .06, RM.white, x, y + .03, z);
-    const f = new THREE.Group(); f.position.set(x, y + .06, z); f.rotation.y = Math.PI/2; scene.add(f); princess(i, f, 1);
-    signPlane(.56, .18, [{text:n.toUpperCase(), size:20, weight:700, color:'#b8862e', track:1}, {text:c, size:16, weight:500, color:'#5a4a40'}], x + (back ? .31 : .41), y - (back ? .2 : .22), z, Math.PI/2, '#fff6ee');
-  });
-  solids.push({x:-8.0, z:PZ, w:.65, d:1.62});
-  // Everly Castle gift shop: a tall shelf of boxed princesses along the back side of the pavilion
-  { const SX0 = -9.9, SX1 = -6.35, SZ = P.z0 + .21, SW = SX1 - SX0, SC = (SX0 + SX1)/2, oak = matOf(0xc9a274), back = matOf(0xf6d3dd);
-    box(SW, 2.5, .04, back, SC, 1.25, SZ - .19); [SX0, SX1].forEach(x => box(.05, 2.5, .42, oak, x, 1.25, SZ));
-    const levels = [.08, .56, 1.04, 1.52, 2.0];
-    levels.forEach(y => box(SW, .04, .42, oak, SC, y, SZ)); box(SW, .06, .44, oak, SC, 2.5, SZ);
-    const boxTex = PR.map(([n, , col], i) => canvasTex(96, 128, (g, w, h) => {
-      g.fillStyle = '#f7c9d6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6f0'; g.fillRect(8, 10, w - 16, h - 34);
-      const c = '#' + col.toString(16).padStart(6, '0'), sk = '#' + skins[i].toString(16).padStart(6, '0');
-      g.fillStyle = c; g.beginPath(); g.moveTo(w/2, 46); g.lineTo(w/2 + 26, 92); g.lineTo(w/2 - 26, 92); g.fill(); g.fillRect(w/2 - 7, 40, 14, 14);
-      g.fillStyle = sk; g.beginPath(); g.arc(w/2, 32, 9, 0, 7); g.fill(); g.fillStyle = '#d9b46a'; g.fillRect(w/2 - 6, 19, 12, 5);
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(12, 12, 10, h - 40);
-      g.fillStyle = '#b8862e'; g.font = '700 11px Montserrat, Arial, sans-serif'; g.textAlign = 'center'; g.fillText(n.toUpperCase(), w/2, h - 10); }));
-    const sideM = matOf(0xf7c9d6);
-    levels.slice(0, 4).forEach((y, L) => { for (let k = 0; k < 8; k++){ const i = (k + L*3) % 10;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(.32, .4, .14), [sideM, sideM, sideM, sideM, new THREE.MeshStandardMaterial({map:boxTex[i], roughness:.6}), sideM]);
-      b.position.set(SX0 + .26 + k*.435, y + .22, SZ + .08); scene.add(b); } });
-    for (let k = 0; k < 5; k++){ const g = new THREE.Group(); g.position.set(SX0 + .45 + k*.78, 2.02, SZ); scene.add(g); princess((k*2 + 1) % 10, g, .7); }
-    // header sign on top
-    box(2.7, .52, .06, RM.white, SC, 2.84, SZ - .1);
-    plane(2.62, .46, new THREE.MeshBasicMaterial({map:panelTex([{text:'EVERLY CASTLE', size:44, weight:700, color:'#b8862e', track:4}, {text:'Gift Shop  ·  Collect Your Princess', size:22, weight:500, color:'#5a4a40', track:2}], 630, 110, '#fff6ee')}), SC, 2.84, SZ - .065);
-    solids.push({x:SC, z:SZ, w:SW/2 + .03, d:.23});
-    rLight(0xfff0dd, .6, 4, SC, 2.2, SZ + 1.3); }
-  // what children do here
-  { const g = new THREE.Group(); g.position.set(-6.25, 0, P.z1 - .55); g.rotation.y = 1.9; scene.add(g);
-    [-1, 1].forEach(s => box(.05, 1.5, .05, RM.gold, s*.42, .75, -.06, g));
-    g.add(signPlane(.95, 1.0, [{text:'MEET THE', size:26, weight:700, color:'#b8862e', track:2}, {text:'PRINCESSES', size:26, weight:700, color:'#b8862e', track:2}, {text:' ', size:8}, {text:'Geography', size:20, weight:500, color:'#5a4a40'}, {text:'Languages', size:20, weight:500, color:'#5a4a40'}, {text:'Historical characters', size:18, weight:500, color:'#5a4a40'}], 0, 1.2, 0, 0, '#fff6ee'));
-    solids.push({x:-6.25, z:P.z1 - .55, r:.35}); }
-  rLight(0xffd6e6, 1.0, 7, -7.6, 3.2, PZ);
+  const F = {x:-7.75, w:4.1, h:.38, d:.86}, B = {x:-8.68, w:3.76, h:1.6, d:1.0}, stepTop = tone(BLUSH, 1.02);
+  [F, B].forEach(s => { block(s.d, s.h - .04, s.w, TAN, s.x, (s.h - .04)/2, PZ, scene, stepTop); block(s.d + .05, .05, s.w + .05, BLUSH, s.x + .01, s.h - .025, PZ, scene, stepTop); });
+  solids.push({x:(B.x - B.d/2 + F.x + F.d/2)/2, z:PZ, w:(F.x + F.d/2 - B.x + B.d/2)/2, d:F.w/2});
+  const plate = (x, y, z, w, h, n, c) => { box(.022, h + .05, w + .05, [tone(0xc49a60, 1), goldFlat, tone(0xdcb87c, 1.05), tone(0x8a6636, 1), tone(0xb48a50, 1), tone(0xb48a50, 1)], x, y, z);
+    plane(w, h, flat({map:canvasTex(512, Math.round(512*h/w), (g, W2, H2) => { g.fillStyle = '#f7e9e2'; g.fillRect(0, 0, W2, H2); const s = g.createLinearGradient(0, 0, 0, H2); s.addColorStop(0, 'rgba(120,70,40,.28)'); s.addColorStop(.12, 'rgba(120,70,40,0)'); g.fillStyle = s; g.fillRect(0, 0, W2, H2); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#a9762f'; g.font = '700 92px Montserrat, Arial, sans-serif'; tracked(g, n.toUpperCase(), W2/2, H2*.36, 3, W2 - 50); g.fillStyle = '#3c2318'; g.font = '500 66px Montserrat, Arial, sans-serif'; g.fillText(c, W2/2, H2*.73, W2 - 50); })}), x + .0125, y, z, Math.PI/2); };
+
+  // ---------- a princess on her base ----------
+  // Real sizes: 7 inches tall on the same round base as the desk robots, 12.5 cm across. Here everything is about four times larger.
+  const FIG = .72, BR = FIG*(12.5/2)/17.8, BH = FIG*4/17.8, TALL = {nerida:1.08, lenora:1.09, posy:1, zephyra:1.02, neva:1, elowyn:1, clementine:1, piper:1, almasi:1, bex:1};
+  const crest = (g, x, y, s, c) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; g.beginPath(); [[-26, 20], [-26, -4], [-20, -4], [-20, 1], [-14, 1], [-14, -4], [-9, -4], [-9, -14], [0, -30], [9, -14], [9, -4], [14, -4], [14, 1], [20, 1], [20, -4], [26, -4], [26, 20], [5, 20], [5, 8], [-5, 8], [-5, 20]].forEach(([a, b]) => g.lineTo(a, b)); g.fill(); g.restore(); };
+  const baseTex = {}, baseSide = n => baseTex[n] = baseTex[n] || canvasTex(2048, 170, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, 0); [[0, '#c8b8ad'], [.3, '#ddd0c6'], [.42, '#fbf6f0'], [.5, '#fffdf9'], [.6, '#f3eae2'], [.72, '#d8cac0'], [1, '#c8b8ad']].forEach(([a, c]) => k.addColorStop(a, c)); g.fillStyle = k; g.fillRect(0, 0, w, h);
+    const p = g.createLinearGradient(0, h*.45, 0, h); p.addColorStop(0, 'rgba(255,120,180,0)'); p.addColorStop(1, 'rgba(255,120,180,.55)'); g.fillStyle = p; g.fillRect(0, 0, w, h);
+    g.font = '700 84px Spectral, Georgia, serif'; g.textBaseline = 'middle'; const tw = g.measureText(n).width, x = w/2 - (tw + 76)/2; crest(g, x + 28, h*.49, 1.25, '#b58a34'); g.fillStyle = '#a67c2a'; g.textAlign = 'left'; g.fillText(n, x + 76, h*.5); });
+  const glowTex2 = canvasTex(256, 256, (g) => { const k = g.createRadialGradient(128, 128, 70, 128, 128, 128); k.addColorStop(0, 'rgba(255,110,175,.95)'); k.addColorStop(.35, 'rgba(255,120,180,.5)'); k.addColorStop(1, 'rgba(255,140,190,0)'); g.fillStyle = k; g.fillRect(0, 0, 256, 256); });
+  const whiteTop = flat({map:canvasTex(256, 256, (g) => { const k = g.createRadialGradient(150, 110, 10, 128, 128, 128); k.addColorStop(0, '#fffefb'); k.addColorStop(.8, '#f5ece4'); k.addColorStop(1, '#e6d8cc'); g.fillStyle = k; g.fillRect(0, 0, 256, 256); const s = g.createRadialGradient(128, 128, 5, 128, 128, 74); s.addColorStop(0, 'rgba(90,50,50,.5)'); s.addColorStop(1, 'rgba(90,50,50,0)'); g.fillStyle = s; g.fillRect(0, 0, 256, 256); })});
+  const cutTex = PR.map(([n]) => { const id = n.toLowerCase(), t = webp('/store-3d/img/princess/' + id + '_v1.webp', () => t.__use.forEach(f => f())); t.__use = []; return t; });
+  const cutMats = cutTex.map(t => flat({map:t, alphaTest:.5, side:THREE.DoubleSide}));
+  const vA = new THREE.Vector3(), mA = new THREE.Matrix4(), qA = new THREE.Quaternion(), sA = new THREE.Vector3(), Y1 = new THREE.Vector3(0, 1, 0);
+  // her picture, always turned toward whoever is looking
+  const picture = (i, h, parent) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cutMats[i]); m.position.y = h/2; m.scale.set(h*.42, h, 1); parent.add(m);
+    const fit = () => { const im = cutTex[i].image; if (im && im.width) m.scale.x = h*im.width/im.height; }; fit(); cutTex[i].__use.push(fit);
+    m.onBeforeRender = (r, s, c) => { m.matrixWorld.decompose(vA, qA, sA); qA.setFromAxisAngle(Y1, Math.atan2(c.matrixWorld.elements[12] - vA.x, c.matrixWorld.elements[14] - vA.z)); m.matrixWorld.copy(mA.compose(vA, qA, sA)); }; return m; };
+  const makeBase = (n, parent, s = 1) => { const r = BR*s, h = BH*s, side = flat({map:baseSide(n)});
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r*1.02, h, 56), [side, whiteTop, whiteTop]); b.position.y = h/2 + .012*s; b.rotation.y = Math.PI; parent.add(b);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r, .006*s, 8, 64), goldFlat); rim.rotation.x = Math.PI/2; rim.position.y = h + .012*s; parent.add(rim);
+    const ring = flat({color:0xff8fc4}); tube(r*1.035, r*1.035, .02*s, ring, 0, .012*s, 0, parent, 56);
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(r*3.3, r*3.3), new THREE.MeshBasicMaterial({map:glowTex2, transparent:true, depthWrite:false, opacity:.6, toneMapped:false})); g.rotation.x = -Math.PI/2; g.position.y = .006; parent.add(g); return {ring, glow:g.material}; };
+  const LADIES = window.__ladies = PR.map(([n, c], i) => { const back = i >= 5, S = back ? B : F, step = S.w/5, k = back ? i - 5 : i, z = PZ - S.w/2 + step*(k + .5), y = S.h, x = S.x + (back ? .12 : .06);
+    plate(S.x + S.d/2 + .012, back ? S.h - .18 : .19, z, back ? .6 : .62, back ? .205 : .235, n, c);   // the back row's signs hang high, so the front row never covers them
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.PI/2; scene.add(g); const L = makeBase(n, g), body = new THREE.Group(); body.position.y = BH + .012; g.add(body);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(BR*1.25, BR*1.25, FIG*1.15 + BH, 8), whiteTop); hit.position.set(x, y + (FIG*1.15 + BH)/2, z); hit.visible = false; hit.updateMatrixWorld(true); hit.userData.lady = i; scene.add(hit);
+    return {i, name:n, country:c, g, body, hit, pic:picture(i, FIG*TALL[n.toLowerCase()], body), model:null, ring:L.ring, glow:L.glow, lit:0, turn:0, want:0, hop:0}; });
+  // the models: two at a time, once somebody comes near, so the rest of the store does not wait for them. The front row comes first, then the towers, then the back row.
+  // Her picture stays until her model is ready, and touching her works the whole time. A slow file does not hold up the others: after 8 seconds the next one starts, and the slow one still takes its place when it lands.
+  let asked = false; const askModels = () => { if (asked) return; asked = true; const list = [2, 1, 3, 0, 4, 'tower', 7, 6, 8, 5, 9];
+    const next = () => { if (!list.length) return; const k = list.shift(), url = '/store-3d/models/princess/' + (k === 'tower' ? k : LADIES[k].name.toLowerCase()) + '.glb', t0 = performance.now(); let gone = false;
+      const on = () => { if (gone) return; gone = true; clearInterval(w); next(); }, w = setInterval(() => { if (performance.now() - t0 > 8000 || window.__models.failed.includes(url)) on(); }, 250);
+      if (k === 'tower') return askTower(on); const L = LADIES[k], id = L.name.toLowerCase();
+      loadModel(url, m => { const f = fitted(m, FIG*TALL[id]); f.rotation.y = (window.__princessTurn[id] || 0)*Math.PI/180; L.body.add(f); L.body.remove(L.pic); L.model = f; setTimeout(on, 60); }); };
+    next(); next(); };
+  window.__princessTurn = {};    // degrees, for a model that does not face front: {neva: 90}
+  // little princesses for the shelves (the workshop, the front desk, the gift shop)
+  window.__princessFigure = (i, parent, s) => { const f = new THREE.Group(); f.scale.setScalar(s*.92); parent.add(f); makeBase(PR[i][0], f); picture(i, FIG*TALL[PR[i][0].toLowerCase()]*.98, f).position.y += BH; return f; };
+
+  // stars when she is touched
+  const sparkN = 26, sparkG = new THREE.BufferGeometry(), sparkP = new Float32Array(sparkN*3), sparkV = []; sparkG.setAttribute('position', new THREE.BufferAttribute(sparkP, 3));
+  const sparkM = new THREE.PointsMaterial({size:.13, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, map:canvasTex(64, 64, (g) => { g.translate(32, 32); g.fillStyle = '#fff3c4'; g.beginPath(); for (let k = 0; k < 8; k++){ const a = k*Math.PI/4, r = k % 2 ? 6 : 28; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.fill(); })});
+  const spark = new THREE.Points(sparkG, sparkM); spark.visible = false; spark.frustumCulled = false; scene.add(spark); let sparkT = 9;
+  let talkingLady = -1, overLady = -1; const lead = new THREE.Vector3();
+  window.__ladyTouch = i => { const L = LADIES[i]; talkingLady = i; L.hop = reduce ? 0 : 1; if (reduce) return; L.g.getWorldPosition(lead); sparkT = 0; spark.visible = true; for (let k = 0; k < sparkN; k++){ const a = k*2.4; sparkP[k*3] = lead.x + .1; sparkP[k*3 + 1] = lead.y + BH + FIG*(.2 + .6*((k*7) % 10)/10); sparkP[k*3 + 2] = lead.z; sparkV[k] = [Math.abs(Math.cos(a))*.5, .15 + .5*((k*3) % 7)/7, Math.sin(a)*.75]; } };
+  window.__ladyDone = () => { talkingLady = -1; };
+  window.__ladyAt = ray => { let best = null; LADIES.forEach(L => { const h = ray.intersectObject(L.hit)[0]; if (h && h.distance < 7 && (!best || h.distance < best.d)) best = {i:L.i, d:h.distance}; }); return best ? best.i : -1; };
+  window.__ladyOver = i => { overLady = i; };
+  window.__ladyTick = (dt, t) => { const d = Math.hypot(player.x + 7.7, player.z - PZ); if (player.floor === 'up' || d > 13) return; if (d < 9) askModels();
+    LADIES.forEach(L => { const on = L.i === talkingLady, o = on || L.i === overLady ? 1 : 0; L.lit += (o - L.lit)*Math.min(1, dt*8); const pulse = on && !reduce ? .12*Math.sin(t*7) : 0; L.ring.color.setRGB(1, .28 + .42*L.lit + pulse, .55 + .3*L.lit); L.glow.opacity = .5 + .5*L.lit + pulse;
+      const a = Math.atan2(player.x - L.g.position.x, player.z - L.g.position.z) - Math.PI/2; L.want = on ? Math.max(-.9, Math.min(.9, a)) : Math.max(-.7, Math.min(.7, a))*.8 + (reduce ? 0 : .07*Math.sin(t*.5 + L.i)); L.turn += (L.want - L.turn)*Math.min(1, dt*3); L.body.rotation.y = L.turn;
+      L.hop = Math.max(0, L.hop - dt*1.8); L.body.position.y = BH + .012 + Math.sin(L.hop*Math.PI)*.045; });
+    if (sparkT < 1.2){ sparkT += dt; for (let k = 0; k < sparkN; k++){ const v = sparkV[k]; sparkP[k*3] += v[0]*dt; sparkP[k*3 + 1] += v[1]*dt; sparkP[k*3 + 2] += v[2]*dt; v[1] -= .5*dt; } sparkG.attributes.position.needsUpdate = true; sparkM.opacity = Math.max(0, 1 - sparkT/1.2); if (sparkT >= 1.2) spark.visible = false; } };
+
+  // a lit castle on a stand at each side. The one on the right is the Princess LumVivo
+  const LV = {x:-9.25, z:P.z0 + .5}, LC = {x:-9.25, z:P.z1 - .5}, HL = new THREE.Group(); HL.position.set(LV.x, 1.64, LV.z); scene.add(HL); window.__holo = HL;
+  const litM = flat({color:0xfffaf4}), litP = flat({color:0xffd9e6}), haloM = new THREE.SpriteMaterial({map:canvasTex(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 4, 64, 64, 64); k.addColorStop(0, 'rgba(255,236,226,.95)'); k.addColorStop(1, 'rgba(255,190,190,0)'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }), transparent:true, depthWrite:false, opacity:.75, toneMapped:false});
+  const litCastle = parent => { box(.3, .1, .12, litM, 0, .05, 0, parent); [[-.12, .15], [0, .24], [.12, .15]].forEach(([x, h]) => { box(.065, h, .065, litM, x, h/2 + .02, 0, parent); const c = new THREE.Mesh(new THREE.ConeGeometry(.052, .09, 20), litM); c.position.set(x, h + .065, 0); parent.add(c); }); box(.04, .07, .125, litP, 0, .04, 0, parent); };
+  [LV, LC].forEach(({x, z}, i) => { block(.84, .86, .84, TAN, x, .43, z); tube(.36, .38, .24, round('#a98a6c', '#cbab8a', '#e8cfb2'), x, .98, z); tube(.31, .32, .52, round('#a98a6c', '#cfb090', '#ecd4b9'), x, 1.36, z);
+    [[.365, 1.1], [.315, 1.62]].forEach(([r, y]) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 48), tone(0xead2b8, 1)); c.rotation.x = -Math.PI/2; c.position.set(x, y + .002, z); scene.add(c); });
+    if (i){ const g = new THREE.Group(); g.position.set(x, 1.63, z); g.rotation.y = Math.PI/2; scene.add(g); litCastle(g); } else litCastle(HL); const s = new THREE.Sprite(haloM); s.position.set(x, 1.74, z); s.scale.set(.85, .85, 1); scene.add(s); solids.push({x, z, w:.44, d:.44}); });
+  signPlane(.66, .42, [{text:'PRINCESS LUMVIVO', size:21, weight:700, color:'#a9762f', track:2}, {text:'On display. Buy one,', size:17, weight:500, color:'#3c2318'}, {text:'then download the', size:17, weight:500, color:'#3c2318'}, {text:'holograms you choose.', size:17, weight:500, color:'#3c2318'}], LV.x + .425, .5, LV.z, Math.PI/2, '#f7e9e2');
+
+  // on the left wall: what children do here, and the companion box on its little stand
+  { const wall = (w, h, lines, x, y) => { box(w + .08, h + .08, .03, goldFlat, x, y, P.z1 - .02); const m = signPlane(w, h, lines, x, y, P.z1 - .037, Math.PI, '#fdf3ec'); m.material.toneMapped = false; };
+    wall(1.5, 1.15, [{text:'MEET THE PRINCESSES', size:27, weight:700, color:'#a9762f', track:1}, {text:'Touch one and she talks', size:22, weight:700, color:'#c2557a'}, {text:' ', size:7}, {text:'Geography', size:21, weight:500, color:'#3c2318'}, {text:'Languages', size:21, weight:500, color:'#3c2318'}, {text:'Historical characters', size:21, weight:500, color:'#3c2318'}], -7.35, 2.0); }
+  const CB = {x:-6.75, z:P.z1 - .42};
+  block(.5, .9, .5, TAN, CB.x, .45, CB.z); box(.3, .32, .4, RM.white, CB.x, 1.06, CB.z);
+  plane(.17, .16, cutMat(canvasTex(128, 128, (g) => crest(g, 64, 72, 2, '#c99a36'))), CB.x + .155, 1.07, CB.z, Math.PI/2); box(.02, .03, .38, RM.pinkGlow, CB.x + .15, .92, CB.z);
+  signPlane(.46, .34, [{text:'PRINCESS', size:18, weight:700, color:'#a9762f', track:1}, {text:'COMPANION', size:18, weight:700, color:'#a9762f', track:1}, {text:'Everly Castle', size:14, weight:500, color:'#3c2318'}, {text:'edition', size:14, weight:500, color:'#3c2318'}], CB.x + .255, .62, CB.z, Math.PI/2, '#f7e9e2');
+  solids.push({x:CB.x, z:CB.z, w:.27, d:.27});
+
+  // the gift shop on the right wall: every princess in her box
+  { const X0 = -8.55, X1 = -6.15, Z = P.z0 + .2, SW = X1 - X0, SC = (X0 + X1)/2, lv = [.12, .68, 1.24, 1.8];
+    block(SW, 2.5, .03, 0xf6d3cf, SC, 1.25, Z - .17); [X0, X1].forEach(x => { block(.06, 2.5, .36, CREAM, x, 1.25, Z); box(.07, 2.5, .02, goldFlat, x, 1.25, Z + .185); });
+    lv.concat([2.4]).forEach(y => { block(SW, .035, .36, CREAM, SC, y, Z); box(SW, .035, .012, goldFlat, SC, y, Z + .185); }); block(SW, .1, .36, CREAM, SC, .05, Z);
+    const side = tone(0x16213f, 1), topM = tone(0x23315a, 1), boxM = PR.map(([n]) => flat({map:webp('/store-3d/img/princess/' + n.toLowerCase() + '-box_v1.webp')}));
+    lv.forEach((y, L) => { for (let k = 0; k < 7; k++){ const i = (k + L*7) % 10, b = new THREE.Mesh(new THREE.BoxGeometry(.295, .454, .22), [side, side, topM, side, boxM[i], side]); b.position.set(X0 + .2 + k*.333, y + .0175 + .227, Z + .04); scene.add(b); } });
+    box(2.3, .5, .05, RM.white, SC, 2.72, Z - .06); { const m = plane(2.22, .44, flat({map:panelTex([{text:'GIFT SHOP', size:46, weight:700, color:'#a9762f', track:5}, {text:'Collect your princess', size:26, weight:500, color:'#3c2318', track:1}], 640, 127, '#fdf3ec')}), SC, 2.72, Z - .03); m.renderOrder = 1; }
+    solids.push({x:SC, z:Z, w:SW/2 + .04, d:.2}); }
+  rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ - 1.1); rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ + 1.1); rLight(0xffd6e0, .6, 5, -8.4, 3.0, PZ);
 }
 
 // ---------- Merch corner (front right) with the Found Fairies village (Terry's line; stand-in fairies until her art arrives) ----------
@@ -6099,7 +6161,7 @@ function goFloor(f, spot){
     tea:  {x:TEA.x + .2, z:TEA.z + 2.6, yaw:0, label:'Tea Party with the Twins'},
     k9:   {x:18.2, z:.1, yaw:Math.PI/2, label:'K9 Command Center'},
     minis: {x:innerWidth < innerHeight ? 11.9 : 17.4, z:innerWidth < innerHeight ? -6.6 : -4.2, yaw:-1.95, label:'Mini Robot Dogs'},   // farther back on a tall phone, so the price fits
-    everly: {x:-4.2, z:2.4, yaw:Math.PI/2 - .1, label:'Everly Castle'},
+    everly: {x:-5.05, z:2.65, yaw:Math.PI/2, label:'Everly Castle'},
     workshop: {x:-7.6, z:-10.6, yaw:Math.PI/2, label:'Roboteer Workshop'},
     stairs: {x:28.4, z:-5.25, yaw:-Math.PI/2 + .25, label:'Grand Staircase'},
   }[spot] || {x:-4.6, z:ZB + 2.6, yaw:Math.PI, label:'Lobby'};
@@ -6207,9 +6269,10 @@ const spots = [
   {id:'minis', x:18.7, z:-3.75, r:1.15, label:'Look at the mini robot dogs'},
   {id:'k9', x:18.9, z:.9, r:1.1, label:'K9 Command Center'},
   {id:'collar', x:16.8, z:3.9, r:.9, label:'Try the talking collar'},
-  {id:'lumvivo', x:-8.3, z:.5, r:1.1, label:'Look at the Princess LumVivo'},
-  {id:'companion', x:-8.3, z:4.8, r:1.1, label:'Look at the princess companion'},
-  {id:'princess', x:-6.8, z:2.65, r:1.3, label:'Meet the princesses'},
+  {id:'lumvivo', x:-7.1, z:.72, r:.55, label:'Look at the Princess LumVivo'},
+  {id:'companion', x:-6.2, z:4.55, r:.6, label:'Look at the princess companion'},
+  {id:'princess', x:-6.5, z:2.65, r:1.5, label:'Meet the princesses'},
+  {id:'giftshop', x:-6.15, z:.95, r:.6, label:'Everly Castle gift shop'},
   {id:'fairies', x:6.6, z:3.9, r:1.4, label:'Listen to the Found Fairies'},
   {id:'risingsun', x:7.9, z:-1.4, r:1.4, label:'Meet the Rising Sun Court'},
   {id:'stairs', x:29.6, z:-5.25, r:1.6, label:'Look up the grand staircase'},
@@ -6354,9 +6417,9 @@ const RTALK = {
   stairs: (nm, role) => { nm.textContent = 'Grand Staircase'; role.textContent = 'Second floor: Create Your Digital Self';
     say('The walls going up show Terry’s robots, AI portraits, Echo families and customer stories. Upstairs is Create Your Digital Self: Echo Hall, the Software Tryout Arcade, the Custom Builds Studio and the Collectors Gallery.', [['Walk up', () => goFloor('up', 'stairsTop')], leave]); },
   princess: (nm, role) => { nm.textContent = 'Everly Castle'; role.textContent = 'Ten princesses';
-    const menu = msg => say(msg + (picks.length ? ' Your picks: ' + picks.join(', ') + '.' : ''), window.__princesses.map(([n, c]) => [n + ' · ' + c, () => {
-      if (!picks.includes(n)) picks.push(n); menu(n + ' from ' + c + ' is on your list.'); }]).concat([picks.length ? ['Clear my list', () => { picks.length = 0; menu('Your list is empty.'); }] : null, leave].filter(Boolean)));
-    menu('Ten princesses, each from a different country. Children meet them here and learn geography, languages and historical characters. Pick the figurines you’d like.'); },
+    say('Ten princesses, each from a different country. ' + (isTouch ? 'Tap' : 'Click') + ' one, or pick her name, and she says hello.', window.__princesses.map(([n, c], i) => [n + ' \u00b7 ' + c, () => meetLady(i)]).concat([['Take one home', () => saleOpen('princesses')], leave])); },
+  giftshop: (nm, role) => { nm.textContent = 'Everly Castle gift shop'; role.textContent = 'Collect your princess';
+    say('Every princess comes in her own box, with her castle window on the front.', [['Prices and what is in the box', () => saleOpen('princesses')], ['Meet the princesses', () => RTALK.princess(nm, role)], leave]); },
   figs2: (nm, role) => { nm.textContent = 'Figurines'; role.textContent = '';
     say('Figurines on their bases, ready to take home. These are placeholder shapes for now.', [leave]); },
 };
@@ -6424,6 +6487,32 @@ const tedHistory = [];
 const tedVid = (() => { try { let v = localStorage.getItem('ah-vid'); if (!v){ v = 'v' + Math.random().toString(36).slice(2, 12); localStorage.setItem('ah-vid', v); } return v; } catch (e) { return 'anon'; } })();
 let tedStandAt = null;
 function tedLine(text, who){ const p = document.createElement('p'); p.className = who; p.textContent = text; $('tedLog').appendChild(p); $('tedLog').scrollTop = 1e6; return p; }
+/* ---------- the Everly Castle princesses: touch one and she talks (Dr. O, 2026-12-27). The words are always on the screen. The voice is one recording
+   for each princess, /audio/princesses/NAME-store_v1.mp3, made once in her own voice. Until a recording is there, she talks in words only.
+   To change a line: change it here, record it again, and give the new recording a new number (EVERLY_TAKE). ---------- */
+const EVERLY_TAKE = 1;
+const EVERLY = {
+  posy: {loves:"plants and gardens", says:"Bonjour! I’m Posy, from France. Clover, my rabbit, thinks this basket is his lunch. Want to plant a seed with me?"},
+  nerida: {loves:"sea creatures", says:"Yassou! I’m Nerida, from Greece. Did you know a starfish has no brain at all? Come see what’s hiding in my tide pool!"},
+  zephyra: {loves:"wind and weather", says:"Namaste! I’m Zephyra, from Nepal, and I never stand still. Quick, blow on your hand. Feel that? You just made wind!"},
+  neva: {loves:"ice and snow", says:"Hei. I’m Neva, from Norway. Breathe on a cold window and draw me a snowflake. Take your time. I’m not in a hurry."},
+  lenora: {loves:"the moon and stars", says:"Sain uu. I’m Lenora, from Mongolia. Shh, come closer. The moon is always whole, even when you can only see a little piece of it."},
+  elowyn: {loves:"stories and letters", says:"Kia ora! I’m Elowyn, from New Zealand. Once upon a time, somebody brave walked into my castle. Wait, that’s you! What happens next?"},
+  clementine: {loves:"good food", says:"Hi there! I’m Clementine, from America. I’m making a rainbow on a plate, and I ran out of purple. Can you think of a purple food?"},
+  piper: {loves:"music and rhythm", says:"Hallo! I’m Piper, from Germany. Clap with me! Eins, zwei, drei, vier! Perfect. You’re in my band now."},
+  almasi: {loves:"fossils", says:"Jambo. I’m Almasi, from Kenya. This skull was buried long before there were any people. And I found it with a little brush."},
+  bex: {loves:"how things work", says:"Oi! I’m Bex, from Brazil. If it squeaks, sticks or stops, bring it to me. We’ll find out why together."},
+};
+function meetLady(i){
+  const [n, c] = window.__princesses[i], id = n.toLowerCase(), E = EVERLY[id];
+  if (document.pointerLockElement) document.exitPointerLock();
+  talking = true; talkSpot = {id:'lady', x:player.x, z:player.z, r:1.2}; $('talk').style.display = 'block'; $('act').style.display = 'none'; document.querySelector('#talk .dot').style.display = 'none';
+  document.querySelector('#talk .name').textContent = 'Princess ' + n; document.querySelector('#talk .role').textContent = c + ' \u00b7 ' + E.loves;
+  window.__ladyTouch(i);
+  say(E.says, [['Say it again', () => meetLady(i)], ['Take ' + n + ' home', () => saleOpen('princesses', n)], ['Meet the next princess', () => meetLady((i + 1) % 10)], leave]);
+  document.querySelector('#talk .voiceBtn').hidden = false;
+  if (voiceOn){ voiceReady(); voiceSpeak({who:id, text:E.says, audio:'/audio/princesses/' + id + '-store_v' + EVERLY_TAKE + '.mp3', draw:() => {}}); }
+}
 function sitWithTed(){
   if (seated) return;
   seated = true; tedStandAt = {x:player.x, z:player.z, yaw:player.yaw, pitch:player.pitch};
@@ -6476,6 +6565,10 @@ const SALE = {
       ['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with their name on it and a digital pantry built in, with two doors that open, for their food and toys', 'Their own little scene: Biscuit\u2019s fallen leaf, Reggie\u2019s worn rug and the package he does not trust, Mochi\u2019s ball and trash can', 'Their own little bowl, with a food reader hidden under it', 'Mini pretend food in mini boxes', 'Their own toy: a ball for Mochi, a package for Reggie, and a bow for Biscuit that stays on with magnets sealed inside her head and inside the bow. The toys lift off and go in the pantry when not in use']],
       ['They know what you feed them', ['Each mini food has a code. Put it in the bowl, the reader under the bowl reads it, and your dog tells you what they think of it']],
       ['Good to know', ['The dog and the base are one piece. The dog does not come off, because what makes them talk is inside the base']]]},
+  princesses: {name:'Everly Castle princesses', price:'Prices coming soon', soon:1, ask:'Who would you like to bring home?', picks:['Posy', 'Nerida', 'Zephyra', 'Neva', 'Lenora', 'Elowyn', 'Clementine', 'Piper', 'Almasi', 'Bex'], many:1, send:'Tell me when she is ready',
+    lists:[['In every princess box', ['Your princess, about 7 inches tall, printed in color', 'Her own voice, her own hello and her own stories, waiting for a talking base']],
+      ['The talking base', ['One round white base with a soft pink light works for every princess', 'Stand her on it, touch the gold castle and she talks', 'It plugs in with the USB-C cable in the box']],
+      ['Good to know', ['No camera, no microphone and no Wi-Fi. Everything she says is recorded']]]},
   food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
     lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},
   treasures: {name:'Bring Your Treasures to Life', price:'Every treasure is different, so ask for a quote', ask:'What is your treasure?', picks:['A stuffed animal', 'A doll', 'A statue or figure', 'Something else'], many:1, quote:1, send:'Ask for my quote',
@@ -6489,7 +6582,8 @@ function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S
   const B = $('saleBody'); B.innerHTML = ''; const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
   if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
   S.lists.forEach(([h, l]) => { B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
-  if (id !== 'twins' && id !== 'treasures'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
+  if (id === 'princesses'){ const g = document.createElement('div'); g.className = 'ladyBoxes'; window.__princesses.forEach(([n]) => { const im = document.createElement('img'); im.src = '/store-3d/img/princess/' + n.toLowerCase() + '-box_v1.webp'; im.alt = n + ' in her box'; im.loading = 'lazy'; g.appendChild(im); }); B.insertBefore(g, B.firstChild); }
+  if (id !== 'twins' && id !== 'treasures' && id !== 'princesses'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
   $('saleAsk').textContent = S.ask; const P = $('salePicks'); P.innerHTML = '';
   S.picks.forEach(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', false); P.appendChild(b);
     b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
@@ -6497,7 +6591,7 @@ function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S
       P.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', salePick.has(k.textContent))); }; });
   const f = $('saleForm'); f.querySelector('.send').textContent = S.send; f.querySelector('.send').disabled = false;
   $('saleMsg').textContent = S.made ? 'No payment now. Dr. O will write back to you by email.' : 'Dr. O will write to you by email.'; document.querySelector('#sale .card').scrollTop = 0; }
-function saleOpen(id){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); $('sale').classList.add('on'); $('saleClose').focus(); }
+function saleOpen(id, pick){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); if (pick) [...$('salePicks').children].forEach(b => { if (b.textContent.startsWith(pick)) b.click(); }); $('sale').classList.add('on'); $('saleClose').focus(); }
 function saleShut(){ $('sale').classList.remove('on'); }
 $('saleClose').onclick = saleShut; $('dogOrder').onclick = () => saleOpen('dogs');
 { const want = new URLSearchParams(location.search).get('see'); if (want && Object.prototype.hasOwnProperty.call(SALE, want)) setTimeout(() => saleOpen(want), 0); }   // an ad can open the panel, such as /bring-your-treasures-to-life
@@ -6641,7 +6735,7 @@ window.__feedTick = dt => {
 };
 
 function closeTalk(){
-  voiceHush(); talking = false; talkSpot = null; $('talk').style.display = 'none'; clearInterval(typeTimer); speaking = 0;
+  voiceHush(); talking = false; talkSpot = null; $('talk').style.display = 'none'; clearInterval(typeTimer); speaking = 0; window.__ladyDone();
   elevators.forEach(e => e.target = 0); upElevators.forEach(e => e.target = 0); GREETERS.forEach(gr => gr.waving = false); DOOR_GUARDS.forEach(d => d.waving = false);
   if (!isTouch && started) lockPointer();
 }
@@ -6787,6 +6881,14 @@ addEventListener('mousemove', e => {
     v.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); ray.setFromCamera(v, camera); ray.far = 14;
     if (ray.intersectObject(window.__tedX.g, true).length) sitWithTed();
   }); }
+
+// Dr. O, 2026-12-27: touch a princess and she talks. When the mouse is locked for looking around, the middle of the screen is what you touch.
+{ let down = null, over = -1, last = 0; const ray = new THREE.Raycaster(), v = new THREE.Vector2(), at = (x, y) => { v.set(x/innerWidth*2 - 1, -(y/innerHeight)*2 + 1); ray.setFromCamera(v, camera); return window.__ladyAt(ray); };
+  const busy = () => !started || seated || cine || player.floor === 'up' || player.x > -2 || feed.held, locked = () => document.pointerLockElement === cv;
+  cv.addEventListener('pointerdown', e => { down = {x:locked() ? innerWidth/2 : e.clientX, y:locked() ? innerHeight/2 : e.clientY, rx:e.clientX, ry:e.clientY, t:performance.now()}; });
+  cv.addEventListener('pointerup', e => { const d = down; down = null; if (!d || busy() || (!locked() && Math.hypot(e.clientX - d.rx, e.clientY - d.ry) > 10) || performance.now() - d.t > 600) return; const i = at(d.x, d.y); if (i >= 0){ meetLady(i); } });
+  addEventListener('mousemove', e => { if (isTouch || busy() || performance.now() - last < 60) return; last = performance.now(); const i = locked() ? at(innerWidth/2, innerHeight/2) : e.target === cv ? at(e.clientX, e.clientY) : -1;
+    if (i !== over){ over = i; window.__ladyOver(i); cv.style.cursor = i >= 0 ? 'pointer' : ''; } }); }
 
 // feeding the dogs: the mouse or a finger carries a sample to a bowl (see feedGive)
 cv.addEventListener('pointerdown', e => {
@@ -7499,7 +7601,7 @@ function frame(){
   $('where').textContent = player.floor === 'up' ? 'Almost Human · second floor · ' + (player.x < -10 ? 'balcony' : player.x > 10 ? (player.x < 25 ? 'Software Tryout Arcade' : player.x < 33.8 ? 'Custom Builds Studio' : 'Collectors Gallery') : player.z < -8 ? 'foyer' : 'Echo Hall') : player.z > ZF ? 'Almost Human · mall' : player.x > RX ? 'Almost Human · first floor, east wing' : 'Almost Human · lobby';
   manageLights(dt);
   if (window.__tickPrints) window.__tickPrints(t);
-  window.__feedTick(dt);
+  window.__feedTick(dt); window.__ladyTick(dt, t);
   if (!window.__greetersOut && player.x > RX + 2){ window.__greetersOut = true; GREETERS.forEach(gr => { gr.glassT = 1; gr.stepT = 1; }); }   // the greeters step out of their tubes when you come in
   {
     if (!reduce){ window.__fire.intensity = 1.3 + Math.sin(t*9)*.2 + Math.sin(t*23)*.15; window.__flames.forEach((f, i) => f.scale.y = .9 + .15*Math.sin(t*(7 + i*3) + i)); window.__holo.rotation.y += dt*.8; if (window.__fairyTick) window.__fairyTick(t); if (window.__sunTick) window.__sunTick(t); window.__collar.rotation.y += dt*.6; }
