@@ -355,6 +355,12 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
 - **Paints used on ALICE's plate:** Dr. O will look and say which.
 
+### Torso prints: the supports need their own brim (Dr. O, 2026-12-28)
+
+- The first front torso print (file 02) was stopped after a night because the supports did not hold. Dr. O gave the supports a brim, made them stronger, and restarted it on the morning of 2026-12-27. The other torsos had the same trouble.
+- The changes are saved as global settings, so they apply to later prints. Exact settings not written down yet. Whether they hold for the whole print is not known until it finishes.
+- When checking a sliced torso, look at the supports' first layer as well as the brim round the part.
+
 ### Battery cover, file 17, version 1, drawn 2026-12-27, not sliced and not printed
 
 - **`17_Reggie_battery_cover_and_tray_Co_v1`:** a riveted copper plate over the belly opening of the printed middle v4, and a flat battery tray behind it. Cover 59 cm3, tray 23 cm3, one filament. Sent to Dr. O in the chat, not kept here. Picture `3D_printer_files/3mf/reggie_battery_cover_v1.png`, scripts `scripts/reggie_belly_cover_v1`.
