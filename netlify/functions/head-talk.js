@@ -13,6 +13,7 @@
    A walk-up event means a new person every few minutes, so she keeps only the last two turns, and forgets them after two quiet minutes.
    At most DAILY_TURNS turns a day for each robot, counted only after the whole chain worked.
    Every call needs the header x-sun-key, the same home access code the Companion box uses (_sun.js authorized). With no code set it answers 503.
+   A robot that was sold sends x-robot-id and x-robot-key instead, and keeps everything under its own home (_robot-units.js, 2026-12-29).
    WHAT SHE HEARS GOES OUT: the sound goes to ElevenLabs (words) and the words to Anthropic or Amazon (her answer), and her answer to Azure or ElevenLabs (her voice).
    THE FIRESIDE CHAT (2026-11-19, Dr. O: "add all the bots to it"): the head takes part through the same director the Pis use (fireside.js). Nobody hears anybody
    through the air: the director hands each one the words said so far, as text.
@@ -22,6 +23,7 @@
      The host's Stop cuts a Pi off mid sentence; a head finishes its answer (two or three sentences) before the floor moves on.
    NOT TRIED against the real services or from the board. The test runs with stand-ins. */
 const sun = require('./_sun.js');
+const units = require('./_robot-units.js');
 const { elevenPcm } = require('./box-line.js');
 const radioSound = require('./_radio-sound.js');
 const { defaultAsk, _test: boxTest } = require('./box-talk.js');
@@ -647,6 +649,14 @@ async function openStore(event) {
   return getStore('head_talk');
 }
 
+/* A sold robot's own places to keep things. Only the robots it lives with are in the room, so it never waits for one of Dr. O's to answer. */
+function unitDeps(unit, deps, store) {
+  const out = Object.assign({}, deps, { store: units.scopedBlobs(store, unit), director: async () => ({ seats: unit.mates.filter((r) => SEATS[r]).map((r) => ({ id: SEATS[r][0], alive: true })) }) });
+  const db = deps.companyStore || dbCompanyStore(deps.env);
+  if (db) { out.companyStore = units.scopedQuick(db, unit); out.saidStore = units.scopedSaid(out.companyStore, unit); }
+  return out;
+}
+
 const waiting = (on, every) => ({ statusCode: 204, headers: Object.assign({ 'Cache-Control': 'no-store', 'X-On': on ? '1' : '0', 'X-Every': String(every) }, CORS), body: '' });
 
 /* 2026-11-20 night, Dr. O: the tablet game with the twins speaking from their own bodies, their lines kept on the SD card in each board.
@@ -735,13 +745,22 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
 exports.handler = async (event, deps = {}) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return json(405, { error: 'post_only' });
-  const a = await sun.authorized(event, deps.env, deps.loadCfg);
+  const unit = await units.fromRequest(event, deps);      // a robot that was sold, with its own ID and key (2026-12-29)
+  if (unit && !unit.ok) return json(unit.code, { error: unit.error });
+  const a = unit ? { ok: true, who: 'unit-' + unit.id } : await sun.authorized(event, deps.env, deps.loadCfg);
   if (!a.ok) return json(a.code, { error: a.error });
 
   const q = event.queryStringParameters || {};
-  const robot = String(q.robot || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  const robot = unit ? unit.robot : String(q.robot || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
   const personas = deps.personas || PERSONAS;
-  const entry = personas[robot];
+  let entry = personas[robot];
+  if (unit) {
+    /* The fireside chat and the tablet game's address book belong to Dr. O's own robots. */
+    if (q.fireside) return waiting(false, 3600);
+    if (q.peers) return json(404, { error: 'not_for_this_robot' });
+    if (entry) entry = Object.assign({}, entry, { family_env: undefined, family_blob: undefined });      // never Dr. O's family notes
+    try { deps = unitDeps(unit, deps, deps.store || await openStore(event)); } catch (_) { return json(503, { error: 'store_unavailable' }); }
+  }
   let voiceId = voiceFor(robot, deps.robots || ROBOTS);
   if (!entry || !entry.prompt || !voiceId) return json(404, { error: 'unknown_robot' });
   /* 2026-12-24, Dr. O: "I want him to use his" ElevenLabs. A robot with "own_account" hears and speaks on its owner's ElevenLabs account as soon as the owner's key is in that
@@ -1035,6 +1054,8 @@ exports.handler = async (event, deps = {}) => {
   }
 };
 
+/* for robot-units.js: a character with both words and a voice for a board */
+exports.knows = (robot) => !!(PERSONAS[robot] && PERSONAS[robot].prompt && voiceFor(robot));
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
 exports._test = { wholeSentences, SERIOUS, MEDICAL, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
