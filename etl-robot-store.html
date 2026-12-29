@@ -183,6 +183,19 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #fade{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#0b0806;color:var(--gold);font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:34px;letter-spacing:.12em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .5s}
 #tip{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font-size:13px;color:var(--ink);background:rgba(14,10,7,.65);padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}}
+/* Under construction signs (Dr. O, 2026-12-28): on the storefront, on the welcome card and in the corner while walking. To take them down, delete these rules and the frontWork, inCard and hudWork elements. */
+.work{background:#f2b632;color:#1a1206;border-radius:8px;font-family:Montserrat,Arial,sans-serif;text-align:center;padding:14px 18px;position:relative;overflow:hidden}
+.work:before,.work:after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(135deg,#1a1206 0 10px,#f2b632 10px 20px)}
+.work:before{top:0}.work:after{bottom:0}
+.work b{display:block;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.work span{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#frontWork{position:absolute;left:50%;top:max(64px,calc(52px + env(safe-area-inset-top)));transform:translateX(-50%);width:min(440px,calc(100% - 28px));box-sizing:border-box;z-index:2;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+@media (min-aspect-ratio:1/1){#frontWork{top:34%;width:min(560px,60%)}}
+@media (max-height:560px){.work{padding:9px 12px}.work b{font-size:15px}.work span{font-size:12px;margin-top:0}}
+.work.inCard{margin:10px 0 14px}
+@media (max-height:560px){.work.inCard{display:none}}
+#hudLeft{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#hudWork{background:#f2b632;color:#1a1206;font:800 13px Montserrat,Arial,sans-serif;padding:4px 10px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -192,6 +205,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
     <canvas id="frontBots"></canvas>
     <button id="frontDoors" aria-label="Walk in through the open doors"></button>
   </div>
+  <div id="frontWork" class="work"><b>Under construction</b><span>This store is a work in progress. Come in and look around.</span></div>
   <div id="frontTip">Loading the store…</div>
 </div>
 <div id="back" aria-hidden="true">
@@ -204,6 +218,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 <div id="start">
   <div class="card">
     <h1>Almost Human Store</h1>
+    <p class="work inCard"><b>Under construction</b><span>This store is a work in progress. Some things are not finished yet.</span></p>
     <p class="sub">You are just inside the doors. Walk up to the front desk to meet Elle, or turn around to see the mall.</p>
     <ul>
       <li class="desk-only"><b>Walk:</b> hold the arrow buttons at the bottom left, or the arrow keys on your keyboard</li>
@@ -220,7 +235,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 
 <div id="fade" aria-live="polite"></div>
 <div id="seasonBox"><label for="season">Front windows</label><select id="season" aria-label="Front window season"></select></div>
-<div id="hud"><span id="where">Almost Human</span><span><button id="friendBtn" aria-haspopup="dialog">BRING A FRIEND</button><button id="helpBtn" aria-label="How to move">?</button></span></div>
+<div id="hud"><span id="hudLeft"><span id="where">Almost Human</span><span id="hudWork">Under construction</span></span><span><button id="friendBtn" aria-haspopup="dialog">BRING A FRIEND</button><button id="helpBtn" aria-label="How to move">?</button></span></div>
 <div id="cross"></div>
 <div id="pad" aria-label="Walk"><button class="up" data-k="ArrowUp" aria-label="Walk forward">&#9650;</button><button class="left" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="down" data-k="ArrowDown" aria-label="Walk back">&#9660;</button><button class="right" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
 <a id="leave" href="/">Leave the store</a>
