@@ -4975,26 +4975,36 @@ const DOOR_GUARDS = [];
 const GUARD_HELLO = 'Welcome to Almost Human. We’re the Guardians, and we keep watch here. Step inside, Elle is waiting at the front desk to show you around.';
 let guardsGreeted = false;
 
-const TED_CHAIR = {x:13.65, y:.95, z:-12.85};   // the empty leather chair beside the fire, opposite Ted
-// ---------- Ted by the fire (back left): Terry's Meshy diorama of "Fireside Chat with Ted" ----------
+// ---------- Ted by the fire (back left) ----------
+// Dr. O, 2026-12-29: "Ted looks too small and I think that it would look better with just the two leather chairs and fireplace and rug, remove the
+// diarama." Ted in his chair, the empty chair and the fireplace are cut out of Dr. O's Meshy "Fireside Chat with Ted" and stand on their own
+// against the store's brick. TED_S sizes Ted and both chairs, to go with the big room and the dogs, who stand at twice life size. FIRE_S is the fireplace.
+const TED_S = 3.2, FIRE_S = 3.6, HEARTH = {x:13.31, z:-11.45};        // HEARTH: the middle of the rug, in front of the fire and under the sign
+const TED_SEAT = {x:HEARTH.x - 1.85, z:HEARTH.z + .2, turn:.80};     // Ted's chair, turned toward the visitor and the empty chair
+const TED_CHAIR = {x:HEARTH.x + 1.85, z:HEARTH.z - .2, turn:-.72};   // the empty leather chair, opposite Ted
 {
-  const S = 2.4, cx = RF.x0 + .952*S + .03, cz = RF.z0 + .761*S + .03, fy = .42*S + .012;
   window.__flames = [];
-  window.__fire = rLight(0xff8a3c, 1.1, 7, cx + .25, .9, RF.z0 + 1.0);
-  rLight(0xffe0c0, 1.0, 9, cx + .6, 3.4, cz + 2.6);
-  rLight(0xffc890, .6, 6, cx - 1.2, 2.6, cz);
-  loadModel('/store-3d/models/fireside-ted.json', m => { m.scale.setScalar(S); m.position.set(cx, fy, cz); scene.add(m); window.__tedModel = m; if (window.__addTwinShot) window.__addTwinShot(2, m); });
-  solids.push({x:RF.x0 + .3, z:cz, w:.32, d:1.85}, {x:cx, z:RF.z0 + .32, w:2.3, d:.35},
-    {x:10.95, z:-11.55, w:.55, d:.95}, {x:13.7, z:-12.9, w:.65, d:.5}, {x:11.7, z:-12.9, r:.3});
+  window.__fire = rLight(0xff8a3c, 1.1, 7, HEARTH.x, .95, RF.z0 + 1.2);
+  rLight(0xffe0c0, 1.0, 9, HEARTH.x, 3.4, HEARTH.z + 2.4);
+  rLight(0xffc890, .6, 6, HEARTH.x - 1.4, 2.9, HEARTH.z + .2);
+  loadModel('/store-3d/models/ted-by-the-fire_v1.glb', m => { const g = window.__tedModel = new THREE.Group(); scene.add(g);
+    [['ted', TED_S, TED_SEAT.x, TED_SEAT.z, TED_SEAT.turn], ['chair', TED_S, TED_CHAIR.x, TED_CHAIR.z, TED_CHAIR.turn], ['fireplace', FIRE_S, HEARTH.x, RF.z0 + .01, 0]].forEach(([n, s, x, z, ry]) => {
+      const o = m.getObjectByName(n), h = new THREE.Group(); h.add(o); h.scale.setScalar(s); h.position.set(x, .014, z); h.rotation.y = ry; g.add(h); }); });
+  // the rug, drawn in the colors of the one in the model: red, a cream line, a blue border and a dark red edge
+  { const W = 4.5, D = 2.8, rug = canvasTex(1080, 672, (g, w, h) => { const q = rand(31);
+      [['#6e1f30', 0], ['#1a3d57', 14], ['#7f2430', 74], ['#d9b07c', 92], ['#93282b', 102]].forEach(([c, e]) => { g.fillStyle = c; g.fillRect(e, e, w - e*2, h - e*2); });
+      for (let i = 0; i < 42000; i++){ g.fillStyle = q() > .5 ? 'rgba(0,0,0,.13)' : 'rgba(255,225,190,.07)'; g.fillRect(q()*w, q()*h, 1 + q()*3, 1); } });
+    const m = plane(W, D, new THREE.MeshStandardMaterial({map:rug, roughness:1}), HEARTH.x, .012, HEARTH.z + .05); m.rotation.x = -Math.PI/2; }
+  solids.push({x:HEARTH.x, z:RF.z0 + .34, w:.41*FIRE_S, d:.34}, {x:TED_SEAT.x, z:TED_SEAT.z, r:.27*TED_S}, {x:TED_SEAT.x + .72, z:TED_SEAT.z + .62, r:.3}, {x:TED_CHAIR.x, z:TED_CHAIR.z, r:.27*TED_S});
   window.__tedHead = null; window.__ted = null;
   // sign over the fireside and a plaque of what you can talk about with Ted
   // Dr. O, 2026-12-21: a gold X on the empty leather chair. Sit there to talk with Ted for real (store-chat.js, persona 'ted').
   { const xm = new THREE.MeshBasicMaterial({color:0xffc27a, transparent:true, opacity:.9}), g = new THREE.Group();
     [.785, -.785].forEach(a => { const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .07, .02), xm); b.rotation.z = a; g.add(b); });
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false})); g.add(hit);
-    g.position.set(TED_CHAIR.x, TED_CHAIR.y, TED_CHAIR.z + .1); scene.add(g); window.__tedX = {g, xm, hit}; }
-  signPlane(6.0, 1.1, [{text:'FIRESIDE CHAT WITH TED', size:86, weight:700, track:6}, {text:'Pull up a leather chair', size:48, weight:500, color:'#f0d6b0'}], cx + 1.0, 4.1, RF.z0 + .05, 0);   // Dr. O, 2026-12-21: the words ran past both ends; smaller, and clear of the side wall
-  { const ex = 15.2, ez = -9.7, ry = -.62, g = new THREE.Group(); g.position.set(ex, 0, ez); g.rotation.y = ry; scene.add(g);
+    g.position.set(TED_CHAIR.x + Math.sin(TED_CHAIR.turn)*.1, .37*TED_S, TED_CHAIR.z + Math.cos(TED_CHAIR.turn)*.1); g.rotation.y = TED_CHAIR.turn*.6; scene.add(g); window.__tedX = {g, xm, hit}; }
+  signPlane(6.0, 1.1, [{text:'FIRESIDE CHAT WITH TED', size:86, weight:700, track:6}, {text:'Pull up a leather chair', size:48, weight:500, color:'#f0d6b0'}], HEARTH.x, 4.1, RF.z0 + .05, 0);   // Dr. O, 2026-12-21: the words ran past both ends; smaller, and clear of the side wall
+  { const ex = 16.95, ez = -10.8, ry = -.35, g = new THREE.Group(); g.position.set(ex, 0, ez); g.rotation.y = ry; scene.add(g);
     [-1, 1].forEach(s => box(.05, 1.5, .05, M.brass, s*.42, .75, -.08, g)); box(.05, 1.5, .05, M.brass, 0, .7, -.32, g);
     g.add(signPlane(.95, 1.05, [{text:'BY THE FIRE', size:23, weight:700, color:'#ffd49a', track:2, glow:6}, {text:' ', size:8}, {text:'History', size:22, weight:500}, {text:'Advice', size:22, weight:500}, {text:'Storytelling', size:22, weight:500}, {text:'Famous quotes', size:22, weight:500}, {text:'Life lessons', size:22, weight:500}], 0, 1.25, 0, 0, '#1a120c'));
     solids.push({x:ex, z:ez, r:.45}); }
@@ -6091,8 +6101,10 @@ const upElevators = [];
   { const g = vRetired; [[-1.0, 0xb8a890], [0, 0x8a8a88], [1.0, 0xa89070]].forEach(([x, c]) => { const m = matOf(c); box(.26, .3, .2, m, x, 1.1, .55, g); box(.2, .16, .16, m, x, 1.34, .55, g); [-.06, .06].forEach(dx => sph(.022, M.amberGlow, x + dx, 1.35, .64, g)); [-.18, .18].forEach(dx => box(.06, .22, .06, m, x + dx, 1.08, .55, g)); }); }
   { const g = vStudent; [[-1.1, 0x2a6ac8], [-.35, 0xd9b46a], [.4, 0xf2a9c4], [1.1, 0x2f8a4a]].forEach(([x, c], i) => { const m = matOf(c); cyl(.1, .12, .22, m, x, 1.04, .55, g); sph(.09, m, x, 1.24, .55, g); cyl(.005, .005, .14, M.steel, x, 1.38, .55, g); sph(.02, M.redGlow, x, 1.45, .55, g); }); }
   // Terry's robots in miniature in the Famous Builds case
-  [['/store-3d/models/teddy-v2.json', -1.15], ['/store-3d/models/astri-v2.json', -.4], ['/store-3d/models/fireside-ted.json', .4], ['/store-3d/models/elle.json', 1.15]].forEach(([url, x]) => loadModel(url, m => {
-    const f = fitModel(m, .58); m.position.set(x, .93 - f.minY, .5); m.rotation.y = 0; vFamous.add(m); }));
+  [['/store-3d/models/teddy-v2.json', -1.15], ['/store-3d/models/astri-v2.json', -.4], ['/store-3d/models/fireside-ted.json', .4], ['/store-3d/models/elle.json', 1.15]].forEach(([url, x]) => { const put = () => loadModel(url, m => {
+    const f = fitModel(m, .58); m.position.set(x, .93 - f.minY, .5); m.rotation.y = 0; vFamous.add(m); });
+    if (!/fireside-ted/.test(url)) return put();   // Ted's whole room is 7 MB and only this case still uses it, so it loads when someone goes upstairs
+    const k = setInterval(() => { if (player.floor === 'up'){ clearInterval(k); put(); } }, 400); });
   // gallery bench and a sign on the end wall
   box(1.8, .1, .5, M.leather, 37.5, .45, -.2, U); [-.75, .75].forEach(dx => box(.06, .4, .4, M.steel, 37.5 + dx, .2, -.2, U)); solidsUp.push({x:37.5, z:-.2, w:.95, d:.3});
   uSign(3.4, 1.0, [{text:'COLLECTORS GALLERY', size:72, weight:700, track:6}, {text:'Prototypes · retired models · famous builds · student creations', size:24, weight:500, color:'#f0d6b0'}], SX1 - .05, 3.9, 1.6, -Math.PI/2);
@@ -6151,7 +6163,7 @@ function goFloor(f, spot){
   }
   player.floor = 'lobby';
   const S = {
-    ted:  {x:12.4, z:-7.2, yaw:.35, label:'Fireside Chat with Ted'},
+    ted:  {x:HEARTH.x, z:innerWidth < innerHeight ? -4.3 : -6.9, yaw:0, label:'Fireside Chat with Ted'},
     tea:  {x:TEA.x + .2, z:TEA.z + 2.6, yaw:0, label:'Tea Party with the Twins'},
     k9:   {x:18.2, z:.1, yaw:Math.PI/2, label:'K9 Command Center'},
     minis: {x:innerWidth < innerHeight ? 11.9 : 17.4, z:innerWidth < innerHeight ? -6.6 : -4.2, yaw:-1.95, label:'Mini Robot Dogs'},   // farther back on a tall phone, so the price fits
@@ -6226,7 +6238,7 @@ function tryMove(nx, nz){
   strip([[0, -1.5], [4.6, -1.5], [4.6, -11.2]]);                    // right side, past the desk to the right elevator
   strip([[0, -1.5], [-4.6, -1.5], [-4.6, -11.2]]);                  // left side, to the left elevator
   strip([[4.6, -6.5], [28, -6.5]]);                                 // the long aisle east, through to the grand staircase
-  strip([[12.4, -6.5], [12.4, -8.3]]);                              // Ted's fireside
+  strip([[HEARTH.x, -6.5], [HEARTH.x, -9.2]]);                                              // Ted's fireside
   strip([[20.6, -6.5], [20.6, -1.6]]);                              // K9 Command Center and the pets
   strip([[24, -6.5], [24, -.2]]);                                   // Astra and A.L.I.C.E.
   strip([[26, -6.5], [26, -10.5], [34, -10.5]]);                    // the figurines
@@ -6253,8 +6265,8 @@ const spots = [
   {id:'elev', x:4.6, z:ZB + 1.6, r:1.8, label:'Elevator to the second floor'},
   {id:'shop', x:-RX + 1.4, z:SHOP.z, r:2.0, label:'Look into The Shop'},
   {id:'lab', x:-RX + 1.4, z:(WK.z0 + WK.z1)/2, r:2.6, label:'Watch the Roboteer Workshop'},
-  {id:'ted', x:12.4, z:-8.2, r:2.0, label:'Sit with Ted by the fire'},
-  {id:'tedChair', x:TED_CHAIR.x, z:TED_CHAIR.z + 1.5, r:1.3, label:'Sit in the chair'},
+  {id:'ted', x:HEARTH.x, z:-9.0, r:1.9, label:'Sit with Ted by the fire'},
+  {id:'tedChair', x:TED_CHAIR.x - .5, z:TED_CHAIR.z + 1.4, r:1.2, label:'Sit in the chair'},
   {id:'twins', x:TEA.x, z:TEA.z + 1.9, r:1.4, label:'Join the twins for tea'},
   {id:'biscuit', x:14.8, z:-2.35, r:1.0, label:'Talk with Biscuit'},
   {id:'reggie', x:14.8, z:0, r:1.0, label:'Talk with Reggie'},
@@ -6512,7 +6524,7 @@ function meetLady(i){
 function sitWithTed(){
   if (seated) return;
   seated = true; tedStandAt = {x:player.x, z:player.z, yaw:player.yaw, pitch:player.pitch};
-  player.x = TED_CHAIR.x + .1; player.z = TED_CHAIR.z + .55; player.yaw = 1.22; player.pitch = -.06; player.vx = player.vz = 0; if (window.__tedX) window.__tedX.g.visible = false;
+  player.x = TED_CHAIR.x + .1; player.z = TED_CHAIR.z + .55; player.yaw = 1.45; player.pitch = -.06; player.vx = player.vz = 0; if (window.__tedX) window.__tedX.g.visible = false;
   $('act').style.display = 'none'; $('pad').style.visibility = 'hidden'; $('tedChat').style.display = 'block'; $('tedScene').style.display = 'block'; document.body.classList.add('seated');
   if (!$('tedLog').children.length) tedLine('Hey, you made it! Pull that chair in closer, the fire is just getting good. I\u2019m Ted. What\u2019s your name?', 'ted');
   if (!isTouch) setTimeout(() => $('tedIn').focus(), 50);
