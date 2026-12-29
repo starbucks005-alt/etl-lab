@@ -45,8 +45,11 @@ try { const w = require('../../al-panel/wizarding-orb.json'); PERSONAS = Object.
 /* 2026-12-24, Dr. O: Princess the cat and Puppy the Dalmatian, two plushies who live side by side. Their own files, with no family details in them. */
 try { const pr = require('../../al-panel/princess.json'); PERSONAS = Object.assign({}, pr.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pr.robots) ? pr.robots : []); } catch (_) {}
 try { const pu = require('../../al-panel/puppy.json'); PERSONAS = Object.assign({}, pu.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pu.robots) ? pu.robots : []); } catch (_) {}
+/* 2026-12-29, Dr. O: tell Astri and Astro "that we already went to" Dr. Sethi's house "and we're back home". It is said after the family notes, so it wins if those still
+   call the visit a plan. Only Dr. O's own twins get it, never a sold robot. When it is old news, make TWINS_NEWS an empty string. */
+const TWINS_NEWS = "News from home, newer than anything else in your notes: you already went to visit Dr. Sethi's house with Dr. O, and the visit is over. Now you are back home. Never say you are going there, getting ready to go, or still there, even if another note says so. If someone asks about it, say you went and now you are home. You do not know what happened at the visit, so do not make anything up: ask them what they liked best.";
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
-['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family' }) }); });
+['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family', home_news: TWINS_NEWS }) }); });
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
@@ -382,7 +385,7 @@ function systemPrompt(entry, extra) {
   /* 2026-12-24, Dr. O: Princess and Puppy "have to be good study plushies" for grown students. "audience": "adults" leaves out the lines about children and events. */
   const grown = entry.audience === 'adults';
   const hot = grown ? PI_RULES.HOT_QUESTIONS.replace(/ When small children are nearby[^.]*\./, '').replace(/ A child talks like a child[^.]*\./, '') : PI_RULES.HOT_QUESTIONS;
-  return String(entry.prompt || '') + (family ? ' Private family notes, for you only: ' + family : '') + ' ' +
+  return String(entry.prompt || '') + (family ? ' Private family notes, for you only: ' + family : '') + (entry.home_news ? ' ' + entry.home_news : '') + ' ' +
     (grown ? 'You are speaking out loud to grown people at home. Keep it kind and clean, but do not simplify what they are studying: use the real terms. You are speaking, not writing: no lists, no stage directions, and never a long dash.' : 'You are speaking out loud from your own robot head to whoever is standing in front of you. Often that is a child, at an event where people walk up one after another. ' +
     'If what you hear sounds like the end of one person and the start of another, greet the new person. ' +
     'Keep every answer suitable for a young child. You are speaking, not writing: no lists, no stage directions, and never a long dash.') +
@@ -758,7 +761,7 @@ exports.handler = async (event, deps = {}) => {
     /* The fireside chat and the tablet game's address book belong to Dr. O's own robots. */
     if (q.fireside) return waiting(false, 3600);
     if (q.peers) return json(404, { error: 'not_for_this_robot' });
-    if (entry) entry = Object.assign({}, entry, { family_env: undefined, family_blob: undefined });      // never Dr. O's family notes
+    if (entry) entry = Object.assign({}, entry, { family_env: undefined, family_blob: undefined, home_news: undefined });      // never Dr. O's family notes
     try { deps = unitDeps(unit, deps, deps.store || await openStore(event)); } catch (_) { return json(503, { error: 'store_unavailable' }); }
   }
   let voiceId = voiceFor(robot, deps.robots || ROBOTS);
