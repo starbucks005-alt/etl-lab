@@ -1,5 +1,5 @@
 {
- "_note": "The Good Company story library, told as serials (Dr. O, 2026-10-24). Each companion's stories are a series of numbered episodes, about five minutes each, told in the voices of the companions. An episode with file null is not recorded yet and shows as 'Recording soon'. tools/record-pack-stories.js --library good-company/stories.json --out good-company/audio/stories fills in file and minutes as it records. Shelves: Continue listening is built on the listener's own device from what they started; New releases, For bedtime and For kids are lists in this file; Most popular needs real listening numbers and stays hidden until there are some (needs_data). Read by good-company/stories.html and by story-library.html in the store.",
+ "_note": "The Good Company story library, told as serials (Dr. O, 2026-10-24). Each companion's stories are a series of numbered episodes, about five minutes each, told in the voices of the companions. An episode with file null is not recorded yet and shows as 'Recording soon'. tools/record-pack-stories.js --library good-company/stories.json --out good-company/audio/stories fills in file and minutes as it records. Shelves: Continue listening is built on the listener's own device from what they started; New releases, For bedtime and Family friendly are lists in this file; Most popular needs real listening numbers and stays hidden until there are some (needs_data). Read by good-company/stories.html and by story-library.html in the store.",
  "series": [
   {
    "id": "reggie-biscuit-mochi",
@@ -125,6 +125,7 @@
     {
      "n": 1,
      "id": "kit-mongolia",
+     "hold": true,
      "title": "Mongolia",
      "minutes": null,
      "narrator": "Explorer Kit",
@@ -259,7 +260,7 @@
   },
   {
    "id": "kids",
-   "title": "For kids",
+   "title": "Family friendly",
    "items": [
     {
      "companion": "Reggie",

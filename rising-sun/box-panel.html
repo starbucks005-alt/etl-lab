@@ -411,6 +411,7 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
         b.appendChild(n); b.appendChild(tt); b.appendChild(ch);
         if (RECORDABLE[s.id]) {
           var rid = s.id + '/' + e.id, have = recorded[rid], run = recording[rid];
+          if (have && run && run.failed) run = null;             // it is recorded, so an old failed try is no longer news (2026-12-29)
           var act = document.createElement('span'); act.className = 'chip act'; act.setAttribute('role', 'button'); act.tabIndex = 0;
           var unwritten = written[s.id] && written[s.id].indexOf(e.id) < 0;
           act.textContent = unwritten ? 'Not written yet' : run ? (run.failed ? (run.failed === 'stalled' ? 'Stopped at ' + run.done + ' of ' + run.total + ', try again' : 'Failed, try again') : 'Recording ' + run.done + ' of ' + run.total) : (have ? (playingId === rid ? 'Stop' : 'Listen') : (armed === rid ? 'Tap again to record' : 'Record'));

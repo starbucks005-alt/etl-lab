@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Story desk</title>
+<style>
+/* For Dr. O only, 2026-12-29: is every recording whole, what buyers can see, and the ID, key and card code for a new box. Opens with the same home access code as the box panel. */
+:root{ --bg:#F7F3EC; --card:#fff; --ink:#23201B; --dim:#665F55; --line:#DDD5C8; --go:#1F6157; --bad:#9C3B22; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 Georgia,serif; } main{ max-width:920px; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1{ font-weight:400; font-size:2rem; margin:0 0 .3rem; } h2{ font-weight:400; font-size:1.35rem; margin:2rem 0 .5rem; } p{ margin:.3rem 0; max-width:62ch; } .dim{ color:var(--dim); } .bad{ color:var(--bad); }
+button{ font:inherit; font-size:15px; min-height:42px; padding:.4rem 1.1rem; border-radius:999px; border:1px solid var(--go); background:none; color:var(--go); cursor:pointer; } button.go{ background:var(--go); color:#fff; } button[disabled]{ opacity:.5; }
+input{ font:inherit; padding:.5rem .7rem; border:1px solid var(--dim); border-radius:6px; }
+ul{ list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:8px; } li{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem; padding:.6rem .9rem; border-top:1px solid var(--line); } li:first-child{ border-top:0; } li span{ flex:1 1 14rem; } li small{ display:block; color:var(--dim); font-size:14px; } li b{ font-weight:600; font-size:14px; color:var(--dim); } li b.on{ color:var(--go); }
+dl{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.8rem 1rem; overflow-wrap:anywhere; } dt{ color:var(--dim); font-size:14px; } dd{ margin:0 0 .6rem; font-family:'Courier New',monospace; font-size:18px; }
+[hidden]{ display:none !important; }
+</style>
+</head>
+<body><main>
+<h1>Story desk</h1>
+<div id="lock"><p class="dim">Enter your home access code, the same one as the box panel.</p><form id="f"><input id="k" type="password" autocomplete="off" aria-label="Home access code"> <button class="go" type="submit">Open</button></form><p class="bad" id="lockNote" aria-live="polite"></p></div>
+<div id="desk" hidden>
+  <p id="sum"></p><div id="lib"></div>
+  <h2>Make a box</h2>
+  <p class="dim">Each box you sell gets its own ID, a key for its board, and a code for the card the buyer gets.</p>
+  <p><button id="make" type="button">Make a box</button></p><div id="made" aria-live="polite"></div>
+</div>
+<audio id="aud"></audio>
+</main>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); }, key='', playing='', armed='', tries=0;
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; }
+  function fn(n,o){ o=o||{}; o.headers=Object.assign({ 'x-sun-key':key,'content-type':'application/json' },o.headers||{}); return fetch('/.netlify/functions/'+n,o); }
+  function post(n,b){ return fn(n,{ method:'POST', body:JSON.stringify(b) }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||r.status); return j; }); }); }
+  function time(s){ return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'); }
+  function load(){
+    return fn('story-box?check=1').then(function(r){ if(r.status===401) throw new Error('That code didn\'t match.'); if(r.status===403) throw new Error('This page opens with your own code, not a tester\'s.'); if(!r.ok) throw new Error('The website didn\'t answer. Try again in a minute.'); return r.json(); })
+      .then(function(j){ if(j.more&&tries++<10){ $('lockNote').textContent='Checking each recording...'; return load(); } $('lock').hidden=true; $('desk').hidden=false; try{ localStorage.setItem('box_key',key); }catch(e){} draw(j.episodes); });
+  }
+  function words(e){
+    if(!e.recorded) return 'Not recorded';
+    if(e.whole===undefined) return 'Not checked yet';
+    if(!e.whole) return 'Damaged. Record it again.';
+    var by=e.rate===44100?'':e.rate===24000?', Microsoft voice':'';
+    return time(e.seconds)+', whole'+by+(e.left_out?', '+e.left_out+' parts left out (no voice for '+e.left_out_who.join(', ')+')':'')+(e.held?', held back':'');
+  }
+  function draw(eps){
+    var on=eps.filter(function(e){ return e.offered; }); $('sum').textContent='Buyers can choose from '+on.length+' of your '+eps.length+' stories.';
+    var l=$('lib'), last='', ul; l.innerHTML='';
+    eps.forEach(function(e){
+      if(e.series!==last){ last=e.series; l.appendChild(el('h2','',last)); ul=el('ul'); l.appendChild(ul); }
+      var li=el('li'), s=el('span','',e.n+'. '+e.title); s.appendChild(el('small','',words(e))); li.appendChild(s); li.appendChild(el('b',e.offered?'on':'',e.offered?'In the library':'Not in the library'));
+      var part=e.id.split('/');
+      if(e.recorded){ var p=el('button','','Listen'); p.type='button'; p.addEventListener('click',function(){ var a=$('aud'); a.pause(); if(playing===e.id){ playing=''; p.textContent='Listen'; return; } document.querySelectorAll('button.pl').forEach(function(x){ x.textContent='Listen'; }); playing=e.id; p.textContent='Stop'; fn('story-audio?series='+part[0]+'&episode='+part[1]).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ if(playing!==e.id) return; a.src=URL.createObjectURL(b); a.onended=function(){ playing=''; p.textContent='Listen'; }; a.play(); }).catch(function(){ playing=''; p.textContent='Could not play'; }); }); p.classList.add('pl'); li.appendChild(p); }
+      if(e.left_out||(e.recorded&&e.whole===false)){ var a=el('button','','Record again'); a.type='button'; a.addEventListener('click',function(){ if(armed!==e.id){ armed=e.id; a.textContent='Tap again. This uses voice credits.'; setTimeout(function(){ if(armed===e.id){ armed=''; a.textContent='Record again'; } },6000); return; } armed=''; a.disabled=true; fn('story-record-background',{ method:'POST', body:JSON.stringify({ series:part[0], episode:part[1], again:true }) }).then(function(r){ a.textContent=r.status===202?'Recording. Come back in a few minutes.':'It did not start'; }); }); li.appendChild(a); }
+      ul.appendChild(li);
+    });
+  }
+  $('f').addEventListener('submit',function(ev){ ev.preventDefault(); key=$('k').value.trim(); tries=0; $('lockNote').textContent='Opening...'; load().catch(function(e){ $('lockNote').textContent=e.message; }); });
+  $('make').addEventListener('click',function(){ var b=$('make'), m=$('made'); b.disabled=true; m.innerHTML='';
+    post('robot-units',{ action:'make', robot:'box' }).then(function(u){ return post('story-box',{ action:'make_code', id:u.id }).then(function(c){ m.appendChild(el('p','','Copy all three now. The key and the code are shown this once.')); var d=el('dl'); [['Box ID, for its board',u.id],['Key, for its board',u.key],['Box code, for the buyer\'s card',c.code]].forEach(function(x){ d.appendChild(el('dt','',x[0])); d.appendChild(el('dd','',x[1])); }); m.appendChild(d); }); })
+      .catch(function(e){ m.appendChild(el('p','bad','That didn\'t work ('+e.message+').')); }).then(function(){ b.disabled=false; }); });
+  try{ key=localStorage.getItem('box_key')||''; }catch(e){} if(key) load().catch(function(e){ $('lockNote').textContent=e.message; });
+})();
+</script>
+</body></html>

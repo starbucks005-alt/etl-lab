@@ -171,7 +171,7 @@ h2{ font-family:Georgia,serif; font-weight:400; font-size:1.5rem; margin:2rem 0 
       hd.appendChild(el('p','blurb',s.blurb||''));
       var rec=s.episodes.filter(function(e){ return e.file; }).length;
       var meta=el('div','meta'); meta.appendChild(el('span','',s.episodes.length+(s.episodes.length===1?' episode':' episodes')+(rec<s.episodes.length?' · '+rec+' recorded':'')));
-      if(s.kids) meta.appendChild(el('span','kid','Kid friendly'));
+      if(s.kids) meta.appendChild(el('span','kid','Family friendly'));
       var nxt=nextIn(s,null); if(nxt){ var go=el('button','btn2',progress[nxt.id]?'Continue':'Next episode'); go.addEventListener('click',function(){ play(s,nxt); }); meta.appendChild(go); }
       hd.appendChild(meta); box.appendChild(hd);
       var ul=el('ul','eps');

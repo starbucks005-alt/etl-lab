@@ -6,7 +6,8 @@
      {action:'new_key', id}           -> {id, key}   the old key stops working. Shown this once.
      {action:'off', id} or {action:'on', id}         for a robot that is lost, stolen or sent back. It takes up to a minute to reach every server.
      {action:'list'}                  -> {robots:[{id, robot, home, made_at, off}]}   never a key or its fingerprint
-   A robot can be made only of a character that head-talk.js can already speak as, so an ID is never given to a robot that would have no voice. */
+   A robot can be made only of a character that head-talk.js can already speak as, so an ID is never given to a robot that would have no voice.
+   One exception, {action:'make', robot:'box'}: a companion box, where the buyer chooses who is in it. */
 const sun = require('./_sun.js');
 const units = require('./_robot-units.js');
 
@@ -35,7 +36,7 @@ exports.handler = async (event, deps = {}) => {
     if (body.action === 'make') {
       const robot = String(body.robot || '').toLowerCase();
       const knows = deps.knows || require('./head-talk.js').knows;
-      if (!knows(robot)) return json(404, { error: 'unknown_robot', detail: 'This character has no words or no voice for a board yet.' });
+      if (robot !== 'box' && !knows(robot)) return json(404, { error: 'unknown_robot', detail: 'This character has no words or no voice for a board yet.' });
       let mates = [];
       if (body.with) {
         const other = units.ID.test(String(body.with)) ? await store.get(units.PREFIX + body.with, { type: 'json' }) : null;

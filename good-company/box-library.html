@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-F7HTDVMJPZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-F7HTDVMJPZ', { page_location: location.origin + location.pathname });
+</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stories for your box | Good Company</title>
+<meta name="description" content="Choose the stories you want. Your companion box downloads them overnight and plays them anywhere, even with no Wi-Fi.">
+<script src="gc-skin.js"></script>
+<link rel="stylesheet" href="gc-skin.css">
+<style>
+/* 2026-12-29, for Dr. O: the story library for the companion box. Only stories that are recorded in full are listed; the list, the picks and the code all come from story-box.js. */
+.wrap{ padding-inline:clamp(.9rem,2.2vw,1.75rem); max-width:1040px; margin:0 auto; }
+header.top{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem clamp(.9rem,2.2vw,1.75rem); }
+header.top nav{ display:flex; gap:.45rem; }
+h1{ font-family:Georgia,serif; font-weight:400; letter-spacing:-.012em; line-height:1.08; font-size:clamp(2.1rem,6vw,3.4rem); margin:.4rem 0 .6rem; text-wrap:balance; }
+.sub{ color:var(--ink-dim); margin:0 0 1.4rem; max-width:52ch; font-size:18px; }
+.mybox{ display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1rem; padding:1rem 1.2rem; margin:0 0 2rem; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+.mybox p{ margin:0; flex:1 1 16rem; }
+.mybox p small{ display:block; color:var(--ink-dim); font-size:14px; }
+.mybox form{ display:flex; flex-wrap:wrap; gap:.5rem; }
+.mybox input{ font:16px var(--mono); padding:.6rem .8rem; width:13rem; max-width:100%; color:var(--ink); background:var(--paper); border:1px solid var(--ink-dim); border-radius:6px; text-transform:lowercase; }
+.b{ font:600 15px/1.2 inherit; font-family:inherit; padding:.65rem 1.1rem; min-height:44px; border-radius:999px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+.b.go{ background:var(--accent); color:var(--accent-ink); }
+.b.go:hover{ background:var(--accent-hover); }
+.b[disabled]{ opacity:.5; cursor:default; }
+.b.small{ font-size:14px; padding:.4rem .9rem; min-height:40px; flex:none; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.serial{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:0 1.6rem; margin:0 0 2.6rem; }
+.serial > img{ width:100%; aspect-ratio:4/3; object-fit:cover; object-position:50% 15%; border-radius:8px; display:block; position:sticky; top:1rem; }
+.serial h2{ font-family:Georgia,serif; font-weight:400; font-size:1.65rem; line-height:1.15; margin:0 0 .3rem; text-wrap:balance; }
+.serial .blurb{ margin:0 0 .7rem; color:var(--ink-dim); max-width:56ch; }
+.eps{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.eps li{ display:flex; align-items:center; gap:.8rem; border-bottom:1px solid var(--line); }
+.eps label{ flex:1; min-width:0; display:flex; align-items:center; gap:.9rem; padding:.7rem 0; min-height:48px; cursor:pointer; }
+.eps input, .new input{ appearance:none; flex:none; width:26px; height:26px; margin:0; border:2px solid var(--ink-dim); border-radius:6px; background:var(--paper); cursor:pointer; display:grid; place-items:center; }
+.eps input:checked, .new input:checked{ background:var(--accent); border-color:var(--accent); }
+.eps input:checked::after, .new input:checked::after{ content:""; width:7px; height:13px; margin-top:-3px; border:solid var(--accent-ink); border-width:0 3px 3px 0; transform:rotate(45deg); }
+.eps strong{ display:block; font-weight:600; font-size:17px; line-height:1.3; }
+.eps small{ color:var(--ink-dim); font-size:14px; }
+.eps small b{ color:var(--moss); font-weight:600; }
+.row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem 1rem; padding:.7rem 0 0; }
+.new{ display:flex; align-items:center; gap:.7rem; min-height:44px; cursor:pointer; font-size:15px; }
+.new input{ width:22px; height:22px; } .new input:checked::after{ width:6px; height:11px; }
+.how{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.2rem 2rem; margin:0 0 2rem; padding:1.6rem 0 0; border-top:1px solid var(--line); }
+.how h3{ margin:0 0 .2rem; font-family:Georgia,serif; font-weight:400; font-size:1.2rem; } .how p{ margin:0; color:var(--ink-dim); }
+.fine{ font-size:14px; color:var(--ink-dim); margin:0 0 9rem; }
+.bar{ position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--chrome); backdrop-filter:blur(8px); border-top:1px solid var(--accent); padding:.8rem clamp(.9rem,2.2vw,1.75rem) calc(.8rem + env(safe-area-inset-bottom)); display:none; }
+.bar.on{ display:block; } .bar > div{ max-width:calc(1040px - 3.5rem); margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; }
+.bar p{ margin:0; flex:1 1 12rem; } .bar p small{ display:block; color:var(--ink-dim); font-size:14px; }
+.bad{ color:var(--anger); }
+@media (max-width:720px){ .serial{ grid-template-columns:1fr; gap:.9rem; } .serial > img{ position:static; aspect-ratio:16/10; } }
+@media (prefers-reduced-motion:no-preference){ .b{ transition:background .15s, color .15s; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">
+    <img class="logo logo-dark-ink"  src="brand/logo-dark-ink.png"  alt="Good Company" width="560" height="244" style="height:26px; width:auto;">
+    <img class="logo logo-light-ink" src="brand/logo-light-ink.png" alt="Good Company" width="560" height="260" style="height:26px; width:auto;">
+  </a>
+  <nav>
+    <span class="picker" id="picker"><button class="btn" id="skinBtn" type="button">&#127912; Palette</button></span>
+    <a class="btn" href="index.html">&larr; Good Company</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1>Take their stories with you</h1>
+  <p class="sub">Choose the ones you want. Your box downloads them overnight and plays them anywhere, even with no Wi-Fi.</p>
+  <section class="mybox" id="mybox" aria-live="polite"></section>
+  <div id="lib"><p class="sub">Getting the stories...</p></div>
+  <section class="how">
+    <div><h3>Play or pause</h3><p>Tap the story button. Your box remembers where you stopped.</p></div>
+    <div><h3>Next story</h3><p>Hold the story button for a second. Two beeps, and the next one is ready.</p></div>
+    <div><h3>Overnight</h3><p>Leave your box plugged in and on your Wi-Fi. New stories arrive between one and five in the morning.</p></div>
+  </section>
+  <p class="fine">Every voice here belongs to an AI character made by the Emerging Technologies Laboratory. The stories are for your own listening. Please don't copy, share or sell them.</p>
+</main>
+
+<div class="bar" id="bar"><div>
+  <p id="sum" aria-live="polite"></p>
+  <button class="b" id="now" type="button">Send now</button>
+  <button class="b go" id="night" type="button">Send tonight</button>
+</div></div>
+<audio id="aud" preload="none"></audio>
+
+<script>
+(function(){
+  var API='/.netlify/functions/story-box', $=function(i){ return document.getElementById(i); };
+  var series=[], picks={}, follow={}, box=null, code='', playing='', note='', noteBad=false, codeNote='';
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; }
+  function keys(o){ return Object.keys(o).filter(function(k){ return o[k]; }); }
+  function same(a,b){ return a.slice().sort().join()===b.slice().sort().join(); }
+  function changed(){ return box ? !(same(keys(picks),box.picks)&&same(keys(follow),box.follow)) : keys(picks).length>0||keys(follow).length>0; }
+  function all(){ var o=[]; series.forEach(function(s){ s.episodes.forEach(function(e){ o.push(e); }); }); return o; }
+  function mins(s){ var m=Math.max(1,Math.round(s/60)); return m+(m===1?' minute':' minutes'); }
+  function count(n){ return n+(n===1?' story':' stories'); }
+  function ago(m){ return m===null?'':m<2?'just now':m<60?m+' minutes ago':m<120?'an hour ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'; }
+  var WORDS={ wrong_code:'That code didn\'t match. Check the card that came with your box.', too_many_tries:'Too many tries. Please wait an hour, then try again.', box_switched_off:'This box is switched off. Please contact us.', library_getting_ready:'The library is still getting ready. Try again in a minute.' };
+  function post(b){ return fetch(API,{ method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(b) }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(WORDS[j.error]||'That didn\'t go through. Please try again.'); return j; }); }, function(){ throw new Error('We couldn\'t reach the library. Check your connection and try again.'); }); }
+
+  function take(b){ box=b; picks={}; follow={}; b.picks.forEach(function(i){ picks[i]=true; }); b.follow.forEach(function(i){ follow[i]=true; }); }
+  function connect(c,keep){
+    var had=keep?keys(picks):[], hadF=keep?keys(follow):[];
+    return post({ action:'open', code:c }).then(function(b){ code=c; codeNote=''; take(b); had.forEach(function(i){ picks[i]=true; }); hadF.forEach(function(i){ follow[i]=true; }); try{ localStorage.setItem('gcBoxCode',c); }catch(e){} draw(); })
+      .catch(function(e){ codeNote=e.message; draw(); });
+  }
+  function drawBox(){
+    var m=$('mybox'); m.innerHTML='';
+    if(box){
+      var p=el('p','','Your box '+box.box), on=box.on_box.length, wait=box.picks.filter(function(i){ return box.on_box.indexOf(i)<0; }).length;
+      var t=(on?count(on)+' on it':'No stories on it yet')+(wait?', '+wait+' on the way':'')+'.'+(box.seen_minutes!==null?' Last checked in '+ago(box.seen_minutes)+'.':' It hasn\'t checked in yet. Turn it on and put it on your Wi-Fi.');
+      if(box.trouble==='card_full') t+=' It\'s full. Untick a few stories to make room.';
+      p.appendChild(el('small','',t)); m.appendChild(p);
+      var o=el('button','b small','Use another box'); o.type='button'; o.addEventListener('click',function(){ box=null; code=''; picks={}; follow={}; try{ localStorage.removeItem('gcBoxCode'); }catch(e){} draw(); $('code').focus(); }); m.appendChild(o);
+      return;
+    }
+    var q=el('p','','Have a box?'); q.appendChild(el('small',codeNote?'bad':'',codeNote||'Enter the box code from the card that came with it.')); m.appendChild(q);
+    var f=el('form'), i=el('input'); i.id='code'; i.setAttribute('aria-label','Box code'); i.autocomplete='off'; i.autocapitalize='none'; i.spellcheck=false; i.placeholder='7k2m9q4x-h4t9wp'; f.appendChild(i);
+    var g=el('button','b go','Connect'); g.type='submit'; f.appendChild(g);
+    f.addEventListener('submit',function(ev){ ev.preventDefault(); if(!i.value.trim()) return i.focus(); g.disabled=true; g.textContent='Connecting'; connect(i.value.trim(),true); }); m.appendChild(f);
+  }
+  function state(e){
+    if(!box) return ''; var here=box.on_box.indexOf(e.id)>=0, asked=box.picks.indexOf(e.id)>=0;
+    if(picks[e.id]) return here?'On your box':asked?(box.now?'On its way':'Arrives tonight'):'';
+    return here?'Comes off your box':'';
+  }
+  function drawLib(){
+    var l=$('lib'); l.innerHTML='';
+    if(!series.length){ l.appendChild(el('p','sub','The first stories are almost ready. Please come back soon.')); return; }
+    series.forEach(function(s){
+      var a=el('section','serial'); a.id=s.id;
+      var im=el('img'); im.src='photos/box-library/'+s.id+'.jpg'; im.alt=s.companion; im.loading='lazy'; im.addEventListener('error',function(){ im.style.visibility='hidden'; }); a.appendChild(im);
+      var d=el('div'); d.appendChild(el('h2','',s.title)); d.appendChild(el('p','blurb',s.blurb));
+      var ul=el('ul','eps');
+      s.episodes.forEach(function(e){
+        var li=el('li'), lb=el('label'), c=el('input'); c.type='checkbox'; c.checked=!!picks[e.id]; c.addEventListener('change',function(){ picks[e.id]=c.checked; note=''; bar(); sm(); });
+        var t=el('span'); t.appendChild(el('strong','',e.title)); var small=el('small'); t.appendChild(small);
+        function sm(){ small.textContent='Episode '+e.n+', '+mins(e.seconds); var st=state(e); if(st){ small.appendChild(document.createTextNode('. ')); small.appendChild(el('b','',st)); } }
+        sm(); lb.appendChild(c); lb.appendChild(t); li.appendChild(lb);
+        var pl=el('button','b small',playing===e.id?'Stop':'Sample'); pl.type='button'; pl.setAttribute('aria-label',(playing===e.id?'Stop the sample of ':'Hear a sample of ')+e.title); pl.dataset.id=e.id; pl.addEventListener('click',function(){ sample(e.id); }); li.appendChild(pl);
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+      var r=el('div','row'), nw=el('label','new'), n=el('input'); n.type='checkbox'; n.checked=!!follow[s.id]; n.addEventListener('change',function(){ follow[s.id]=n.checked; note=''; bar(); }); nw.appendChild(n); nw.appendChild(el('span','','Send me new ones as they come out')); r.appendChild(nw);
+      if(s.episodes.length>1){ var every=s.episodes.every(function(e){ return picks[e.id]; }), b=el('button','b small',every?'Clear all':'Choose all '+s.episodes.length); b.type='button'; b.addEventListener('click',function(){ s.episodes.forEach(function(e){ picks[e.id]=!every; }); note=''; draw(); }); r.appendChild(b); }
+      d.appendChild(r); a.appendChild(d); l.appendChild(a);
+    });
+  }
+  function bar(){
+    var ids=keys(picks), time=0; all().forEach(function(e){ if(picks[e.id]) time+=e.seconds; });
+    var ch=changed(), waiting=box&&box.picks.some(function(i){ return box.on_box.indexOf(i)<0; });
+    var s=$('sum'); s.innerHTML=''; s.appendChild(document.createTextNode(ids.length?count(ids.length)+', '+mins(time):'No stories chosen'));
+    s.appendChild(el('small',noteBad?'bad':'',note||(!box?'Connect your box to send them.':ch?'Not sent yet.':waiting&&!box.now?'Arriving tonight. Going out today? Send them now.':'')));
+    $('bar').classList.toggle('on',ch||!!note||!!(box&&ids.length)); $('night').hidden=!ch; $('now').hidden=!(ch||(waiting&&!box.now)); $('now').textContent='Send now';
+  }
+  function draw(){ drawBox(); drawLib(); bar(); }
+  function send(now){
+    if(!box){ codeNote='Enter your box code first.'; drawBox(); $('mybox').scrollIntoView({ block:'center' }); $('code').focus(); return; }
+    $('now').disabled=$('night').disabled=true; var zone=''; try{ zone=Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){}
+    var had=box.on_box.length;
+    post({ action:'save', code:code, picks:keys(picks), follow:keys(follow), zone:zone, now:now }).then(function(b){
+      take(b); noteBad=false; var come=b.picks.some(function(i){ return b.on_box.indexOf(i)<0; });
+      note=!come?'Saved.':b.now?'On the way. Your box starts within half an hour. Leave it on, near your Wi-Fi.':'All set. They arrive tonight. Leave your box plugged in and on your Wi-Fi.';
+    }).catch(function(e){ note=e.message; noteBad=true; }).then(function(){ $('now').disabled=$('night').disabled=false; draw(); });
+  }
+  var aud=$('aud');
+  function buttons(){ document.querySelectorAll('[data-id]').forEach(function(b){ b.textContent=b.dataset.id===playing?'Stop':'Sample'; }); }
+  function sample(id){ if(playing===id){ aud.pause(); playing=''; } else { playing=id; aud.src=API+'?sample='+encodeURIComponent(id); aud.play().catch(function(){ playing=''; buttons(); }); } buttons(); }
+  aud.addEventListener('ended',function(){ playing=''; buttons(); });
+  $('now').addEventListener('click',function(){ send(true); }); $('night').addEventListener('click',function(){ send(false); });
+
+  var turns=0;
+  function load(){ return fetch(API+'?catalog=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ series=j.series||[]; if(j.more&&turns++<10) return load(); }); }
+  load().then(function(){
+    var c=''; if(location.hash.length>10){ c=location.hash.slice(1); history.replaceState(null,'',location.pathname); }       // the code on the card's square goes no further than this page
+    if(!c) try{ c=localStorage.getItem('gcBoxCode')||''; }catch(e){}
+    draw(); if(c) return connect(c,false);
+  }).catch(function(){ $('lib').innerHTML=''; $('lib').appendChild(el('p','sub','The stories could not load. Please try again in a moment.')); drawBox(); });
+})();
+gcMountSkinPicker(document.getElementById('picker'), document.getElementById('skinBtn'));
+</script>
+</body>
+</html>
