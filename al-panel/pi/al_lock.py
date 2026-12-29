@@ -2,7 +2,8 @@
 """The panel passcode (written 2026-11-24, Dr. O: remote arming from the phone needs a lock on the panel).
 
 The owner sets a passcode once, on the panel or with set_panel_passcode.py on the robot. From then on the panel, its photos and every control ask for it,
-on the home network and on the phone alike. Until a passcode is set the panel behaves as it always has, so nobody is locked out of a robot by an update.
+on the home network and on the phone alike. Until a passcode is set the panel still opens, so nobody is locked out of a robot by an update. A Guardian without one cannot be armed and
+keeps her photos closed (Dr. O, 2026-12-29).
 
 How it keeps the passcode safe:
   The passcode itself is never stored. Only a salted PBKDF2 fingerprint is kept in panel_lock.json, which stays on this robot.

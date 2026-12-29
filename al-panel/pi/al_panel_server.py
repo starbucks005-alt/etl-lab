@@ -58,7 +58,7 @@ except Exception:
     house = None
 
 try:
-    import al_sentry as sentry  # noqa: E402  (Sentry mode, Phase 1 of the Guardian's skills: armed, she takes an announced photo when her motion sensor sees someone; if the file is missing there is no Sentry mode)
+    import al_sentry as sentry  # noqa: E402  (Sentry mode, Phase 1 of the Guardian's skills: armed, she takes a silent photo when her motion sensor sees someone; if the file is missing there is no Sentry mode)
 except Exception:
     sentry = None
 
@@ -1651,10 +1651,52 @@ def _quiet_breath(fn):
     return wrapped
 
 
+def sentry_quiet():
+    """True while she is armed and watching silently (al_sentry.is_quiet). 2026-12-29, Dr. O: speaking could give away where the family is. Every sound she makes
+    asks this first, so nothing has to remember to stay quiet: speech, the alarm chime, a game line, the idle breath and an announced photo."""
+    return sentry is not None and gcam is not None and sentry.is_quiet()
+
+
+if gcam is not None:
+    gcam.hushed = sentry_quiet
+if cues:
+    cues.hushed = sentry_quiet
+
+
+NEEDS_PASSCODE = "Set a panel passcode first, in the Panel lock card."
+
+
+def passcode_missing():
+    """2026-12-29, Dr. O: every Guardian's owner sets a panel passcode. Until one is set she cannot be armed and her photos stay closed, because anyone on the
+    same Wi-Fi can open her panel. The panel itself stays open, so the owner can always get in to set one. Only Guardians: the other robots work as before."""
+    return bool(ROBOT_ID and ROBOT_ID.startswith("guardian")) and not (glock is not None and glock.is_set())
+
+
+def _photos_closed():
+    """The answer to anyone who asks for a photo before a passcode is set, or None when photos may be shown."""
+    if not passcode_missing():
+        return None
+    r = jsonify(error="Photos are closed. " + NEEDS_PASSCODE, needs_passcode=True)
+    r.headers["Cache-Control"] = "no-store"
+    return r, 403
+
+
+def quiet_notice(source, text):
+    """Something she would have said out loud. While she is watching silently it goes on the panel instead (a plain line, no light, no sound)."""
+    print("QUIET, on the panel instead:", source, flush=True)
+    if galert is not None:
+        galert.raise_alert(source, text, 1)
+
+
 @_quiet_breath
 def speak_now(text, use_persona=True):
-    """Say it and come back only when she has finished."""
+    """Say it and come back only when she has finished. While she is watching silently she says nothing; what she would have said is still in the chat on the panel."""
+    if sentry_quiet():
+        print("QUIET: she is watching, so she does not speak", flush=True)
+        return
     with speak_lock:
+        if sentry_quiet():
+            return
         held = floor_wait()
         if held == "hushed":
             return
@@ -1975,10 +2017,10 @@ def watch_motion():
         if not line.is_active:       # it dropped again, so the falling edge has already handled it
             return
         state["seen"] = time.time()          # kept while the sensor is off too, so the panel can still show the wiring works
-        if not motion_on["on"]:
+        if sentry is not None and gcam is not None and sentry.is_armed():     # 2026-12-29: before the greeting switch, which is off after every start; an armed robot saw nothing then
+            threading.Thread(target=_sentry_motion, daemon=True).start()      # armed: a silent photo, not a greeting
             return
-        if sentry is not None and gcam is not None and sentry.is_armed():
-            threading.Thread(target=_sentry_motion, daemon=True).start()      # armed: an announced photo, not a greeting
+        if not motion_on["on"]:
             return
         if glatch is not None and gcam is not None and glatch.due():
             threading.Thread(target=_latch_motion, daemon=True).start()       # latchkey: the day's first arrival in the after-school window
@@ -2356,20 +2398,26 @@ def meeting_post():
 
 @app.post("/api/take-photo")
 def photo_take():
-    """The panel's Take a photo button. She says it out loud first; if she cannot, no photo is taken and the answer says why."""
+    """The panel's Take a photo button. She says it out loud first; if she cannot, no photo is taken and the answer says why. While she is watching silently it is silent."""
     if gcam is None:
         return jsonify(ok=False, why="this robot has no photo feature"), 404
-    r = gcam.take_photo()
+    r = gcam.take_photo(silent=sentry_quiet())
     return jsonify(r), (200 if r.get("ok") else 409)
 
 
 @app.get("/api/photos")
 def photos_list():
+    closed = _photos_closed()
+    if closed:
+        return closed
     return jsonify(photos=gcam.list_photos() if gcam else [])
 
 
 @app.get("/photos/<name>")
 def photo_file(name):
+    closed = _photos_closed()
+    if closed:
+        return closed
     p = gcam.safe_path(name) if gcam else None
     if not p:
         return jsonify(error="no such photo"), 404
@@ -2380,6 +2428,8 @@ def photo_file(name):
 
 @app.get("/photos")
 def photos_page():
+    if passcode_missing():
+        return "<!doctype html><title>Photos</title><p>Photos are closed. " + NEEDS_PASSCODE + '</p><p><a href="/">Back to her panel</a></p>', 403, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
     return (gcam.page_html() if gcam else "<p>This robot has no photo feature.</p>"), 200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
 
 
@@ -2392,7 +2442,7 @@ def _sentry_view():
         a["photo_kept"] = bool(a.get("photo") and a["photo"] in kept)
         items.append(a)
     left = max(0, int(s["live_at"] - time.time())) if s["armed"] else 0
-    return dict(armed=s["armed"], since=s["since"], alarm=s["alarm"], silent=s["silent"], silent_ack_t=s["silent_ack_t"], exit_delay_left=left, sensor=str(state.get("motion") or "unknown"), alerts=items)
+    return dict(armed=s["armed"], since=s["since"], alarm=s["alarm"], silent=s["silent"], quiet_now=sentry_quiet(), needs_passcode=passcode_missing(), exit_delay_left=left, sensor=str(state.get("motion") or "unknown"), alerts=items)
 
 
 @app.get("/api/sentry")
@@ -2407,17 +2457,14 @@ def sentry_set():
     if sentry is None or gcam is None:
         return jsonify(error="this robot has no Sentry mode"), 404
     d = request.get_json(silent=True) or {}
+    if d.get("armed") and not sentry.is_armed() and passcode_missing():
+        return jsonify(error=NEEDS_PASSCODE, needs_passcode=True), 409
     if "armed" in d:
         sentry.set_armed(bool(d["armed"]))
     if "alarm" in d:
         sentry.set_alarm(bool(d["alarm"]))
     if "silent" in d:
-        try:
-            sentry.set_silent(bool(d["silent"]), ack=bool(d.get("ack")))
-        except ValueError as e:
-            return jsonify(error=str(e)), 400
-        if galert is not None and d["silent"]:
-            galert.raise_alert("Sentry", "Silent photos are on while armed. Every other photo is still announced.", 1)
+        sentry.set_silent(bool(d["silent"]))
     return jsonify(_sentry_view())
 
 
@@ -2498,6 +2545,8 @@ def lock_clear():
         return _missing("panel lock")
     if not _signed_in():
         return jsonify(error="Sign in first.", locked=True), 401
+    if sentry is not None and sentry.is_armed():
+        return jsonify(error="She is watching. Disarm Sentry first, then remove the lock."), 409
     try:
         glock.clear((request.get_json(silent=True) or {}).get("current", ""))
     except ValueError as e:
@@ -2540,7 +2589,7 @@ def _asset_changed(names, photo):
 
 
 def _asset_check():
-    return gassets.check(lambda: gcam.take_photo(), gcam.PHOTO_DIR, on_change=_asset_changed)
+    return gassets.check(lambda: gcam.take_photo(silent=sentry_quiet()), gcam.PHOTO_DIR, on_change=_asset_changed)
 
 
 @app.get("/api/room")
@@ -2683,6 +2732,9 @@ def assets_set():
 
 @app.get("/assets/reference.jpg")
 def assets_reference():
+    closed = _photos_closed()
+    if closed:
+        return closed
     if gassets is None or not os.path.exists(gassets.REF_FILE):
         return jsonify(error="no reference photo yet"), 404
     r = send_from_directory(os.path.dirname(gassets.REF_FILE), os.path.basename(gassets.REF_FILE), mimetype="image/jpeg")
@@ -2960,6 +3012,9 @@ def checkin_set():
 
 @app.get("/api/checkin/photo/<name>")
 def checkin_photo(name):
+    closed = _photos_closed()
+    if closed:
+        return closed
     if gcheckin is None or gcam is None:
         return _missing("check-in photos")
     p = gcam.safe_path(name, gcheckin.DIR)
@@ -3589,6 +3644,8 @@ def game_line():
     if fireside["on"]:
         return jsonify(error="A fireside chat is on."), 409
     text = lines[key]
+    if sentry_quiet():
+        return jsonify(error="She is watching silently. Disarm Sentry first.", text=text), 409
     game["until"] = time.time() + GAME_HOLD
     with speak_lock:
         speaking["on"] = True
@@ -4741,6 +4798,8 @@ def make_chime():
 
 @_quiet_breath
 def play_chime():
+    if sentry_quiet():
+        return
     try:
         make_chime()
     except Exception as e:
@@ -4784,6 +4843,9 @@ def ring(due):
     2026-10-12: the first version spoke for several seconds before it listened, and she cannot hear while she speaks, so "stop" said while she talked
     was missed. Now the listening window opens right after the chime."""
     msg = " ".join(i.get("spoken") or "Time is up." for i in due)
+    if sentry_quiet():
+        quiet_notice("Timer", msg)
+        return
     clock["ringing"], clock["stop"] = True, False
     print("ALARM ringing: %s" % msg, flush=True)
     try:
@@ -4874,6 +4936,12 @@ def listen_answer(seconds=10.0):
 
 def fire_routine(item):
     kind, text = item["kind"], item["text"]
+    if sentry_quiet():          # 2026-12-29: she does not say it, so the owner is told on the panel, and whoever the owner chose is told about a medicine
+        quiet_notice("Reminder", "%s, due at %s, was not said out loud because she is watching." % (text, item.get("time", "")))
+        sk.log_routine(kind, text, "not said, she was watching")
+        if kind == "medication":
+            notify_care("%s at %s was not asked out loud, because the robot is watching silently." % (text, item.get("time", "")))
+        return
     play_chime()
     if kind == "reminder":
         speak_now("Reminder: %s." % text, use_persona=False)
@@ -5098,26 +5166,37 @@ SENTRY_OFF = re.compile(r"\b(?:disarm|deactivate|stop|turn off|switch off|cancel
 
 
 def _sentry_motion():
-    """The motion sensor saw someone while she is armed. The photo is the gated one, so she says it first; the sentry's own line, if made, says "Motion detected" too."""
+    """The motion sensor saw someone while she is armed. The photo is silent and so is the alert to the owner (2026-12-29). Only if the owner switched announcing back on
+    does she say it first; the sentry's own line, if made, says "Motion detected" too."""
     line = sentry.SENTRY_LINE if os.path.isfile(sentry.SENTRY_LINE) else None
     r = sentry.on_motion(lambda: gcam.take_photo(line_file=line), alarm_fn=sentry.play_alarm,
-                         silent_fn=lambda: gcam.take_photo(silent=True))     # silent only if the owner switched it on and ticked the box (al_sentry.set_silent)
+                         silent_fn=lambda: gcam.take_photo(silent=True))     # silent unless the owner switched announcing back on (al_sentry.set_silent)
     if r and "skipped" not in r:
         print("SENTRY:", {k: v for k, v in r.items() if k != "time"}, flush=True)
+        if r["silent"]:
+            quiet_notice("Sentry", "Someone moved while she was watching. " + ("A photo was taken." if r["ok"] else "No photo was taken."))
+            notify_front_office("Sentry saw movement. " + ("The photo is on her panel." if r["ok"] else "No photo was taken."))      # words only, and only if the owner gave an address
         if grec is not None and grec.start("armed motion", grec.SENTRY_MINUTES) and galert is not None:
             galert.raise_alert("Recording", "Recording started because armed Sentry saw motion.", 1)
 
 
 def sentry_command(text):
-    """"Arm sentry mode" / "Disarm sentry mode" out loud. Returns what she says back, or None when this was not that request."""
+    """"Arm sentry mode" out loud. Returns what she says back, or None when this was not that request.
+    2026-12-29, Dr. O: spoken words never turn her watching off, because anyone could say them. While she is armed she makes no sound at all about it, the
+    exit delay included, keeps watching, and tells the owner on the panel. Only the panel's Disarm button turns it off."""
     if sentry is None or gcam is None:
         return None
     if SENTRY_OFF.search(text or ""):
-        sentry.set_armed(False)
+        if sentry.is_armed():
+            state["log"] += [{"who": "you", "text": text}, {"who": "al", "text": "I am still watching. Only the Disarm button on this panel turns it off."}]
+            quiet_notice("Sentry", "Someone told her out loud to stop watching. She said nothing and is still watching.")
+            return ""
         said = "Sentry mode is off."
+    elif SENTRY_ON.search(text or "") and not sentry.is_armed() and passcode_missing():
+        said = "I can not watch yet. Set a passcode on my panel first."
     elif SENTRY_ON.search(text or ""):
         sentry.set_armed(True)
-        said = "Sentry mode is on. I will start watching in a moment."
+        said = "Sentry mode is on. I will start watching in a moment." + (" I will be silent until you turn it off on my panel." if sentry.load_state()["silent"] else "")
     else:
         return None
     state["log"] += [{"who": "you", "text": text}, {"who": "al", "text": said}]

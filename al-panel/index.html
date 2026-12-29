@@ -260,15 +260,14 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
             <div class="msg" id="lcMsg"></div></div>
 
           <div class="sk" id="skPhoto"><h3>Photo <span class="pill" id="phStatus">Ready</span></h3>
-            <p class="hint">She tells you out loud, then takes the picture. Say "take a photo, Guardian" or press the button.</p>
+            <p class="hint">She tells you out loud, then takes the picture. Say "take a photo, Guardian" or press the button. Her photos open once you set a panel passcode.</p>
             <div class="row"><button class="primary" id="phTake" type="button">Take a photo</button><a href="/photos">All photos</a></div>
             <div class="msg" id="phMsg"></div><div class="thumbs" id="phThumbs"></div></div>
 
           <div class="sk" id="skSentry"><h3>Sentry <span class="pill" id="snStatus">...</span></h3>
-            <p class="hint">Arm her and she watches the room. When she sees someone she photographs them and logs the time. Say "arm sentry mode" or use the buttons.</p>
+            <p class="hint">Arm her and she watches the room. When she sees someone she photographs them and logs the time. While she watches she is silent and dark: she says nothing, plays no sound and her mouth light is off, so nothing tells a stranger where she is. Timers and reminders go on this panel instead. You are responsible for how you use silent photos. To start, say "arm sentry mode" or press Arm. Only the Disarm button turns it off, so nobody can talk her out of watching. She needs a panel passcode first.</p>
             <div class="row"><button class="primary" id="snArm" type="button">Arm</button><button id="snDisarm" type="button">Disarm</button><a href="/sentry">Alerts and photos</a></div>
-            <div class="row"><label><input type="checkbox" id="snAck"> I am responsible for silent photos</label></div>
-            <div class="row"><button id="snSilentOn" type="button">Silent photos while armed</button><button id="snSilentOff" type="button">Announce photos again</button></div>
+            <div class="row"><button id="snSilentOn" type="button">Stay silent while armed</button><button id="snSilentOff" type="button">Announce photos out loud</button></div>
             <div class="msg" id="snMsg"></div></div>
 
           <div class="sk" id="skLookup"><h3>Live lookup <span class="pill" id="luStatus">...</span></h3>
@@ -2294,9 +2293,10 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
   // ---- photo
   function loadPhotos() {
     jget("/api/photos").then(function (j) {
+      if ($("phMsg").textContent.indexOf("Photos are closed") === 0) msg("phMsg", "");
       var names = (j.photos || []).slice().sort().reverse().slice(0, 4);
       $("phThumbs").innerHTML = names.map(function (n) { return '<a href="/photos/' + esc(n) + '"><img src="/photos/' + esc(n) + '" alt="photo"></a>'; }).join("");
-    }).catch(function () {});
+    }).catch(function (e) { $("phThumbs").innerHTML = ""; msg("phMsg", e.message); });
   }
   $("phTake").addEventListener("click", function () {
     pill("phStatus", "Taking...", true); msg("phMsg", "");
@@ -2307,14 +2307,20 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
   // ---- sentry
   function loadSentry() {
     jget("/api/sentry").then(function (d) {
-      pill("snStatus", d.armed ? (d.exit_delay_left > 0 ? "Armed, live in " + d.exit_delay_left + "s" : "Armed") : "Not armed", d.armed);
-      msg("snMsg", "Motion sensor: " + d.sensor + ". Alerts logged: " + d.alerts.length + ". Armed photos are " + (d.silent ? "silent (no spoken line, no alarm sound)." : "announced out loud first.") + " Every other photo is always announced.");
+      if (!("quiet_now" in d)) {           // this page can reach a robot before her new programs do; never let it promise silence she does not have yet
+        pill("snStatus", d.armed ? "Armed, NOT silent" : "Not armed", d.armed);
+        msg("snMsg", "Her new programs are not on her yet, so she still speaks, lights up and announces photos while she watches.", true); return;
+      }
+      $("snArm").disabled = !!d.needs_passcode && !d.armed;
+      if (d.needs_passcode && !d.armed) { pill("snStatus", "Set a passcode first"); msg("snMsg", "She cannot watch until you set a passcode in the Panel lock card."); return; }
+      pill("snStatus", d.armed ? (d.exit_delay_left > 0 ? "Armed, live in " + d.exit_delay_left + "s" : d.quiet_now ? "Armed, watching silently" : "Armed") : "Not armed", d.armed);
+      msg("snMsg", "Motion sensor: " + d.sensor + ". Alerts logged: " + d.alerts.length + ". Last one: " + (d.alerts.length ? new Date(d.alerts[0].time * 1000).toLocaleString() + (d.alerts[0].ok ? ", photo taken." : ", no photo.") : "none.") + " Armed photos are " + (d.silent ? "silent." : "announced out loud first.") + " When she is not armed, every photo is announced.");
     }).catch(function (e) { msg("snMsg", e.message, true); });
   }
-  $("snArm").addEventListener("click", function () { jpost("/api/sentry", {armed: true}).then(loadSentry); });
+  $("snArm").addEventListener("click", function () { jpost("/api/sentry", {armed: true}).then(loadSentry).catch(function (e) { msg("snMsg", e.message, true); }); });
   $("snDisarm").addEventListener("click", function () { jpost("/api/sentry", {armed: false}).then(loadSentry); });
-  $("snSilentOn").addEventListener("click", function () { jpost("/api/sentry", {silent: true, ack: $("snAck").checked}).then(function () { loadSentry(); loadAlerts(); }).catch(function (e) { msg("snMsg", e.message, true); }); });
-  $("snSilentOff").addEventListener("click", function () { jpost("/api/sentry", {silent: false}).then(function () { $("snAck").checked = false; loadSentry(); }).catch(function (e) { msg("snMsg", e.message, true); }); });
+  $("snSilentOn").addEventListener("click", function () { jpost("/api/sentry", {silent: true, ack: true}).then(loadSentry).catch(function (e) { msg("snMsg", e.message, true); }); });
+  $("snSilentOff").addEventListener("click", function () { jpost("/api/sentry", {silent: false}).then(loadSentry).catch(function (e) { msg("snMsg", e.message, true); }); });
 
   // ---- lookup
   function loadLookup() { jget("/api/lookup").then(function (d) { $("luOn").checked = !!d.on; pill("luStatus", d.on ? "On" : "Off", d.on); }).catch(function () {}); }
@@ -2457,15 +2463,15 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
       pill("lcStatus", v.set ? "Locked" : "Not locked", v.set);
       $("lcCurRow").style.display = v.set ? "" : "none"; $("lcRemove").style.display = v.set ? "" : "none"; $("lcOut").style.display = v.set ? "" : "none";
       $("lcSave").textContent = v.set ? "Change passcode" : "Set passcode";
-      msg("lcHint", v.set ? "" : "Until you set a passcode, anyone who can reach this panel can use it.");
+      msg("lcHint", v.set ? "" : "Set a passcode now. Until you do, anyone on your Wi-Fi can use this panel, she cannot be armed, and her photos stay closed.");
     }).catch(function () {});
   }
   $("lcSave").addEventListener("click", function () {
-    jpost("/api/lock/set", {new: $("lcNew").value, current: $("lcCur").value}).then(function () { $("lcNew").value = ""; $("lcCur").value = ""; msg("lcMsg", "Saved. You are signed in."); loadLock(); })
+    jpost("/api/lock/set", {new: $("lcNew").value, current: $("lcCur").value}).then(function () { $("lcNew").value = ""; $("lcCur").value = ""; msg("lcMsg", "Saved. You are signed in."); loadLock(); loadSentry(); loadPhotos(); })
       .catch(function (e) { msg("lcMsg", e.message, true); });
   });
   $("lcRemove").addEventListener("click", function () {
-    jpost("/api/lock/clear", {current: $("lcCur").value}).then(function () { $("lcCur").value = ""; msg("lcMsg", "The lock is removed."); loadLock(); })
+    jpost("/api/lock/clear", {current: $("lcCur").value}).then(function () { $("lcCur").value = ""; msg("lcMsg", "The lock is removed."); loadLock(); loadSentry(); loadPhotos(); })
       .catch(function (e) { msg("lcMsg", e.message, true); });
   });
   $("lcOut").addEventListener("click", function () { jpost("/api/lock/logout").then(function () { location.reload(); }); });
@@ -2510,20 +2516,7 @@ html:root[data-skin="ember"]{color-scheme:dark;--bg:#29110F;--panel:#3D1814;--li
   $("scPick").addEventListener("change", function () {
     if (!$("scPick").value) { msg("scBody", ""); return; }
     jget("/api/sectors/" + $("scPick").value).then(function (c) {
-      msg("scBody", c.name + ", led by " + c.lead + ".
-
-" + c.what + "
-
-Part of it: " + c.parts.join(", ") + ".
-It leans on: " + c.leans_on.join(", ") + ".
-Leaning on it: " + (c.relied_on_by.join(", ") || "none that I carry") + ".
-
-How it gets hurt: " + c.hurt_by + (c.example ? "
-" + c.example : "") + "
-
-What you can do: " + c.you_can + "
-
-Source: " + c.source);
+      msg("scBody", c.name + ", led by " + c.lead + ".\n\n" + c.what + "\n\nPart of it: " + c.parts.join(", ") + ".\nIt leans on: " + c.leans_on.join(", ") + ".\nLeaning on it: " + (c.relied_on_by.join(", ") || "none that I carry") + ".\n\nHow it gets hurt: " + c.hurt_by + (c.example ? "\n" + c.example : "") + "\n\nWhat you can do: " + c.you_can + "\n\nSource: " + c.source);
     }).catch(function (e) { msg("scBody", e.message, true); });
   });
 

@@ -10,6 +10,7 @@ class Sentry(unittest.TestCase):
     def setUp(self):
         d = tempfile.mkdtemp()
         self.st, self.al = os.path.join(d, "s.json"), os.path.join(d, "a.json")
+        sn.set_silent(False, path=self.st)      # these tests are about the announced photo; silent, how she starts, is in test_al_silent.py
         sn._last_alert[0] = 0.0
         self.shots, self.alarms = [], []
 

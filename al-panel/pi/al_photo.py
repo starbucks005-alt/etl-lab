@@ -31,6 +31,7 @@ WIDTH, HEIGHT = 2028, 1520   # the camera's binned mode: sharp, quick, and a sma
 NAME_RE = re.compile(r"^photo_\d{8}_\d{6}(?:_\d+)?\.jpg$")
 
 _lock = threading.Lock()
+hushed = None                # the panel server puts al_sentry.is_quiet here: while she is watching silently, no photo is ever announced (Dr. O, 2026-12-29)
 _last_own = [0.0]
 
 
@@ -81,9 +82,12 @@ def take_photo(play=None, capture_fn=None, sleep=None, pause=None, folder=None, 
     """Say it, wait, then take the picture. Returns {"ok": True, "name": ...} or {"ok": False, "why": ...}.
     The arguments are only here so the tests can stand in for the speaker and the camera.
 
-    silent=True skips the spoken line and the pause (2026-11-26, Dr. O's decision of 2026-11-24: announcing a photo to an intruder can get people hurt).
-    Only the armed Sentry path ever passes it, and only after the OWNER has switched silent photos on and ticked that they are responsible (al_sentry.set_silent).
-    Everything else, the panel button, a spoken request, a photo she decides on herself, keeps the rule: she says it first, or no photo."""
+    silent=True skips the spoken line and the pause (2026-12-29, Dr. O: while she is watching, announcing gives away where the family is).
+    Only the server passes it, and only while Sentry is armed and silent (al_sentry.is_quiet): the motion photo, the owner's panel button and a room check.
+    A photo asked for out loud, or one she decides on herself, is not taken at all while she is watching silently.
+    When she is not armed nothing changes: she says it first, or no photo."""
+    if hushed and not silent and hushed():
+        return {"ok": False, "why": "no photo: she is watching silently"}
     line_file = line_file or LINE_FILE
     folder = folder or PHOTO_DIR
     play = play or (lambda: play_line(line_file))

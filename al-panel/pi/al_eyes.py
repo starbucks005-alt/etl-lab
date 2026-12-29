@@ -16,6 +16,12 @@ try:
 except ImportError:
     alert_frame = None
 
+try:
+    from al_sentry import is_quiet          # armed and watching silently: every light is dark, alerts too (Dr. O, 2026-12-29)
+except ImportError:
+    def is_quiet():
+        return False
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -110,6 +116,8 @@ while True:
     alerting = bool(STRIP and alert_frame and (tier == 3 or (tier == 2 and not d.get("speaking"))))
     if alerting:
         frame = [round(v, 2) for v in alert_frame(STRIP, now_t, tier)]       # red, and a flash goes over her speaking sweep
+    if is_quiet():
+        lvl, frame, alerting = 0.0, [0.0] * STRIP, False
     if lvl != last_lvl or d != last or frame != last_frame or now_t - last_sent > REFRESH_SECONDS:
         c = Color(int(d["r"] * lvl), int(d["g"] * lvl), int(d["b"] * lvl))
         for i in range(EYE_LEDS):

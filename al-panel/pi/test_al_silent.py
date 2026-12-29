@@ -59,72 +59,81 @@ class SilentSentry(unittest.TestCase):
                             alarm_fn=lambda: self.calls.append("alarm"), clock=lambda: now, state_path=self.st, alerts_path=self.al,
                             silent_fn=(lambda: self.calls.append("silent") or {"ok": True, "name": "s.jpg"}) if silent_fn else None)
 
-    def test_silent_is_off_by_default_so_the_photo_is_announced(self):
+    def test_silent_is_how_she_starts(self):
+        """Dr. O, 2026-12-29: announcing while she watches could hurt the family."""
         self.arm()
-        self.assertFalse(sn.load_state(self.st)["silent"])
-        r = self.motion()
-        self.assertEqual(self.calls, ["announced"])
-        self.assertFalse(r["silent"])
-
-    def test_the_owner_must_tick_to_switch_it_on(self):
-        with self.assertRaises(ValueError):
-            sn.set_silent(True, ack=False, path=self.st)
-        self.assertFalse(sn.load_state(self.st)["silent"])
-        s = sn.set_silent(True, ack=True, now=500, path=self.st)
-        self.assertTrue(s["silent"])
-        self.assertEqual(sn.load_state(self.st)["silent_ack_t"], 500)
-
-    def test_a_silent_flag_without_the_tick_does_nothing(self):
-        import json
-        json.dump({"armed": True, "silent": True}, open(self.st, "w"))
-        self.assertFalse(sn.load_state(self.st)["silent"])
-
-    def test_silent_uses_the_silent_photo_and_never_the_announced_one(self):
-        self.arm()
-        sn.set_silent(True, ack=True, path=self.st)
+        self.assertTrue(sn.load_state(self.st)["silent"])
         r = self.motion()
         self.assertEqual(self.calls, ["silent"])
         self.assertTrue(r["silent"])
         self.assertEqual(r["photo"], "s.jpg")
+        self.assertTrue(sn.alerts(self.al)[0]["silent"])
+
+    def test_a_robot_armed_under_the_old_file_is_silent_too(self):
+        import json
+        json.dump({"armed": True, "since": 1, "live_at": 2, "alarm": True, "silent": False, "silent_ack_t": None}, open(self.st, "w"))
+        self.motion()
+        self.assertEqual(self.calls, ["silent"])
 
     def test_silent_also_means_no_alarm_even_when_the_alarm_is_on(self):
         self.arm()
         sn.set_alarm(True, path=self.st)
-        sn.set_silent(True, ack=True, path=self.st)
         self.motion()
-        self.assertNotIn("alarm", self.calls)
+        self.assertEqual(self.calls, ["silent"])
 
-    def test_the_alarm_still_sounds_when_not_silent(self):
+    def test_the_owner_can_switch_announcing_back_on(self):
         self.arm()
         sn.set_alarm(True, path=self.st)
-        self.motion()
+        sn.set_silent(False, path=self.st)
+        r = self.motion()
         self.assertEqual(self.calls, ["announced", "alarm"])
+        self.assertFalse(r["silent"])
+        sn.set_silent(True, path=self.st)
+        self.assertTrue(sn.load_state(self.st)["silent"])
 
-    def test_without_a_silent_function_she_announces_even_if_silent_is_on(self):
+    def test_without_a_silent_function_no_photo_is_announced_by_mistake(self):
         self.arm()
-        sn.set_silent(True, ack=True, path=self.st)
-        self.motion(silent_fn=False)
-        self.assertEqual(self.calls, ["announced"])
+        r = self.motion(silent_fn=False)
+        self.assertEqual(self.calls, [])
+        self.assertFalse(r["ok"])
 
     def test_arming_and_disarming_keep_the_choice(self):
-        sn.set_silent(True, ack=True, path=self.st)
-        self.arm()
-        self.assertTrue(sn.load_state(self.st)["silent"])
-        sn.set_armed(False, path=self.st)
-        self.assertTrue(sn.load_state(self.st)["silent"])
         sn.set_silent(False, path=self.st)
+        self.arm()
+        self.assertFalse(sn.load_state(self.st)["silent"])
+        sn.set_armed(False, path=self.st)
         self.assertFalse(sn.load_state(self.st)["silent"])
 
     def test_not_armed_does_nothing_even_when_silent(self):
-        sn.set_silent(True, ack=True, path=self.st)
         self.assertIsNone(self.motion())
         self.assertEqual(self.calls, [])
 
-    def test_the_alert_record_says_it_was_silent(self):
-        self.arm()
-        sn.set_silent(True, ack=True, path=self.st)
-        self.motion()
-        self.assertTrue(sn.alerts(self.al)[0]["silent"])
+    def test_quiet_only_while_armed_and_after_the_exit_delay(self):
+        self.assertFalse(sn.is_quiet(now=5000, path=self.st))
+        self.arm(now=1000)
+        self.assertFalse(sn.is_quiet(now=1000 + sn.EXIT_DELAY_SECONDS - 1, path=self.st))
+        self.assertTrue(sn.is_quiet(now=1000 + sn.EXIT_DELAY_SECONDS, path=self.st))
+        sn.set_silent(False, path=self.st)
+        self.assertFalse(sn.is_quiet(now=5000, path=self.st))
+
+
+class Hushed(unittest.TestCase):
+    """While she is watching silently a photo is never announced, whoever asks for it."""
+    def tearDown(self):
+        ph.hushed = None
+
+    def test_an_announced_photo_is_refused_and_a_silent_one_is_taken(self):
+        d = tempfile.mkdtemp()
+        line, played = os.path.join(d, "line.wav"), []
+        open(line, "wb").write(b"x")
+        kw = dict(play=lambda: played.append(1), capture_fn=lambda p: open(p, "wb").write(b"jpg"), sleep=lambda s: None, folder=d, line_file=line)
+        ph.hushed = lambda: True
+        self.assertFalse(ph.take_photo(**kw)["ok"])
+        self.assertTrue(ph.take_photo(silent=True, **kw)["ok"])
+        self.assertEqual(played, [])
+        ph.hushed = lambda: False
+        self.assertTrue(ph.take_photo(**kw)["ok"])
+        self.assertEqual(played, [1])
 
 
 if __name__ == "__main__":

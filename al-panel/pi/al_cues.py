@@ -186,6 +186,7 @@ def idle_level():
 
 _idle = {"hold": 0, "resume_at": 0.0, "proc": None, "started": False}
 _idle_lock = threading.Lock()
+hushed = None           # the panel server puts al_sentry.is_quiet here: no idle breath while she is watching silently (Dr. O, 2026-12-29)
 
 
 def _idle_samples(level=None):
@@ -300,7 +301,7 @@ def _idle_loop(device):
                 if pr is not None and pr.poll() is not None:
                     _idle["proc"] = pr = None
                 busy = _idle["hold"] > 0 or time.time() < _idle["resume_at"]
-            if not idle_enabled() or busy or _other_sound():
+            if not idle_enabled() or busy or (hushed and hushed()) or _other_sound():
                 with _idle_lock:
                     _idle_stop()
                 continue
@@ -312,7 +313,7 @@ def _idle_loop(device):
                 wait += IDLE_PERIOD
             time.sleep(wait)
             with _idle_lock:
-                if _idle["hold"] == 0 and time.time() >= _idle["resume_at"] and _idle["proc"] is None:
+                if _idle["hold"] == 0 and not (hushed and hushed()) and time.time() >= _idle["resume_at"] and _idle["proc"] is None:
                     _idle["proc"] = subprocess.Popen(["aplay", "-q", "-D", device, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e:
             print("CUE idle problem:", e, flush=True)
