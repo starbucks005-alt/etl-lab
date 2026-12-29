@@ -152,6 +152,8 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #sale button{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 #sale .tabs,#sale .picks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#sale button[aria-pressed="true"],#sale .send{background:var(--gold);color:#1a1206}
 #sale .ladyTop{display:flex;gap:18px;align-items:center;padding:14px 16px;margin:4px 0 12px;border-radius:12px;background:linear-gradient(#f9ddd8,#f3c8be);color:#3c2318}#sale .ladyTop h3{margin:0;color:#8f5f1f;font-size:24px}#sale .ladyTop p{margin:6px 0 0;color:#3c2318}#sale .ladyTop .from{font-weight:700}#sale .ladyTop .hello{font-style:italic}#sale .ladyTop.all{overflow-x:auto;align-items:flex-end}#sale .fig{flex:none;display:flex;flex-direction:column;align-items:center}#sale .fig img{height:190px;width:auto;margin-bottom:-9px;position:relative;z-index:1}#sale .fig .base{min-width:104px;padding:12px 8px 5px;text-align:center;font:700 14px Spectral,Georgia,serif;color:#8f6a24;background:linear-gradient(90deg,#dccfc5,#fffdf9 50%,#dccfc5);border-radius:50%/34% 34% 46% 46%;border-top:2px solid #c9a05c;box-shadow:0 5px 12px #ff8fc4}#sale .ladyTop.all .fig img{height:130px}#sale .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}#sale .choices>div{border:2px solid #c9a05c;border-radius:12px;padding:12px 14px}#sale .choices h3{margin:0}#sale .choices ul{margin:6px 0 0}#sale .ladyPair h3{color:#8f5f1f;text-align:center;margin:14px 0 0}#sale .ladyPair{margin:12px 0;padding:14px 12px 6px;border-radius:12px;background:linear-gradient(#f9ddd8,#f3c8be)}#sale .ladyPair .two{display:flex;justify-content:center;gap:34px}#sale .ladyPair .fig img{height:150px}#sale .ladyPair .plan{color:#3c2318;text-align:center;margin:4px 0 6px}
+#stories{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px;text-align:center;background:#120d09;color:#f4ebdd;font:17px/1.45 Montserrat,Arial,sans-serif}#stories.on{display:flex}#stories p{margin:0}
+#storiesBack{font:600 15px Montserrat,Arial,sans-serif;background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}#stories iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#stories iframe.on{visibility:visible}
 #sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
 #sale form{display:flex;flex-direction:column;gap:8px}#sale input,#sale textarea{font:16px Montserrat,Arial,sans-serif;background:rgba(255,255,255,.06);color:#f4ebdd;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:9px 12px;box-sizing:border-box;width:100%}
 #dogOrder{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;margin-top:10px}
@@ -268,6 +270,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
   <div id="dogLog" aria-live="polite"></div>
   <form id="dogForm"><input id="dogIn" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
   <details class="madeTo"><summary>What does made to order mean?</summary><p>We start work on a robot once the order is placed. You can expect a robot order to take 2 to 4 weeks before shipping.</p></details><button type="button" id="dogOrder">Prices and what comes with them</button></div>
+<div id="stories" role="dialog" aria-modal="true" aria-label="Stories on the companion box"><p id="storiesSay" aria-live="polite"></p><button type="button" id="storiesBack">Back to the store</button><div id="storiesFrame"></div></div>
 <div id="sale" role="dialog" aria-modal="true" aria-label="Order a robot"><div class="card"><div class="top"><h2 id="saleName"></h2><button type="button" id="saleClose">Close</button></div>
   <div class="tabs" role="group" aria-label="What would you like to see?"><button type="button" data-sale="twins">The twins</button><button type="button" data-sale="tea">Tea party</button><button type="button" data-sale="dogs">Robot dogs</button><button type="button" data-sale="minis">Mini dogs</button><button type="button" data-sale="princesses">Princesses</button><button type="button" data-sale="food">Food</button><button type="button" data-sale="treasures">Your treasures</button></div>
   <div id="saleBody"></div>
@@ -5408,6 +5411,19 @@ const TEA = {x:-3, z:1.4};
   [CB, LC].forEach(({x, z}, i) => { block(.84, .86, .84, TAN, x, .43, z); tube(.36, .38, .24, round('#a98a6c', '#cbab8a', '#e8cfb2'), x, .98, z); tube(.31, .32, .52, round('#a98a6c', '#cfb090', '#ecd4b9'), x, 1.36, z);
     [[.365, 1.1], [.315, 1.62]].forEach(([r, y]) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 48), tone(0xead2b8, 1)); c.rotation.x = -Math.PI/2; c.position.set(x, y + .002, z); scene.add(c); });
     if (i){ const g = new THREE.Group(); g.position.set(x, 1.63, z); g.rotation.y = Math.PI/2; scene.add(g); litCastle(g); const s = new THREE.Sprite(haloM); s.position.set(x, 1.74, z); s.scale.set(.85, .85, 1); scene.add(s); } solids.push({x, z, w:.44, d:.44}); });
+  // a low glossy white companion box with soft corners and light all round the bottom edge (after Dr. O's pictures, 2026-12-29)
+  const compBox = window.__compBox = (X, Y, Z, RY, {strip, halo:haloRGB, tint, art, w:aw, h:ah, y:ay, z:az}) => { const BX = new THREE.Group(); BX.position.set(X, Y, Z); BX.rotation.y = RY; scene.add(BX);
+    const D = .4, W = .43, HT = .19, CR = .042, BV = .018;
+    const slab = (d, w, r, ht, bv, steps) => { const a = d/2 - bv, b = w/2 - bv, s = new THREE.Shape(); r = Math.max(.004, r - bv);
+      s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI/2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI/2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI/2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI*1.5);
+      const g = new THREE.ExtrudeGeometry(s, {depth:ht - 2*bv, bevelEnabled:bv > 0, bevelThickness:bv, bevelSize:bv, bevelSegments:5, curveSegments:8, steps}); g.translate(0, 0, bv); g.rotateX(-Math.PI/2); return g; };
+    const g = slab(D, W, CR, HT, BV, 8), p = g.attributes.position, col = new Float32Array(p.count*3), cl = (v, m) => Math.max(-m, Math.min(m, v)), L = new THREE.Vector3(.5, .78, .38).normalize(), n = new THREE.Vector3(), c = new THREE.Color(), dark = new THREE.Color(0xcfc9d2), lite = new THREE.Color(0xffffff), pink = new THREE.Color(tint);
+    for (let k = 0; k < p.count; k++){ const x = p.getX(k), y = p.getY(k), z = p.getZ(k), hx = x - cl(x, D/2 - CR), hz = z - cl(z, W/2 - CR), hl = Math.hypot(hx, hz) || 1, v = Math.max(-1, Math.min(1, y > HT - BV ? (y - HT + BV)/BV : y < BV ? (y - BV)/BV : 0)), f = Math.sqrt(1 - v*v);
+      n.set(hx/hl*f, v, hz/hl*f); const lit = Math.max(0, n.dot(L)); c.copy(dark).lerp(lite, Math.min(1, .22 + .62*lit + .5*Math.pow(lit, 18))); c.lerp(pink, .42*Math.pow(1 - Math.min(1, y/HT), 5)*(1 - Math.max(0, v))); c.convertSRGBToLinear(); col[k*3] = c.r; col[k*3 + 1] = c.g; col[k*3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const body = new THREE.Mesh(g, flat({vertexColors:true})); body.position.y = .016; BX.add(body);
+    BX.add(new THREE.Mesh(slab(D - .012, W - .012, CR - .004, .018, 0, 1), flat({color:new THREE.Color(strip).convertSRGBToLinear()})));
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), flat({transparent:true, depthWrite:false, map:canvasTex(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.shadowColor = q.fillStyle = 'rgb(' + haloRGB + ')'; [34, 34, 20, 10].forEach(b => { q.shadowBlur = b; q.fillRect(128 - 80, 128 - 86, 160, 172); }); })})); halo.rotation.x = -Math.PI/2; halo.position.y = .003; BX.add(halo);
+    const cr = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), flat({map:art, transparent:true, depthWrite:false})); cr.rotation.y = Math.PI/2; cr.position.set(D/2 + .0015, ay, az); BX.add(cr); return {g:BX, halo}; };
   box(.3, .32, .4, RM.white, CB.x, 1.785, CB.z); plane(.17, .16, cutMat(canvasTex(128, 128, (g) => crest(g, 64, 72, 2, '#c99a36'))), CB.x + .155, 1.8, CB.z, Math.PI/2); box(.02, .03, .38, RM.pinkGlow, CB.x + .15, 1.645, CB.z);
   signPlane(.56, .34, [{text:'PRINCESS', size:21, weight:700, color:'#a9762f', track:1}, {text:'COMPANION BOX', size:19, weight:700, color:'#a9762f', track:1}, {text:'Everly Castle edition', size:15, weight:500, color:'#3c2318'}, {text:'Made to order, from $149', size:15, weight:700, color:'#a9762f'}], CB.x + .425, .6, CB.z, Math.PI/2, '#f7e9e2');
 
@@ -5460,6 +5476,23 @@ const TEA = {x:-3, z:1.4};
     box(2.3, .5, .05, RM.white, SC, 3.08, Z - .06); { const m = plane(2.22, .44, flat({map:panelTex([{text:'THE PRINCESSES', size:44, weight:700, color:'#a9762f', track:4}, {text:'Ten to choose from', size:26, weight:500, color:'#3c2318', track:1}], 640, 127, '#fdf3ec')}), SC, 3.08, Z - .03); m.renderOrder = 1; }
     solids.push({x:SC, z:Z, w:SW/2 + .04, d:.24}); }
   rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ - 1.1); rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ + 1.1); rLight(0xffd6e0, .6, 5, -8.4, 3.0, PZ);
+}
+
+// ---------- the Good Company companion box on a cafe table (Dr. O, 2026-12-29: "let people try them on the companion box in the store") ----------
+{
+  const X = 3.3, Z = 1.7, top = .9, cream = matOf(0xf4efe6), wood = new THREE.MeshStandardMaterial({color:0xa9733f, roughness:.55});
+  cyl(.3, .33, .04, M.steel, X, .02, Z); cyl(.045, .045, top - .04, M.steel, X, top/2, Z); cyl(.52, .52, .04, wood, X, top - .02, Z).geometry = new THREE.CylinderGeometry(.52, .52, .04, 56);
+  cyl(.1, .07, .015, cream, X - .3, top + .008, Z + .16); cyl(.055, .04, .08, cream, X - .3, top + .055, Z + .16); cyl(.047, .047, .004, matOf(0x4a2b18), X - .3, top + .09, Z + .16);
+  const art = canvasTex(512, 200, (g, w, h) => { g.clearRect(0, 0, w, h); [['#1fb6d6', 62, 34, 120], ['#2f6f9f', 34, 82, 120], ['#23364f', 6, 130, 120]].forEach(([c, x, y, l]) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + 16, y); g.lineTo(x + l + 16, y); g.lineTo(x + l, y + 34); g.lineTo(x, y + 34); g.fill(); });
+    g.fillStyle = '#5b6572'; g.font = '500 128px Georgia, "Times New Roman", serif'; g.textBaseline = 'middle'; g.fillText('ETL', 222, 104); });
+  const B = window.__compBox(X + .1, top + .002, Z - .03, -Math.PI/2 - .3, {strip:0x7fe9ff, halo:'30,205,240', tint:0xa6eefc, art, w:.17, h:.0664, y:.1, z:.03}); B.g.scale.setScalar(.92);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.6, .45, .6), new THREE.MeshBasicMaterial()); hit.position.set(X + .1, top + .16, Z - .03); hit.visible = false; scene.add(hit); hit.updateMatrixWorld();
+  window.__storyBox = {hit, x:X, z:Z, over:false, playing:false, tick:t => { const s = window.__storyBox; B.halo.scale.setScalar(s.playing ? 1.12 + .1*Math.sin(t*4) : s.over ? 1.2 : 1.03 + .05*Math.sin(t*1.6)); }};
+  // the sign stands behind the table and reads from both sides
+  cyl(.022, .022, 1.4, M.steel, X, .7, Z - .62); cyl(.16, .18, .03, M.steel, X, .015, Z - .62);
+  const lines = [{text:'GOOD COMPANY', size:23, weight:600, color:'#1b7f95', track:3}, {text:'COMPANION BOX', size:33, weight:700, color:'#23364f', track:1}, {text:'Stories to take with you, anywhere', size:18, weight:600, color:'#3c2318'}, {text:'Tap the box to try one', size:20, weight:700, color:'#a9562f'}];
+  box(1.24, .64, .03, M.steel, X, 1.72, Z - .62); signPlane(1.2, .6, lines, X, 1.72, Z - .604, 0, '#fbf6ee'); signPlane(1.2, .6, lines, X, 1.72, Z - .636, Math.PI, '#fbf6ee');
+  solids.push({x:X, z:Z, r:.5}, {x:X, z:Z - .62, r:.2});
 }
 
 // ---------- Merch corner (front right) with the Found Fairies village (Terry's line; stand-in fairies until her art arrives) ----------
@@ -6315,6 +6348,7 @@ const spots = [
   {id:'lumvivo', x:-6.35, z:4.2, r:.62, label:'Look at the Princess LumVivo'},
   {id:'companion', x:-8.2, z:.72, r:.62, label:'Look at the princess companion box'},
   {id:'princess', x:-6.5, z:2.65, r:1.5, label:'Meet the princesses'},
+  {id:'storybox', x:3.3, z:2.5, r:1.25, label:'Try a story on the companion box'},
   {id:'giftshop', x:-6.5, z:1.0, r:.75, label:'Choose a princess to bring home'},
   {id:'fairies', x:6.6, z:3.9, r:1.4, label:'Listen to the Found Fairies'},
   {id:'risingsun', x:7.9, z:-1.4, r:1.4, label:'Meet the Rising Sun Court'},
@@ -6509,6 +6543,7 @@ function openTalk(spot){
     talking = false; talkSpot = null; $('talk').style.display = 'none'; meetDog(spot.id); return; }
   if (spot.id === 'twins' && window.__tea){   // Dr. O, 2026-12-27: the twins talk one at a time, like Fireside with Ted
     talking = false; talkSpot = null; $('talk').style.display = 'none'; window.__tea.open('astri'); return; }
+  if (spot.id === 'storybox'){ talking = false; talkSpot = null; $('talk').style.display = 'none'; storiesOpen(); return; }
   if (RTALK[spot.id]){ dot.style.display = 'none'; RTALK[spot.id](nm, role); return; }
   if (spot.id === 'elle'){
     nm.textContent = 'Elle'; role.textContent = 'Astra-9 Lite · front desk'; dot.style.display = '';
@@ -6635,6 +6670,19 @@ const SALE = {
       ['Already brought to life by Dr. O', ['Christmas Bear: a little bear cub who tells stories about the North Pole', 'Mayan Man: a clay and terra-cotta statue made in 1980, over four feet tall, who teaches a little Spanish', 'Princess: a plush cat, regal and dramatic, who acts as if she runs the house', 'Puppy: a plush Dalmatian, all heart, and Princess\u2019s best friend. Both sold and delivered']],
       ['How it works', ['Tell Dr. O about your treasure: what it is, how big it is and its story', 'Dr. O writes back with a quote', 'Please do not send your treasure until you hear from Dr. O']]]},
 };
+/* ---------- the stories on the companion box. The page belongs to Good Company (story-corner.html). It is made on the click, covers the window, and is taken
+   away again when a visitor goes back, so the sound stops. Nothing plays until a story is tapped. ---------- */
+const STORIES = '/good-company/story-corner.html';
+function storiesOpen(){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); saleShut(); voiceHush(); player.vx = player.vz = 0;
+  const f = document.createElement('iframe'); f.title = 'Stories on the companion box'; f.allow = 'autoplay; camera; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen; screen-wake-lock'; f.src = STORIES; $('storiesSay').textContent = 'Opening the stories...';
+  f.onload = () => { let ok = false; try { ok = !!f.contentDocument.querySelector('[data-go="back"]'); } catch (_) {} if (!ok){ $('storiesSay').textContent = 'The stories could not open just now. Please try again in a moment.'; return; }
+    { const s = f.contentDocument.createElement('style'); s.textContent = '[data-go="box"],.end{display:none!important}'; f.contentDocument.head.appendChild(s); f.contentDocument.getElementById('box').hidden = true; }   // the box can't be ordered yet
+    f.className = 'on'; f.focus(); };
+  $('storiesFrame').replaceChildren(f); $('stories').classList.add('on'); $('act').style.display = 'none'; $('storiesBack').focus(); }
+function storiesShut(){ $('stories').classList.remove('on'); $('storiesFrame').replaceChildren(); window.__storyBox.playing = false; }
+$('storiesBack').onclick = storiesShut;
+addEventListener('message', e => { const f = $('storiesFrame').firstChild; if (!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data || e.data.from !== 'gc-story-corner') return; if (e.data.story) window.__storyBox.playing = e.data.story === 'playing'; if (e.data.go !== 'back' && e.data.go !== 'box') return; storiesShut(); });
+['keydown', 'keyup'].forEach(t => addEventListener(t, e => { if ($('stories').classList.contains('on')){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') storiesShut(); } }, true));
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
 // The princess page leads with the one you clicked. Two bases let two princesses talk to each other (Dr. O, 2026-12-29).
 const EVERLY_HOLDS = {Posy:'garden basket', Nerida:'trident and scroll', Zephyra:'little bird', Neva:'book', Lenora:'star finder', Elowyn:'storybook', Clementine:'copper pan', Piper:'violin and bow', Almasi:'dinosaur skull and brush', Bex:'wrench'};
@@ -6967,6 +7015,14 @@ addEventListener('mousemove', e => {
   cv.addEventListener('contextmenu', e => { if (!busy() && (locked() ? at(innerWidth/2, innerHeight/2) : at(e.clientX, e.clientY)) >= 0) e.preventDefault(); });
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || busy() || performance.now() - last < 60) return; last = performance.now(); const i = locked() ? at(innerWidth/2, innerHeight/2) : e.target === cv ? at(e.clientX, e.clientY) : -1;
     if (i !== over){ over = i; window.__ladyOver(i < 100 ? i : -1); window.__shopOver(i >= 100 ? i - 100 : -1); cv.style.cursor = i >= 0 ? 'pointer' : ''; } }); }
+
+// Dr. O, 2026-12-29: click or tap the Good Company companion box and its story library opens
+{ let d = null, last = 0; const S = window.__storyBox, ray = new THREE.Raycaster(), v = new THREE.Vector2(), locked = () => document.pointerLockElement === cv;
+  const on = (x, y) => { if (locked()){ x = innerWidth/2; y = innerHeight/2; } v.set(x/innerWidth*2 - 1, -(y/innerHeight)*2 + 1); ray.setFromCamera(v, camera); const h = ray.intersectObject(S.hit)[0]; return !!h && h.distance < 12; };
+  const busy = () => !started || seated || talking || cine || player.floor === 'up' || player.x > 9.5 || Math.hypot(player.x - S.x, player.z - S.z) > 12 || $('sale').classList.contains('on') || $('stories').classList.contains('on') || ($('teaFilm') || {style:{}}).style.display === 'flex';
+  cv.addEventListener('pointerdown', e => { d = {x:e.clientX, y:e.clientY, t:e.timeStamp}; });
+  cv.addEventListener('pointerup', e => { const a = d; d = null; if (!a || e.button || busy() || (!locked() && Math.hypot(e.clientX - a.x, e.clientY - a.y) > 10) || e.timeStamp - a.t > 600) return; if (on(a.x, a.y)) storiesOpen(); });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || performance.now() - last < 60) return; last = performance.now(); const o = !busy() && (locked() || e.target === cv) && on(e.clientX, e.clientY); if (o !== S.over){ S.over = o; cv.style.cursor = o ? 'pointer' : ''; } }); }
 
 // feeding the dogs: the mouse or a finger carries a sample to a bowl (see feedGive)
 cv.addEventListener('pointerdown', e => {
@@ -7655,6 +7711,7 @@ function frame(){
   }
   if (talking && talkSpot && Math.hypot(player.x - talkSpot.x, player.z - talkSpot.z) > talkSpot.r + 2.2) closeTalk();
   if (started && greeted) $('tip').style.opacity = 0;
+  if (window.__storyBox && !reduce) window.__storyBox.tick(t);
 
   // Elle: turn head toward the visitor, glow while she talks
   tmp.set(player.x, 0, player.z);
