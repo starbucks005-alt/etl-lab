@@ -3,6 +3,7 @@
    ANYONE
      GET ?catalog=1                 -> {series:[{id, title, companion, blurb, episodes:[{id, n, title, seconds, bytes, v}]}], more}     only stories that are recorded in full
      GET ?sample=series/episode     -> the first half minute, as an mp3
+     GET ?play=series/episode       -> the whole story, only for the ones named in stories.json "store_full" (the 3D store's try-it page, story-corner.html); a million bytes at a time, as a browser asks
    A BUYER, with the box code from the card in the box (7k2m9q4x-h4t9wp: the end of the box's ID, then six secret letters)
      POST {action:'open', code}                                     -> what is picked, what is on the box, when the box last checked in
      POST {action:'save', code, picks:[ids], follow:[series], zone, now:true|false}     now: do not wait for tonight
@@ -95,9 +96,10 @@ async function catalog(st, lib, now) {
       if (!m) { if (left <= 0) { more = true; continue; } left--; m = await prepare(st, id, v); }
       if (!sounds(m)) continue;
       const row = { id, n: e.n, title: e.title, seconds: m.seconds, bytes: m.bytes, v };
+      if ((lib.store_full || []).indexOf(id) >= 0) row.full = true;
       eps.push(row); byId[id] = Object.assign({ sha: m.sha, series: s.title }, row);
     }
-    if (eps.length) series.push({ id: s.id, title: s.title, companion: s.companion || '', blurb: s.blurb || '', episodes: eps });
+    if (eps.length) series.push(Object.assign({ id: s.id, title: s.title, companion: s.companion || '', blurb: s.blurb || '', episodes: eps }, s.room ? { room: s.room } : {}));      // room: the storyteller can stand in the visitor's room (story-room.js)
   }
   return { series, byId, more };
 }
@@ -186,6 +188,18 @@ exports.handler = async (event, deps = {}) => {
         const e = c.byId[id]; if (!e) return json(404, { error: 'no_such_story' });
         const buf = await st.mine.get('clean/' + id + '_v' + e.v, { type: 'arrayBuffer' });
         return sound(clean(buf, SAMPLE_SECONDS).audio, { 'Cache-Control': 'public, max-age=86400' });
+      }
+
+      if (q.play) {
+        const id = String(q.play), c = EP.test(id) ? await catalog(st, lib, now) : { byId: {} };
+        const e = c.byId[id]; if (!e || !e.full) return json(404, { error: 'no_such_story' });
+        const buf = Buffer.from(await st.mine.get('clean/' + id + '_v' + e.v, { type: 'arrayBuffer' }));
+        const h = event.headers || {}, m = /^bytes=(\d*)-(\d*)$/.exec(String(h.range || h.Range || 'bytes=0-').trim());
+        let from = m && m[1] !== '' ? Number(m[1]) : null, to = m && m[2] !== '' ? Number(m[2]) : null;
+        if (from === null && to !== null) { from = buf.length - to; to = null; }                       // bytes=-500 is the last 500
+        from = Math.max(0, from || 0); to = Math.min(to === null ? buf.length - 1 : to, from + CHUNK - 1, buf.length - 1);
+        if (from >= buf.length || from > to) return { statusCode: 416, headers: Object.assign({ 'Content-Range': 'bytes */' + buf.length }, CORS), body: '' };
+        return Object.assign(sound(buf.subarray(from, to + 1), { 'Cache-Control': 'private, no-store', 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + from + '-' + to + '/' + buf.length }), { statusCode: 206 });
       }
 
       if (q.check) {

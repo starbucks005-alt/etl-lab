@@ -1,5 +1,6 @@
 {
  "_note": "The Good Company story library, told as serials (Dr. O, 2026-10-24). Each companion's stories are a series of numbered episodes, about five minutes each, told in the voices of the companions. An episode with file null is not recorded yet and shows as 'Recording soon'. tools/record-pack-stories.js --library good-company/stories.json --out good-company/audio/stories fills in file and minutes as it records. Shelves: Continue listening is built on the listener's own device from what they started; New releases, For bedtime and Family friendly are lists in this file; Most popular needs real listening numbers and stays hidden until there are some (needs_data). Read by good-company/stories.html and by story-library.html in the store.",
+ "store_full": ["cressida-observations/weekend-guests"],
  "series": [
   {
    "id": "reggie-biscuit-mochi",
@@ -183,6 +184,7 @@
   },
   {
    "id": "cressida-observations",
+   "room": { "clip": "video/story-room/cressida_v1.mp4", "glow": true },
    "title": "Cressida: Observations from the Drawing Room",
    "companion": "Cressida",
    "blurb": "Lady Cressida Thornfield has watched her house fill with strangers for over a century. She has notes.",

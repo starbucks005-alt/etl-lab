@@ -39,6 +39,17 @@ const mem = () => { const m = new Map(); return { m, get: async (k, o) => { cons
   const smp = await get({ sample: 'dogs/trash' }); assert.strictEqual(smp.statusCode, 200); assert.ok(clean(Buffer.from(smp.body, 'base64')).seconds < 30.1);
   for (const id of ['alice/saga', 'kit/held', '../x', 'dogs/soon']) assert.strictEqual((await get({ sample: id })).statusCode, 404);
 
+  // the 3D store's try-it page: only the story named in store_full plays whole, a piece at a time
+  lib.store_full = ['dogs/trash', 'kit/held', 'alice/saga'];
+  assert.deepStrictEqual((await get({ catalog: 1 })).j.series[0].episodes.map((e) => !!e.full), [true, false]);
+  for (const id of ['dogs/ferry', 'kit/held', 'alice/saga', 'dogs/soon', '../x']) assert.strictEqual((await get({ play: id })).statusCode, 404, id + ' is not given out whole');
+  const p1 = await get({ play: 'dogs/trash' }), size = Number(p1.headers['Content-Range'].split('/')[1]); assert.strictEqual(p1.statusCode, 206); assert.ok(Buffer.from(p1.body, 'base64').length <= 1000000);
+  let whole = Buffer.alloc(0); while (whole.length < size) { const r = await get({ play: 'dogs/trash' }, { range: 'bytes=' + whole.length + '-' }); assert.ok(r.headers['Content-Range'].startsWith('bytes ' + whole.length + '-')); whole = Buffer.concat([whole, Buffer.from(r.body, 'base64')]); }
+  assert.strictEqual(clean(whole).seconds, c.seconds);
+  const two = await get({ play: 'dogs/trash' }, { range: 'bytes=0-1' }); assert.strictEqual(two.headers['Content-Range'], 'bytes 0-1/' + size);
+  assert.strictEqual((await get({ play: 'dogs/trash' }, { range: 'bytes=' + size + '-' })).statusCode, 416);
+  lib.store_full = []; assert.strictEqual((await get({ play: 'dogs/trash' })).statusCode, 404, 'taken off the list, it stops at once');
+
   // Dr. O makes a box and its code
   const own = { 'x-sun-key': KEY };
   const made = JSON.parse((await unitsFn.handler({ httpMethod: 'POST', headers: own, body: JSON.stringify({ action: 'make', robot: 'box' }) }, Object.assign(deps(), { knows: () => false, now: () => new Date(now) }))).body);
