@@ -15,8 +15,9 @@
      POST {action:'make_code', id}  -> {code}   shown this once; a new one replaces the old
 
    A story is offered when it is recorded, no part of it was left out, and good-company/stories.json does not hold it back ("hold": true, or "from": "2027-01-08" for one that comes out that day).
+   The store can be up to a minute behind what was just saved. So the buyer's choices (box/ID) and the box's own reports (seen/ID) are kept apart: neither can write over the other.
    The recordings themselves (store box_stories) are only ever read. Clean copies, picks and codes are kept in a store of their own (box_library).
-   NOT TRIED on the live site or with a real box. tests/story-box.test.js runs it with stand-ins. */
+   On the live site since 2026-12-29. NOT TRIED with a real box. tests/story-box.test.js runs it with stand-ins. */
 const crypto = require('crypto');
 const sun = require('./_sun.js');
 const units = require('./_robot-units.js');
@@ -44,21 +45,32 @@ const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 async function openStores(event) {
   const { getStore, connectLambda } = require('@netlify/blobs');
   try { if (event) connectLambda(event); } catch (_) {}
-  return { recordings: getStore('box_stories'), mine: getStore('box_library') };
+  return { recordings: getStore('box_stories'), mine: getStore('box_library'), live: true };
 }
 const readJson = async (store, key, or) => { const v = await store.get(key, { type: 'json' }); return v === null || v === undefined ? or : v; };
 
+/* What is known of one recorded version. A version never changes, so once known it is remembered here too, for the minute in which the store may not show it yet. */
+const KNOWN = new Map();
+async function metaOf(st, id, v) {
+  const k = id + '_v' + v;
+  if (st.live && KNOWN.has(k)) return KNOWN.get(k);
+  const m = await readJson(st.mine, 'meta/' + id, null);
+  if (!m || m.v !== v) return null;
+  if (st.live) KNOWN.set(k, m);
+  return m;
+}
 /* The clean copy of one recorded version, made the first time it is wanted. */
 async function prepare(st, id, v) {
   const mk = 'meta/' + id;
-  const m = await readJson(st.mine, mk, null);
-  if (m && m.v === v) return m;
+  const m = await metaOf(st, id, v);
+  if (m) return m;
   const raw = await st.recordings.get('ep-' + blob(id) + '_v' + v, { type: 'arrayBuffer' });
   if (!raw || !raw.byteLength) return { v, missing: true };
   const c = clean(raw);
   const meta = { v, bytes: c.audio.length, seconds: c.seconds, junk: c.junk, rates: c.rates, sha: hash256(c.audio) };
   await st.mine.set('clean/' + id + '_v' + v, c.audio);
   await st.mine.setJSON(mk, meta);
+  if (st.live) KNOWN.set(id + '_v' + v, meta);
   return meta;
 }
 const hash256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -79,8 +91,8 @@ async function catalog(st, lib, now) {
       const id = s.id + '/' + e.id;
       if (!offered(e, id, idx, now)) continue;
       const v = idx.ids[id];
-      let m = await readJson(st.mine, 'meta/' + id, null);
-      if (!m || m.v !== v) { if (left <= 0) { more = true; continue; } left--; m = await prepare(st, id, v); }
+      let m = await metaOf(st, id, v);
+      if (!m) { if (left <= 0) { more = true; continue; } left--; m = await prepare(st, id, v); }
       if (!sounds(m)) continue;
       const row = { id, n: e.n, title: e.title, seconds: m.seconds, bytes: m.bytes, v };
       eps.push(row); byId[id] = Object.assign({ sha: m.sha, series: s.title }, row);
@@ -89,6 +101,16 @@ async function catalog(st, lib, now) {
   }
   return { series, byId, more };
 }
+
+/* Everything about one box: what the buyer chose, and what the box last said. Send now lasts until all of it has arrived, a day at most. */
+const NOW_LASTS = 86400000;
+async function boxRecord(st, id, cat, now) {
+  const [rec, said] = await Promise.all([readJson(st.mine, 'box/' + id, {}), readJson(st.mine, 'seen/' + id, {})]);
+  Object.assign(rec, { have: said.have || {}, seen: said.seen || 0, trouble: said.trouble || '' });
+  rec.now = hurry(rec, cat, now);
+  return rec;
+}
+const hurry = (rec, cat, now) => !!rec.now_at && now - rec.now_at < NOW_LASTS && wanted(rec, cat).some((x) => rec.have[x] !== cat.byId[x].v);
 
 /* What should be on the box now: the picks, and anything new in a series the buyer follows. A story that has gone from the library is let go. */
 function wanted(rec, cat) {
@@ -174,8 +196,8 @@ exports.handler = async (event, deps = {}) => {
           const id = s.id + '/' + e.id, v = idx.ids[id], out = (idx.skipped || {})[id];
           const row = { id, series: s.title, n: e.n, title: e.title, recorded: !!v, held: !!e.hold || !!(e.from && e.from > today(now)), left_out: out ? out.n : 0, left_out_who: out ? out.who : [] };
           if (v) {
-            let m = await readJson(st.mine, 'meta/' + id, null);
-            if (!m || m.v !== v) { if (left > 0) { left--; m = await prepare(st, id, v); } else { more = true; m = null; } }
+            let m = await metaOf(st, id, v);
+            if (!m) { if (left > 0) { left--; m = await prepare(st, id, v); } else { more = true; m = null; } }
             if (m) Object.assign(row, { v, seconds: m.seconds, bytes: m.bytes, whole: sounds(m), junk: m.junk, rate: (m.rates || [])[0] || 0 });
           }
           row.offered = !!(row.whole && offered(e, id, idx, now));
@@ -187,8 +209,8 @@ exports.handler = async (event, deps = {}) => {
       const u = await units.fromRequest(event, { unitStore });
       if (!u) return json(401, { error: 'wrong_robot_key' });
       if (!u.ok) return json(u.code, { error: u.error });
-      const rec = await readJson(st.mine, 'box/' + u.id, {});
       const cat = await catalog(st, lib, now);
+      const rec = await boxRecord(st, u.id, cat, now);
       if (q.list) return text(listText(rec, cat, now));
       if (q.get) {
         const id = String(q.get), e = cat.byId[id];
@@ -220,15 +242,12 @@ exports.handler = async (event, deps = {}) => {
       const u = await units.fromRequest(event, { unitStore });
       if (!u) return json(401, { error: 'wrong_robot_key' });
       if (!u.ok) return json(u.code, { error: u.error });
-      const cat = await catalog(st, lib, now);
-      const rec = await readJson(st.mine, 'box/' + u.id, {});
-      const have = {};
+      const said = {}, have = {};
       (Array.isArray(body.have) ? body.have : []).slice(0, 500).forEach((x) => { const m = /^([a-z0-9-]{1,60}\/[a-z0-9-]{1,60}):(\d{1,4})$/.exec(String(x)); if (m) have[m[1]] = Number(m[2]); });
-      rec.have = have; rec.seen = now;
-      rec.trouble = /^[a-z_]{1,30}$/.test(String(body.trouble || '')) ? String(body.trouble) : '';
-      if (Number(body.free_mb) >= 0) rec.free_mb = Math.round(Number(body.free_mb));
-      if (rec.now && wanted(rec, cat).every((id) => have[id] === cat.byId[id].v)) rec.now = false;      // everything asked for has arrived
-      await st.mine.setJSON('box/' + u.id, rec);
+      said.have = have; said.seen = now;
+      said.trouble = /^[a-z_]{1,30}$/.test(String(body.trouble || '')) ? String(body.trouble) : '';
+      if (Number(body.free_mb) >= 0) said.free_mb = Math.round(Number(body.free_mb));
+      await st.mine.setJSON('seen/' + u.id, said);
       return json(200, { ok: true });
     }
 
@@ -236,16 +255,16 @@ exports.handler = async (event, deps = {}) => {
       const b = await buyer(st, unitStore, body.code, now);
       if (b.error) return json(b.code, { error: b.error });
       const cat = await catalog(st, lib, now);
-      const rec = await readJson(st.mine, 'box/' + b.unit.id, {});
+      const rec = await boxRecord(st, b.unit.id, cat, now);
       if (body.action === 'save') {
         if (cat.more) return json(503, { error: 'library_getting_ready' });
         rec.picks = Array.from(new Set((Array.isArray(body.picks) ? body.picks : []).map(String))).filter((id) => cat.byId[id]);
         rec.follow = {};       // from here on, only what comes out later is added for them
         (Array.isArray(body.follow) ? body.follow : []).forEach((sid) => { const s = cat.series.find((x) => x.id === sid); if (s) rec.follow[sid] = s.episodes.map((e) => e.id); });
         if (goodZone(body.zone)) rec.zone = body.zone;
-        const have = rec.have || {};
-        rec.now = !!body.now && rec.picks.some((id) => have[id] !== cat.byId[id].v);
-        await st.mine.setJSON('box/' + b.unit.id, rec);
+        rec.now_at = body.now ? now : 0;
+        await st.mine.setJSON('box/' + b.unit.id, { picks: rec.picks, follow: rec.follow, zone: rec.zone, now_at: rec.now_at });
+        rec.now = hurry(rec, cat, now);
       }
       return json(200, view(rec, cat, b.unit, now));
     }

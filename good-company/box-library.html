@@ -109,9 +109,11 @@ h1{ font-family:Georgia,serif; font-weight:400; letter-spacing:-.012em; line-hei
   function post(b){ return fetch(API,{ method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(b) }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(WORDS[j.error]||'That didn\'t go through. Please try again.'); return j; }); }, function(){ throw new Error('We couldn\'t reach the library. Check your connection and try again.'); }); }
 
   function take(b){ box=b; picks={}; follow={}; b.picks.forEach(function(i){ picks[i]=true; }); b.follow.forEach(function(i){ follow[i]=true; }); }
+  /* The library can be a minute behind what was just saved, so for two minutes this page goes by what it saved itself. */
+  function justSaved(c,b){ try{ var k=JSON.parse(sessionStorage.getItem('gcBoxSaved')||'null'); if(k&&k.code===c&&Date.now()-k.at<120000){ b.picks=k.picks; b.follow=k.follow; b.now=k.now&&k.picks.some(function(i){ return b.on_box.indexOf(i)<0; }); } }catch(e){} return b; }
   function connect(c,keep){
     var had=keep?keys(picks):[], hadF=keep?keys(follow):[];
-    return post({ action:'open', code:c }).then(function(b){ code=c; codeNote=''; take(b); had.forEach(function(i){ picks[i]=true; }); hadF.forEach(function(i){ follow[i]=true; }); try{ localStorage.setItem('gcBoxCode',c); }catch(e){} draw(); })
+    return post({ action:'open', code:c }).then(function(b){ b=justSaved(c,b); code=c; codeNote=''; take(b); had.forEach(function(i){ picks[i]=true; }); hadF.forEach(function(i){ follow[i]=true; }); try{ localStorage.setItem('gcBoxCode',c); }catch(e){} draw(); })
       .catch(function(e){ codeNote=e.message; draw(); });
   }
   function drawBox(){
@@ -169,6 +171,7 @@ h1{ font-family:Georgia,serif; font-weight:400; letter-spacing:-.012em; line-hei
     $('now').disabled=$('night').disabled=true; var zone=''; try{ zone=Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){}
     var had=box.on_box.length;
     post({ action:'save', code:code, picks:keys(picks), follow:keys(follow), zone:zone, now:now }).then(function(b){
+      try{ sessionStorage.setItem('gcBoxSaved',JSON.stringify({ code:code, at:Date.now(), picks:b.picks, follow:b.follow, now:b.now })); }catch(e){}
       take(b); noteBad=false; var come=b.picks.some(function(i){ return b.on_box.indexOf(i)<0; });
       note=!come?'Saved.':b.now?'On the way. Your box starts within half an hour. Leave it on, near your Wi-Fi.':'All set. They arrive tonight. Leave your box plugged in and on your Wi-Fi.';
     }).catch(function(e){ note=e.message; noteBad=true; }).then(function(){ $('now').disabled=$('night').disabled=false; draw(); });
@@ -180,7 +183,7 @@ h1{ font-family:Georgia,serif; font-weight:400; letter-spacing:-.012em; line-hei
   $('now').addEventListener('click',function(){ send(true); }); $('night').addEventListener('click',function(){ send(false); });
 
   var turns=0;
-  function load(){ return fetch(API+'?catalog=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ series=j.series||[]; if(j.more&&turns++<10) return load(); }); }
+  function load(){ return fetch(API+'?catalog=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ series=j.series||[]; if(j.more&&turns++<10) return new Promise(function(go){ setTimeout(go,turns*400); }).then(load); }); }
   load().then(function(){
     var c=''; if(location.hash.length>10){ c=location.hash.slice(1); history.replaceState(null,'',location.pathname); }       // the code on the card's square goes no further than this page
     if(!c) try{ c=localStorage.getItem('gcBoxCode')||''; }catch(e){}

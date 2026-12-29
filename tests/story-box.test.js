@@ -69,7 +69,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k, o) => { cons
   let got = Buffer.alloc(0); while (got.length < Number(row[3])) { const r = await get({ get: row[1], v: row[2], from: String(got.length) }, rh); assert.strictEqual(r.statusCode, 200); got = Buffer.concat([got, Buffer.from(r.body, 'base64')]); }
   assert.strictEqual(crypto.createHash('sha256').update(got).digest('hex'), row[4]); assert.ok(got.equals(c.audio));
   assert.strictEqual((await get({ get: 'dogs/trash', v: 1 }, rh)).statusCode, 409); assert.strictEqual((await get({ get: 'dogs/ferry', v: 1 }, rh)).statusCode, 404);
+  const chose = mine.m.get('box/' + made.id);
   await post({ action: 'report', have: ['dogs/trash:2', 'bad'], free_mb: 14000 }, rh);
+  assert.strictEqual(mine.m.get('box/' + made.id), chose, 'a report from the box never touches what the buyer chose');
   v = (await post({ action: 'open', code })).j; assert.deepStrictEqual(v.on_box, ['dogs/trash']); assert.strictEqual(v.seen_minutes, 0);
 
   // a new episode comes out in a series they follow: it is added. One they left alone before stays off.
