@@ -151,7 +151,8 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #sale .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#sale h2{font:700 22px Montserrat,Arial,sans-serif;color:var(--gold);margin:0}
 #sale button{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 #sale .tabs,#sale .picks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#sale button[aria-pressed="true"],#sale .send{background:var(--gold);color:#1a1206}
-#sale .ladyBoxes{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}#sale .ladyBoxes img{height:190px;border-radius:6px;scroll-snap-align:start;flex:none}#sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
+#sale .ladyTop{display:flex;gap:18px;align-items:center;padding:14px 16px;margin:4px 0 12px;border-radius:12px;background:linear-gradient(#f9ddd8,#f3c8be);color:#3c2318}#sale .ladyTop h3{margin:0;color:#8f5f1f;font-size:24px}#sale .ladyTop p{margin:6px 0 0;color:#3c2318}#sale .ladyTop .from{font-weight:700}#sale .ladyTop .hello{font-style:italic}#sale .ladyTop.all{overflow-x:auto;align-items:flex-end}#sale .fig{flex:none;display:flex;flex-direction:column;align-items:center}#sale .fig img{height:190px;width:auto;margin-bottom:-9px;position:relative;z-index:1}#sale .fig .base{min-width:104px;padding:12px 8px 5px;text-align:center;font:700 14px Spectral,Georgia,serif;color:#8f6a24;background:linear-gradient(90deg,#dccfc5,#fffdf9 50%,#dccfc5);border-radius:50%/34% 34% 46% 46%;border-top:2px solid #c9a05c;box-shadow:0 5px 12px #ff8fc4}#sale .ladyTop.all .fig img{height:130px}#sale .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}#sale .choices>div{border:2px solid #c9a05c;border-radius:12px;padding:12px 14px}#sale .choices h3{margin:0}#sale .choices ul{margin:6px 0 0}#sale .ladyPair h3{color:#8f5f1f;text-align:center;margin:14px 0 0}#sale .ladyPair{margin:12px 0;padding:14px 12px 6px;border-radius:12px;background:linear-gradient(#f9ddd8,#f3c8be)}#sale .ladyPair .two{display:flex;justify-content:center;gap:34px}#sale .ladyPair .fig img{height:150px}#sale .ladyPair .plan{color:#3c2318;text-align:center;margin:4px 0 6px}
+#sale .price{font:700 24px Montserrat,Arial,sans-serif;margin:4px 0}#sale ul{margin:6px 0 10px;padding-left:20px}#sale li{margin:4px 0}#sale h3{font:700 16px Montserrat,Arial,sans-serif;color:#ffd49a;margin:12px 0 4px}#sale .small{font-size:14px;color:var(--muted);margin:8px 0}
 #sale form{display:flex;flex-direction:column;gap:8px}#sale input,#sale textarea{font:16px Montserrat,Arial,sans-serif;background:rgba(255,255,255,.06);color:#f4ebdd;border:1px solid rgba(240,169,85,.4);border-radius:10px;padding:9px 12px;box-sizing:border-box;width:100%}
 #dogOrder{font:600 15px Montserrat,Arial,sans-serif;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;margin-top:10px}
 #dogWords{font-size:14px;color:var(--muted);margin:0 0 10px}#dogWords summary{cursor:pointer;color:var(--gold)}#dogWords p{margin:6px 0;line-height:1.45}#dogWords[open]{max-height:min(20vh,150px);overflow-y:auto;padding-right:6px}
@@ -165,7 +166,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 #talk .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 #talk .dot{width:12px;height:12px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
 #talk .name{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:20px;color:var(--gold)}
-#talk .role{font-size:13px;color:var(--muted)}
+#talk .role{font-size:13px;color:var(--muted)}#talk #ladyNote{font-size:14px;line-height:1.4;margin:8px 0 10px;color:#d9cbb8}#talk #ladySound{color:var(--gold);margin-right:10px;white-space:nowrap}
 #say{font-size:17px;line-height:1.5;min-height:3em;margin:0 0 12px;color:var(--ink)}
 #opts{display:flex;flex-wrap:wrap;gap:8px}
 #opts button{background:rgba(240,169,85,.12);color:var(--ink);border:1px solid rgba(240,169,85,.45);border-radius:999px;padding:9px 16px;min-height:44px;font-size:15px}
@@ -274,6 +275,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
     <input name="name" maxlength="120" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" maxlength="254" placeholder="Email" aria-label="Email" required>
     <textarea name="notes" rows="2" maxlength="3000" placeholder="Anything we should know?" aria-label="Anything we should know?"></textarea>
     <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px" aria-hidden="true"><button type="submit" class="send"></button><p class="small" id="saleMsg" role="status"></p></form></div></div>
+<button type="button" id="buyTag">Buy</button>
 <div id="feedSay" role="status"><button type="button" id="feedClose" aria-label="Close">&times;</button><b></b><span></span><button type="button" id="feedList">Pick from a list</button></div>
 <button id="act"></button>
 <div id="tip">Walk up to the front desk to meet Elle</div>
@@ -281,6 +283,7 @@ body.seated #seasonBox,body.seated #leave,body.seated #friendBtn,body.seated #fr
 <div id="talk" role="dialog" aria-live="polite">
   <div class="who"><span class="dot"></span><span class="name">Elle</span><span class="role">Astra-9 Lite · front desk</span><button type="button" class="voiceBtn">Voice is on</button></div>
   <p id="say"></p>
+  <p id="ladyNote" hidden><b id="ladySound" hidden>♪ Speaking now</b><span>This voice was made by a computer. A princess on her own does not talk. The talking base is for ages 13 and up.</span></p>
   <div id="opts"></div>
 </div>
 
@@ -5042,7 +5045,7 @@ const TED_CHAIR = {x:HEARTH.x + 1.85, z:HEARTH.z - .2, turn:-.72};   // the empt
   // heights keep Dr. O's proportions: Biscuit tallest (27 in), Reggie 25 1/4, Mochi 15 3/4
   const LOOK = {biscuit:{body:0xC98A3A, flop:true, ear:0xB07430}, reggie:{body:0x1c1612, light:0x9a5a2a, snout:0x9a5a2a, head:0x1c1612}, mochi:{body:0xEDE9E2, head:0x1d1b1a, snout:0xEDE9E2, ear:0x1d1b1a}};
   const SPOT = {biscuit:[-2.35, 1.08, 0xd96f0a, 'BISCUIT'], reggie:[0, 1.01, 0x0d7a35, 'REGGIE'], mochi:[2.35, .63, 0x0f55b8, 'MOCHI']};
-  const K9 = window.__k9 = {dogs:{}, bowls:{}, foods:{}};
+  const K9 = window.__k9 = {dogs:{}, bowls:{}, foods:{}, boxes:{}};
   const MESHY = {biscuit:{turn:-14, neck:[.325, .705, .6, .8], rump:[-.4, .5], minis:[]}, reggie:{turn:-21.7, neck:[.235, .65, .52, .85], rump:[-.4, .5], minis:[]}, mochi:{turn:26.5, neck:[.25, .625, .74, .67], rump:[-.4, .5], minis:[]}};
   const bowlOf = (color, name, parent, x, y, z, k = 1) => {                          // a dog bowl, the name on the front
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g); const m = new THREE.MeshStandardMaterial({color, roughness:.35});
@@ -5101,7 +5104,7 @@ const TED_CHAIR = {x:HEARTH.x + 1.85, z:HEARTH.z - .2, turn:-.72};   // the empt
   Object.keys(BOX_ART).forEach(k => new THREE.TextureLoader().load(BOX_ART[k][0], t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); faceOf[k][0].map = t; faceOf[k][0].needsUpdate = true; }));
   const foodBox = (art, x, y, z, k, parent = scene) => { const [f, side] = faceOf[art], [, w, h] = BOX_ART[art] || [0, .4, .5]; const m = new THREE.Mesh(new THREE.BoxGeometry(.18*k, h*k, w*k), [f, side, side, side, side, side]); m.position.set(x, y + h*k/2, z); parent.add(m); return m; };
   [[1.86, 0, 5], [2.62, 5, 9]].forEach(([y, a, b]) => { box(.36, .05, 6.4, M.wood, RF.x0 + .2, y, 0); [-2.6, 0, 2.6].forEach(z => box(.3, .16, .05, M.deskBlack, RF.x0 + .18, y - .1, z));
-    const n = b - a, step = 6.2/n; for (let i = a; i < b; i++){ const z = 3.1 - step*(i - a + .5); [-.23, .23].forEach((d, k) => foodBox(BOXES[i][1], RF.x0 + .24 + k*.02, y + .025, z + d, 1.05)); } });
+    const n = b - a, step = 6.2/n; for (let i = a; i < b; i++){ const z = 3.1 - step*(i - a + .5); [-.23, .23].forEach((d, k) => { K9.boxes[BOXES[i][1] + ' ' + k] = foodBox(BOXES[i][1], RF.x0 + .24 + k*.02, y + .025, z + d, 1.05); }); } });
 
   // each mini has a little scene, so nobody thinks the dog lifts off (Dr. O, 2026-12-26): Biscuit's fallen leaf, Reggie's worn rug and the package
   // somebody left without a word, Mochi's ball. The top of the base is y = .26; everything here is part of the base.
@@ -5335,7 +5338,7 @@ const TEA = {x:-3, z:1.4};
   // the two steps with their gold plates, exactly as in her picture. Everything a princess stands on is here
   const PR = [['Posy', 'France', 0xf6b3c8], ['Nerida', 'Greece', 0x8fc3e6], ['Zephyra', 'Nepal', 0xe86a5a], ['Neva', 'Norway', 0xc9e3f4], ['Lenora', 'Mongolia', 0x6ab3a0],
               ['Elowyn', 'New Zealand', 0x9ad0b0], ['Clementine', 'America', 0xf2c46a], ['Piper', 'Germany', 0xb79ae0], ['Almasi', 'Kenya', 0xf29a4a], ['Bex', 'Brazil', 0x7ad0a0]];
-  window.__princesses = PR;
+  window.__princesses = PR; const LOVES = ['Plants', 'Sea life', 'Weather', 'Ice and snow', 'Stars', 'Stories', 'Cooking', 'Music', 'Fossils', 'Machines'];
   const F = {x:-7.75, w:4.1, h:.38, d:.86}, B = {x:-8.68, w:3.76, h:1.6, d:1.0}, stepTop = tone(BLUSH, 1.02);
   [F, B].forEach(s => { block(s.d, s.h - .04, s.w, TAN, s.x, (s.h - .04)/2, PZ, scene, stepTop); block(s.d + .05, .05, s.w + .05, BLUSH, s.x + .01, s.h - .025, PZ, scene, stepTop); });
   solids.push({x:(B.x - B.d/2 + F.x + F.d/2)/2, z:PZ, w:(F.x + F.d/2 - B.x + B.d/2)/2, d:F.w/2});
@@ -5344,8 +5347,8 @@ const TEA = {x:-3, z:1.4};
       g.fillStyle = '#a9762f'; g.font = '700 92px Montserrat, Arial, sans-serif'; tracked(g, n.toUpperCase(), W2/2, H2*.36, 3, W2 - 50); g.fillStyle = '#3c2318'; g.font = '500 66px Montserrat, Arial, sans-serif'; g.fillText(c, W2/2, H2*.73, W2 - 50); })}), x + .0125, y, z, Math.PI/2); };
 
   // ---------- a princess on her base ----------
-  // Real sizes: 7 inches tall on the same round base as the desk robots, 12.5 cm across. Here everything is about four times larger.
-  const FIG = .72, BR = FIG*(12.5/2)/17.8, BH = FIG*4/17.8, TALL = {nerida:1.08, lenora:1.09, posy:1, zephyra:1.02, neva:1, elowyn:1, clementine:1, piper:1, almasi:1, bex:1};
+  // Real sizes: 7 inches tall on a round base 4 inches (10.2 cm) across, still a trial size. Here everything is about four times larger.
+  const FIG = .72, BR = FIG*(10.16/2)/17.8, BH = FIG*4/17.8, TALL = {nerida:1.08, lenora:1.09, posy:1, zephyra:1.02, neva:1, elowyn:1, clementine:1, piper:1, almasi:1, bex:1};
   const crest = (g, x, y, s, c) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; g.beginPath(); [[-26, 20], [-26, -4], [-20, -4], [-20, 1], [-14, 1], [-14, -4], [-9, -4], [-9, -14], [0, -30], [9, -14], [9, -4], [14, -4], [14, 1], [20, 1], [20, -4], [26, -4], [26, 20], [5, 20], [5, 8], [-5, 8], [-5, 20]].forEach(([a, b]) => g.lineTo(a, b)); g.fill(); g.restore(); };
   const baseTex = {}, baseSide = n => baseTex[n] = baseTex[n] || canvasTex(2048, 170, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, 0); [[0, '#c8b8ad'], [.3, '#ddd0c6'], [.42, '#fbf6f0'], [.5, '#fffdf9'], [.6, '#f3eae2'], [.72, '#d8cac0'], [1, '#c8b8ad']].forEach(([a, c]) => k.addColorStop(a, c)); g.fillStyle = k; g.fillRect(0, 0, w, h);
     const p = g.createLinearGradient(0, h*.45, 0, h); p.addColorStop(0, 'rgba(255,120,180,0)'); p.addColorStop(1, 'rgba(255,120,180,.55)'); g.fillStyle = p; g.fillRect(0, 0, w, h);
@@ -5367,7 +5370,7 @@ const TEA = {x:-3, z:1.4};
   const LADIES = window.__ladies = PR.map(([n, c], i) => { const back = i >= 5, S = back ? B : F, step = S.w/5, k = back ? i - 5 : i, z = PZ - S.w/2 + step*(k + .5), y = S.h, x = S.x + (back ? .12 : .06);
     plate(S.x + S.d/2 + .012, back ? S.h - .18 : .19, z, back ? .6 : .62, back ? .205 : .235, n, c);   // the back row's signs hang high, so the front row never covers them
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.PI/2; scene.add(g); const L = makeBase(n, g), body = new THREE.Group(); body.position.y = BH + .012; g.add(body);
-    const hit = new THREE.Mesh(new THREE.CylinderGeometry(BR*1.25, BR*1.25, FIG*1.15 + BH, 8), whiteTop); hit.position.set(x, y + (FIG*1.15 + BH)/2, z); hit.visible = false; hit.updateMatrixWorld(true); hit.userData.lady = i; scene.add(hit);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, FIG*1.15 + BH, 8), whiteTop); hit.position.set(x, y + (FIG*1.15 + BH)/2, z); hit.visible = false; hit.updateMatrixWorld(true); hit.userData.lady = i; scene.add(hit);
     return {i, name:n, country:c, g, body, hit, pic:picture(i, FIG*TALL[n.toLowerCase()], body), model:null, ring:L.ring, glow:L.glow, lit:0, turn:0, want:0, hop:0}; });
   // the models: two at a time, once somebody comes near, so the rest of the store does not wait for them. The front row comes first, then the towers, then the back row.
   // Her picture stays until her model is ready, and touching her works the whole time. A slow file does not hold up the others: after 8 seconds the next one starts, and the slow one still takes its place when it lands.
@@ -5388,40 +5391,74 @@ const TEA = {x:-3, z:1.4};
   let talkingLady = -1, overLady = -1; const lead = new THREE.Vector3();
   window.__ladyTouch = i => { const L = LADIES[i]; talkingLady = i; L.hop = reduce ? 0 : 1; if (reduce) return; L.g.getWorldPosition(lead); sparkT = 0; spark.visible = true; for (let k = 0; k < sparkN; k++){ const a = k*2.4; sparkP[k*3] = lead.x + .1; sparkP[k*3 + 1] = lead.y + BH + FIG*(.2 + .6*((k*7) % 10)/10); sparkP[k*3 + 2] = lead.z; sparkV[k] = [Math.abs(Math.cos(a))*.5, .15 + .5*((k*3) % 7)/7, Math.sin(a)*.75]; } };
   window.__ladyDone = () => { talkingLady = -1; };
-  window.__ladyAt = ray => { let best = null; LADIES.forEach(L => { const h = ray.intersectObject(L.hit)[0]; if (h && h.distance < 7 && (!best || h.distance < best.d)) best = {i:L.i, d:h.distance}; }); return best ? best.i : -1; };
+  // Dr. O, 2026-12-29: she can be clicked from across the lobby, not only from close by. From outside the castle the click has to go in through its opening, never through a wall.
+  const LADY_REACH = 12, opening = r => { const o = r.origin, d = r.direction; if (o.x <= P.x1) return o.z > P.z0 && o.z < P.z1; if (d.x >= 0) return false; const z = o.z + d.z*(P.x1 - o.x)/d.x; return z > P.z0 && z < P.z1; };
+  window.__ladyAt = ray => { if (!opening(ray.ray)) return -1; let best = null; LADIES.forEach(L => { const h = ray.intersectObject(L.hit)[0]; if (h && h.distance < LADY_REACH && (!best || h.distance < best.d)) best = {i:L.i, d:h.distance}; }); return best ? best.i : -1; };
   window.__ladyOver = i => { overLady = i; };
-  window.__ladyTick = (dt, t) => { const d = Math.hypot(player.x + 7.7, player.z - PZ); if (player.floor === 'up' || d > 13) return; if (d < 9) askModels();
+  window.__ladyTick = (dt, t) => { const d = Math.hypot(player.x + 7.7, player.z - PZ); if (player.floor === 'up' || d > 13) return; window.__shopTick(dt); if (d < 9) askModels();
     LADIES.forEach(L => { const on = L.i === talkingLady, o = on || L.i === overLady ? 1 : 0; L.lit += (o - L.lit)*Math.min(1, dt*8); const pulse = on && !reduce ? .12*Math.sin(t*7) : 0; L.ring.color.setRGB(1, .28 + .42*L.lit + pulse, .55 + .3*L.lit); L.glow.opacity = .5 + .5*L.lit + pulse;
       const a = Math.atan2(player.x - L.g.position.x, player.z - L.g.position.z) - Math.PI/2; L.want = on ? Math.max(-.9, Math.min(.9, a)) : Math.max(-.7, Math.min(.7, a))*.8 + (reduce ? 0 : .07*Math.sin(t*.5 + L.i)); L.turn += (L.want - L.turn)*Math.min(1, dt*3); L.body.rotation.y = L.turn;
       L.hop = Math.max(0, L.hop - dt*1.8); L.body.position.y = BH + .012 + Math.sin(L.hop*Math.PI)*.045; });
     if (sparkT < 1.2){ sparkT += dt; for (let k = 0; k < sparkN; k++){ const v = sparkV[k]; sparkP[k*3] += v[0]*dt; sparkP[k*3 + 1] += v[1]*dt; sparkP[k*3 + 2] += v[2]*dt; v[1] -= .5*dt; } sparkG.attributes.position.needsUpdate = true; sparkM.opacity = Math.max(0, 1 - sparkT/1.2); if (sparkT >= 1.2) spark.visible = false; } };
 
-  // a lit castle on a stand at each side. The one on the right is the Princess LumVivo
-  const LV = {x:-9.25, z:P.z0 + .5}, LC = {x:-9.25, z:P.z1 - .5}, HL = new THREE.Group(); HL.position.set(LV.x, 1.64, LV.z); scene.add(HL); window.__holo = HL;
+  // a lit castle in the far left corner, as in her picture. In the far right corner, the princess companion box by itself
+  const LC = {x:-9.25, z:P.z1 - .5}, CB = {x:-9.25, z:P.z0 + .5};
   const litM = flat({color:0xfffaf4}), litP = flat({color:0xffd9e6}), haloM = new THREE.SpriteMaterial({map:canvasTex(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 4, 64, 64, 64); k.addColorStop(0, 'rgba(255,236,226,.95)'); k.addColorStop(1, 'rgba(255,190,190,0)'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }), transparent:true, depthWrite:false, opacity:.75, toneMapped:false});
   const litCastle = parent => { box(.3, .1, .12, litM, 0, .05, 0, parent); [[-.12, .15], [0, .24], [.12, .15]].forEach(([x, h]) => { box(.065, h, .065, litM, x, h/2 + .02, 0, parent); const c = new THREE.Mesh(new THREE.ConeGeometry(.052, .09, 20), litM); c.position.set(x, h + .065, 0); parent.add(c); }); box(.04, .07, .125, litP, 0, .04, 0, parent); };
-  [LV, LC].forEach(({x, z}, i) => { block(.84, .86, .84, TAN, x, .43, z); tube(.36, .38, .24, round('#a98a6c', '#cbab8a', '#e8cfb2'), x, .98, z); tube(.31, .32, .52, round('#a98a6c', '#cfb090', '#ecd4b9'), x, 1.36, z);
+  [CB, LC].forEach(({x, z}, i) => { block(.84, .86, .84, TAN, x, .43, z); tube(.36, .38, .24, round('#a98a6c', '#cbab8a', '#e8cfb2'), x, .98, z); tube(.31, .32, .52, round('#a98a6c', '#cfb090', '#ecd4b9'), x, 1.36, z);
     [[.365, 1.1], [.315, 1.62]].forEach(([r, y]) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 48), tone(0xead2b8, 1)); c.rotation.x = -Math.PI/2; c.position.set(x, y + .002, z); scene.add(c); });
-    if (i){ const g = new THREE.Group(); g.position.set(x, 1.63, z); g.rotation.y = Math.PI/2; scene.add(g); litCastle(g); } else litCastle(HL); const s = new THREE.Sprite(haloM); s.position.set(x, 1.74, z); s.scale.set(.85, .85, 1); scene.add(s); solids.push({x, z, w:.44, d:.44}); });
-  signPlane(.66, .42, [{text:'PRINCESS LUMVIVO', size:21, weight:700, color:'#a9762f', track:2}, {text:'On display. Buy one,', size:17, weight:500, color:'#3c2318'}, {text:'then download the', size:17, weight:500, color:'#3c2318'}, {text:'holograms you choose.', size:17, weight:500, color:'#3c2318'}], LV.x + .425, .5, LV.z, Math.PI/2, '#f7e9e2');
+    if (i){ const g = new THREE.Group(); g.position.set(x, 1.63, z); g.rotation.y = Math.PI/2; scene.add(g); litCastle(g); const s = new THREE.Sprite(haloM); s.position.set(x, 1.74, z); s.scale.set(.85, .85, 1); scene.add(s); } solids.push({x, z, w:.44, d:.44}); });
+  box(.3, .32, .4, RM.white, CB.x, 1.785, CB.z); plane(.17, .16, cutMat(canvasTex(128, 128, (g) => crest(g, 64, 72, 2, '#c99a36'))), CB.x + .155, 1.8, CB.z, Math.PI/2); box(.02, .03, .38, RM.pinkGlow, CB.x + .15, 1.645, CB.z);
+  signPlane(.56, .34, [{text:'PRINCESS', size:21, weight:700, color:'#a9762f', track:1}, {text:'COMPANION BOX', size:19, weight:700, color:'#a9762f', track:1}, {text:'Everly Castle edition', size:15, weight:500, color:'#3c2318'}, {text:'Made to order, from $149', size:15, weight:700, color:'#a9762f'}], CB.x + .425, .6, CB.z, Math.PI/2, '#f7e9e2');
 
-  // on the left wall: what children do here, and the companion box on its little stand
-  { const wall = (w, h, lines, x, y) => { box(w + .08, h + .08, .03, goldFlat, x, y, P.z1 - .02); const m = signPlane(w, h, lines, x, y, P.z1 - .037, Math.PI, '#fdf3ec'); m.material.toneMapped = false; };
-    wall(1.5, 1.15, [{text:'MEET THE PRINCESSES', size:27, weight:700, color:'#a9762f', track:1}, {text:'Touch one and she talks', size:22, weight:700, color:'#c2557a'}, {text:' ', size:7}, {text:'Geography', size:21, weight:500, color:'#3c2318'}, {text:'Languages', size:21, weight:500, color:'#3c2318'}, {text:'Historical characters', size:21, weight:500, color:'#3c2318'}], -7.35, 2.0); }
-  const CB = {x:-6.75, z:P.z1 - .42};
-  block(.5, .9, .5, TAN, CB.x, .45, CB.z); box(.3, .32, .4, RM.white, CB.x, 1.06, CB.z);
-  plane(.17, .16, cutMat(canvasTex(128, 128, (g) => crest(g, 64, 72, 2, '#c99a36'))), CB.x + .155, 1.07, CB.z, Math.PI/2); box(.02, .03, .38, RM.pinkGlow, CB.x + .15, .92, CB.z);
-  signPlane(.46, .34, [{text:'PRINCESS', size:18, weight:700, color:'#a9762f', track:1}, {text:'COMPANION', size:18, weight:700, color:'#a9762f', track:1}, {text:'Everly Castle', size:14, weight:500, color:'#3c2318'}, {text:'edition', size:14, weight:500, color:'#3c2318'}], CB.x + .255, .62, CB.z, Math.PI/2, '#f7e9e2');
-  solids.push({x:CB.x, z:CB.z, w:.27, d:.27});
+  // the words that sell them, high on the left wall. No promise yet of live conversation: Dr. O is still deciding that
+  { const w = 2.3, h = 1.5, x = -7.7, y = 2.92; box(w + .08, h + .08, .03, goldFlat, x, y, P.z1 - .02);
+    plane(w, h, flat({map:canvasTex(1150, 750, (g, W2, H2) => { g.fillStyle = '#fdf3ec'; g.fillRect(0, 0, W2, H2); g.strokeStyle = '#d9b06a'; g.lineWidth = 4; g.strokeRect(20, 20, W2 - 40, H2 - 40); g.textAlign = 'center'; g.textBaseline = 'middle';
+      [['TEN PRINCESSES', 82, 700, '#a9762f', 118, 3], ['TEN REAL SUBJECTS', 82, 700, '#a9762f', 212, 3], ['Meet your next favorite teacher', 47, 700, '#c2557a', 302, 0], ['Talking base: ages 13 and up', 42, 700, '#3c2318', 366, 0], ['Touch one and she talks to you. Every princess', 40, 500, '#3c2318', 446, 0], ['comes from a real country and teaches', 40, 500, '#3c2318', 498, 0], ['what she loves, from fossils to music.', 40, 500, '#3c2318', 550, 0], ['A teacher, a storyteller and a companion', 42, 700, '#3c2318', 624, 0], ['Designed and made by Dr. O in Dayton, Ohio', 34, 500, '#7a5a48', 684, 0]]
+        .forEach(([t, z, k, c, yy, tr]) => { g.font = k + ' ' + z + 'px Montserrat, Arial, sans-serif'; g.fillStyle = c; tracked(g, t, W2/2, yy, tr, W2 - 90); }); })}), x, y, P.z1 - .037, Math.PI); }
 
-  // the gift shop on the right wall: every princess in her box
-  { const X0 = -8.55, X1 = -6.15, Z = P.z0 + .2, SW = X1 - X0, SC = (X0 + X1)/2, lv = [.12, .68, 1.24, 1.8];
-    block(SW, 2.5, .03, 0xf6d3cf, SC, 1.25, Z - .17); [X0, X1].forEach(x => { block(.06, 2.5, .36, CREAM, x, 1.25, Z); box(.07, 2.5, .02, goldFlat, x, 1.25, Z + .185); });
-    lv.concat([2.4]).forEach(y => { block(SW, .035, .36, CREAM, SC, y, Z); box(SW, .035, .012, goldFlat, SC, y, Z + .185); }); block(SW, .1, .36, CREAM, SC, .05, Z);
-    const side = tone(0x16213f, 1), topM = tone(0x23315a, 1), boxM = PR.map(([n]) => flat({map:webp('/store-3d/img/princess/' + n.toLowerCase() + '-box_v1.webp')}));
-    lv.forEach((y, L) => { for (let k = 0; k < 7; k++){ const i = (k + L*7) % 10, b = new THREE.Mesh(new THREE.BoxGeometry(.295, .454, .22), [side, side, topM, side, boxM[i], side]); b.position.set(X0 + .2 + k*.333, y + .0175 + .227, Z + .04); scene.add(b); } });
-    box(2.3, .5, .05, RM.white, SC, 2.72, Z - .06); { const m = plane(2.22, .44, flat({map:panelTex([{text:'GIFT SHOP', size:46, weight:700, color:'#a9762f', track:5}, {text:'Collect your princess', size:26, weight:500, color:'#3c2318', track:1}], 640, 127, '#fdf3ec')}), SC, 2.72, Z - .03); m.renderOrder = 1; }
-    solids.push({x:SC, z:Z, w:SW/2 + .04, d:.2}); }
+  // the Princess LumVivo, alone on her own stand: a white castle with a dark stage, and one princess at a time as a hologram.
+  // Slow and quiet: she drifts a little, then another takes her place. With reduced motion on, she is still.
+  const LV = {x:-6.72, z:P.z1 - .62}, HL = new THREE.Group(); HL.position.set(LV.x, 0, LV.z); HL.rotation.y = Math.PI*.70; scene.add(HL);
+  { block(.86, .06, .66, BLUSH, 0, .03, 0, HL); block(.74, .72, .54, TAN, 0, .42, 0, HL); block(.82, .05, .62, BLUSH, 0, .805, 0, HL);
+    const Y = .83, H = .98, WD = .74, white = round('#cbbfb6', '#efe7e0', '#ffffff'), wT = tone(0xfbf6f0, 1), black = flat({color:0x030306});
+    const face = canvasTex(740, 980, (g, w, h) => { g.fillStyle = '#f6f0ea'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,120,100,.28)'; g.lineWidth = 3; for (let r = 0; r < 14; r++){ const y = r*70; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); for (let c = 0; c < 6; c++){ const x = c*140 + (r % 2)*70; g.moveTo(x, y); g.lineTo(x, y + 70); } g.stroke(); }
+      g.fillStyle = '#fbf6f0'; g.fillRect(80, 22, w - 160, 96); g.fillRect(0, 832, w, 148); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 66px Spectral, Georgia, serif'; g.fillStyle = '#b58a34'; g.fillText('Everly Castle', w/2, 72);
+      const arch = k => { g.beginPath(); g.moveTo(110 - k, 812 + k); g.lineTo(110 - k, 400); g.arc(w/2, 400, w/2 - 110 + k, Math.PI, 0); g.lineTo(w - 110 + k, 812 + k); g.closePath(); }; g.fillStyle = '#c99a36'; arch(12); g.fill(); g.globalCompositeOperation = 'destination-out'; arch(0); g.fill(); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#c99a36'; g.fillRect(0, 830, w, 6); g.fillRect(0, 966, w, 6); ['#ffffff', '#ffe08a', '#a8f0b4', '#a9d4ff', '#ffb3b3'].forEach((c, i) => { const x = w/2 + (i - 2)*84; g.fillStyle = '#d8ccc2'; g.beginPath(); g.arc(x, 902, 31, 0, 7); g.fill(); g.strokeStyle = c; g.lineWidth = 9; g.beginPath(); g.arc(x, 902, 23, 0, 7); g.stroke(); g.fillStyle = '#26211f'; g.beginPath(); g.arc(x, 902, 17, 0, 7); g.fill(); }); });
+    box(.02, H, .42, wT, -WD/2, Y + H/2, -.02, HL); box(.02, H, .42, wT, WD/2, Y + H/2, -.02, HL); box(WD, .02, .42, wT, 0, Y + H, -.02, HL); box(WD - .03, H - .02, .01, black, 0, Y + H/2, -.2, HL);
+    [-1, 1].forEach(s => box(.006, H - .02, .37, black, s*(WD/2 - .014), Y + H/2, -.01, HL)); box(WD - .03, .005, .37, black, 0, Y + .16, -.01, HL);
+    plane(WD, H, flat({map:face, alphaTest:.5}), 0, Y + H/2, .195, 0, HL);
+    [-1, 1].forEach(s => { const x = s*(WD/2 + .03), z = .15; tube(.085, .095, H + .02, white, x, Y + H/2 + .01, z, HL, 32); tube(.108, .088, .06, white, x, Y + H + .04, z, HL, 32); tube(.108, .108, .06, white, x, Y + H + .1, z, HL, 32); [.03, .15, H - .03].forEach(y => tube(.099, .099, .009, goldM, x, Y + y, z, HL, 32));
+      for (let k = 0; k < 8; k++){ const a = k*Math.PI/4, b = box(.035, .05, .035, wT, x + Math.cos(a)*.09, Y + H + .15, z + Math.sin(a)*.09, HL); b.rotation.y = -a; } cyl(.005, .005, .24, goldFlat, x, Y + H + .26, z, HL); const f = new THREE.Shape(); f.moveTo(0, .045); f.lineTo(.13, 0); f.lineTo(0, -.045); const e = new THREE.Mesh(new THREE.ShapeGeometry(f), flat({color:0xf3a6b0, side:THREE.DoubleSide})); e.position.set(x, Y + H + .335, z); HL.add(e); });
+    for (let k = 0; k < 7; k++) box(.05, .06, .05, wT, -.24 + k*.08, Y + H + .04, .17, HL); box(.2, .13, .06, wT, 0, Y + H + .1, .165, HL); { const c = new THREE.Mesh(new THREE.CircleGeometry(.048, 32), flat({color:0xf3a6b0})); c.position.set(0, Y + H + .105, .197); HL.add(c); plane(.075, .075, cutMat(canvasTex(128, 128, (g) => crest(g, 64, 70, 2, '#b58a34'))), 0, Y + H + .105, .199, 0, HL); }
+    // the hologram. Her picture floats on the dark stage with a soft glow and her name in light
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(.6, .66), new THREE.MeshBasicMaterial({transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, opacity:.7, map:canvasTex(256, 256, (g) => { const k = g.createRadialGradient(128, 128, 6, 128, 128, 126); k.addColorStop(0, 'rgba(120,190,255,.75)'); k.addColorStop(.55, 'rgba(90,120,255,.22)'); k.addColorStop(1, 'rgba(60,60,200,0)'); g.fillStyle = k; g.fillRect(0, 0, 256, 256); })})); glow.position.set(0, Y + .48, -.13); HL.add(glow);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(.42, .2), glow.material); pool.rotation.x = -Math.PI/2; pool.position.set(0, Y + .166, -.02); HL.add(pool);
+    const names = PR.map(([n]) => canvasTex(512, 96, (g, w, h) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 62px Spectral, Georgia, serif'; g.shadowColor = '#ffcf7a'; g.shadowBlur = 16; g.fillStyle = '#ffe6b0'; g.fillText(n, w/2, h/2); }));
+    const HM = new THREE.MeshBasicMaterial({map:cutTex[8], transparent:true, depthWrite:false, toneMapped:false, side:THREE.DoubleSide}), who = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), HM), NM = new THREE.MeshBasicMaterial({map:names[8], transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}), nm = new THREE.Mesh(new THREE.PlaneGeometry(.34, .064), NM); who.renderOrder = 2; nm.renderOrder = 3; HL.add(who, nm); nm.position.set(0, Y + .705, -.04);
+    const HH = .49, order = [8, 0, 6, 7, 3], size = i => { const im = cutTex[i].image; who.scale.set(im && im.width ? HH*im.width/im.height : HH*.42, HH, 1); }; let at = 0; const put = i => { HM.map = cutTex[i]; NM.map = names[i]; size(i); }; order.forEach(i => cutTex[i].__use.push(() => { if (order[at] === i) size(i); })); put(8); who.position.set(0, Y + .17 + HH/2, -.03);
+    window.__holoTick = t => { const T = 9, k = Math.floor(t/T) % order.length, u = (t % T)/T; if (k !== at){ at = k; put(order[k]); } const o = Math.min(1, u*9, (1 - u)*9); HM.opacity = o*(.95 + .03*Math.sin(t*2.3)); NM.opacity = o; glow.material.opacity = .45 + .25*o; who.position.y = Y + .175 + HH/2 + .006*Math.sin(t*1.3); who.rotation.y = .22*Math.sin(t*.6); };
+    const m = signPlane(.66, .4, [{text:'PRINCESS LUMVIVO', size:21, weight:700, color:'#a9762f', track:2}, {text:'The princesses as holograms.', size:16, weight:500, color:'#3c2318'}, {text:'On display. Choose yours', size:16, weight:500, color:'#3c2318'}, {text:'and download them.', size:16, weight:500, color:'#3c2318'}], 0, .44, .275, 0, '#f7e9e2'); HL.add(m);
+    solids.push({x:LV.x, z:LV.z, w:.42, d:.4}); }
+
+  // the merch shelf on the right wall: the ten figurines and nothing else (Dr. O, 2026-12-27). Click or tap one to buy her.
+  // Here they stand on small plain stands, the way one is sold on her own. The talking bases are on the two steps.
+  { const X0 = -8.6, X1 = -6.12, Z = P.z0 + .22, SW = X1 - X0, SC = (X0 + X1)/2, D = .42, rows = [.78, 1.78], TOP = 2.78, SF = 1, step = (SW - .1)/5;
+    block(SW, TOP, .03, 0xf9ddd8, SC, TOP/2, Z - .2); [X0, X1].forEach(x => { block(.06, TOP, D, CREAM, x, TOP/2, Z); box(.07, TOP, .02, goldFlat, x, TOP/2, Z + D/2); });
+    rows.concat([TOP]).forEach(y => { block(SW, .04, D, CREAM, SC, y, Z, scene, tone(0xfff4ec, 1)); box(SW, .04, .012, goldFlat, SC, y, Z + D/2); });
+    rows.forEach(y => { const m = plane(SW - .06, .93, new THREE.MeshBasicMaterial({transparent:true, depthWrite:false, toneMapped:false, map:canvasTex(16, 256, (g) => { const k = g.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, 'rgba(255,250,230,.95)'); k.addColorStop(.5, 'rgba(255,240,225,.25)'); k.addColorStop(1, 'rgba(230,150,160,.3)'); g.fillStyle = k; g.fillRect(0, 0, 16, 256); })}), SC, y + .49, Z - .18); m.renderOrder = -1; box(SW - .1, .02, .03, litM, SC, y + .965, Z - .1); });
+    // the front below: one plain panel that says what to do
+    block(SW - .06, .76, .03, 0xf6d3cf, SC, .38, Z + D/2 - .05); { const m = plane(1.96, .5, flat({map:canvasTex(980, 250, (g, w, h) => { g.fillStyle = '#fdf3ec'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a05c'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a9762f'; g.font = '700 74px Montserrat, Arial, sans-serif'; g.fillText('Bring one home', w/2, 80); g.fillStyle = '#3c2318'; g.font = '500 44px Montserrat, Arial, sans-serif'; g.fillText((isTouch ? 'Tap' : 'Click') + ' the princess you love', w/2, 158); g.fillStyle = '#7a5a48'; g.font = '600 30px Montserrat, Arial, sans-serif'; g.fillText('$39 each. Talking base, ages 13 and up, sold separately.', w/2, 212); })}), SC, .4, Z + D/2 - .03); }
+    const shop = PR.map(([n, c], i) => { const row = i < 5 ? 1 : 0, x = X0 + .05 + step*((i % 5) + .5), y = rows[row] + .02, g = new THREE.Group(); g.position.set(x, y, Z + .02); scene.add(g); tube(.15, .155, .022, creamR, 0, .012, 0, g); tube(.152, .152, .005, goldM, 0, .024, 0, g);
+      const b = {glow:new THREE.MeshBasicMaterial({map:glowTex2, transparent:true, depthWrite:false, opacity:0, toneMapped:false})}, gl = new THREE.Mesh(new THREE.PlaneGeometry(.52, .4), b.glow); gl.rotation.x = -Math.PI/2; gl.position.y = .006; g.add(gl); const body = new THREE.Group(); body.position.y = .026; g.add(body); picture(i, FIG*SF*TALL[n.toLowerCase()], body);
+      plane(step - .05, .115, flat({map:canvasTex(512, 136, (q, w, h) => { q.fillStyle = '#fdf3ec'; q.fillRect(0, 0, w, h); q.strokeStyle = '#c9a05c'; q.lineWidth = 7; q.strokeRect(4, 4, w - 8, h - 8); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#a9762f'; q.font = '700 62px Montserrat, Arial, sans-serif'; tracked(q, n.toUpperCase(), w/2, 47, 2, w - 50); q.fillStyle = '#3c2318'; q.font = '600 38px Montserrat, Arial, sans-serif'; tracked(q, c + ' \u00b7 ' + LOVES[i], w/2, 102, 0, w - 36); })}), x, rows[row] - .045, Z + D/2 + .012);
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(step, 1.0, D), whiteTop); hit.position.set(x, rows[row] + .42, Z + .03); hit.visible = false; hit.updateMatrixWorld(true); hit.userData.shop = i; scene.add(hit); return {i, g, hit, glow:b.glow, lit:0}; });
+    window.__shopAt = ray => { let best = null; shop.forEach(L => { const h = ray.intersectObject(L.hit)[0]; if (h && h.distance < 7 && (!best || h.distance < best.d)) best = {i:L.i, d:h.distance}; }); return best ? best.i : -1; };
+    let over = -1; window.__shopOver = i => { over = i; };
+    window.__shopTick = dt => shop.forEach(L => { L.lit += ((L.i === over ? 1 : 0) - L.lit)*Math.min(1, dt*8); L.glow.opacity = .9*L.lit; L.g.scale.setScalar(1 + .05*L.lit); });
+    box(2.3, .5, .05, RM.white, SC, 3.08, Z - .06); { const m = plane(2.22, .44, flat({map:panelTex([{text:'THE PRINCESSES', size:44, weight:700, color:'#a9762f', track:4}, {text:'Ten to choose from', size:26, weight:500, color:'#3c2318', track:1}], 640, 127, '#fdf3ec')}), SC, 3.08, Z - .03); m.renderOrder = 1; }
+    solids.push({x:SC, z:Z, w:SW/2 + .04, d:.24}); }
   rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ - 1.1); rLight(0xfff0e4, 1.15, 6.5, -6.7, 2.5, PZ + 1.1); rLight(0xffd6e0, .6, 5, -8.4, 3.0, PZ);
 }
 
@@ -5571,7 +5608,7 @@ const TEA = {x:-3, z:1.4};
   // the court's sign over the window
   signPlane(2.9, .95, [{text:'RISING SUN COURT', size:62, weight:700, color:'#ffd9a0', track:8, glow:14}, {text:'No one greets the morning alone', size:30, weight:500, color:'#f0d6b0'}, {text:'The Rising Sun Light · The Rising Sun Candles', size:24, weight:500, color:'#e8b88a'}], RX - .05, 3.25, ZC, -Math.PI/2);
   // a small card on the table
-  { const card = signPlane(1.6, .8, [{text:'Rising Sun Candles', size:36, weight:700, color:'#3a2a1a'}, {text:'One fairy in each', size:28, weight:500, color:'#5a4030'}, {text:'Coming soon', size:28, weight:600, color:'#b0602a'}], TX - .38, .87, TZ - .24, -Math.PI/2, '#f4ead8');
+  { const card = signPlane(1.6, .8, [{text:'Rising Sun Candles', size:36, weight:700, color:'#3a2a1a'}, {text:'One fairy in each', size:28, weight:500, color:'#5a4030'}, {text:'Made to order', size:28, weight:600, color:'#b0602a'}], TX - .38, .87, TZ - .24, -Math.PI/2, '#f4ead8');
     card.scale.setScalar(.2); card.rotation.order = 'YXZ'; card.rotation.x = -.3; }
   // the sunrise: each light warms from a deep red glow to a bright morning white, then starts over
   const C0 = new THREE.Color(0x3a0c04), C1 = new THREE.Color(0xff3a10), C2 = new THREE.Color(0xff9a40), C3 = new THREE.Color(0xfff2dc), tmp = new THREE.Color();
@@ -6275,10 +6312,10 @@ const spots = [
   {id:'minis', x:18.7, z:-3.75, r:1.15, label:'Look at the mini robot dogs'},
   {id:'k9', x:18.9, z:.9, r:1.1, label:'K9 Command Center'},
   {id:'collar', x:16.8, z:3.9, r:.9, label:'Try the talking collar'},
-  {id:'lumvivo', x:-7.1, z:.72, r:.55, label:'Look at the Princess LumVivo'},
-  {id:'companion', x:-6.2, z:4.55, r:.6, label:'Look at the princess companion'},
+  {id:'lumvivo', x:-6.35, z:4.2, r:.62, label:'Look at the Princess LumVivo'},
+  {id:'companion', x:-8.2, z:.72, r:.62, label:'Look at the princess companion box'},
   {id:'princess', x:-6.5, z:2.65, r:1.5, label:'Meet the princesses'},
-  {id:'giftshop', x:-6.15, z:.95, r:.6, label:'Everly Castle gift shop'},
+  {id:'giftshop', x:-6.5, z:1.0, r:.75, label:'Choose a princess to bring home'},
   {id:'fairies', x:6.6, z:3.9, r:1.4, label:'Listen to the Found Fairies'},
   {id:'risingsun', x:7.9, z:-1.4, r:1.4, label:'Meet the Rising Sun Court'},
   {id:'stairs', x:29.6, z:-5.25, r:1.6, label:'Look up the grand staircase'},
@@ -6350,7 +6387,7 @@ const ELLE_SAYS = {
 function elleSay(line, options){ say(ELLE_SAYS[line], options); if (voiceOn){ voiceReady(); voiceSpeak({who:'elle', line, draw:() => {}}); } }
 let typeTimer = null, speaking = 0;
 function say(text, options){
-  voiceHush(); document.querySelector('#talk .voiceBtn').hidden = document.querySelector('#talk .name').textContent !== 'Elle';
+  voiceHush(); $('ladyNote').hidden = true; document.querySelector('#talk .voiceBtn').hidden = document.querySelector('#talk .name').textContent !== 'Elle';
   const p = $('say'); clearInterval(typeTimer);
   $('opts').innerHTML = '';
   if (reduce){ p.textContent = text; showOpts(options); return; }
@@ -6390,7 +6427,7 @@ const RTALK = {
   risingsun: (nm, role) => { nm.textContent = 'Ember'; role.textContent = 'Rising Sun Court';
     say('Good morning, human. Are you ready to bask in my glory? No one greets the morning alone.', [
       ['The Rising Sun Light', () => say('A sunrise that sits on your windowsill. It brightens slowly at your wake time, so you never wake in the dark. I live inside it. I say good morning, read you the news and remind you to take your meds. No installation, so it is safe for rentals. Three sizes on a wood base: 18, 24 and 30 inches. Price to be announced.', [leave])],
-      ['The Rising Sun Candles', () => say('Flameless candles with one fairy in each, and the fairy’s silhouette glows on the outside. Turn the candle on and the fairy wakes up. Turn it off and the fairy goes to sleep. The candles sit together on a base, and you can collect them one at a time. Coming soon. Price to be announced.', [leave])],
+      ['The Rising Sun Candles', () => say('Flameless candles with one fairy in each, and the fairy’s silhouette glows on the outside. Turn the candle on and the fairy wakes up. Turn it off and the fairy goes to sleep. The candles sit together on a base, and you can collect them one at a time. Made to order. Price on request.', [['Ask for the price', () => saleOpen('candles')], leave])],
       leave]); },
   fairies: (nm, role) => { nm.textContent = 'Found Fairies'; role.textContent = 'A village in cages';
     say('Shh… I hear a human.', [
@@ -6408,9 +6445,9 @@ const RTALK = {
       say(`Your dog stops on a walk, or someone pets them. In a ${v.toLowerCase()} voice, the collar says: “${p}”`, [['Try another', () => RTALK.collar(nm, role)], leave])]).concat([leave]));
     say('The owner picks a voice and the phrases. On a walk, when the dog stops or gets petted, the collar says one. Pick a voice.', ['Cheerful', 'Calm', 'Silly'].map(v => [v, () => phrase(v)]).concat([leave])); },
   lumvivo: (nm, role) => { nm.textContent = 'Princess LumVivo'; role.textContent = 'On display';
-    say('The white Princess LumVivo shows Everly Castle holograms. This one is on display. When you buy one, you choose and download the holograms you want.', [leave]); },
+    say('Look inside, and a princess appears in light. The white Princess LumVivo shows Everly Castle holograms, one princess at a time. This one is on display. When you buy one, you choose and download the holograms you want.', [leave]); },
   companion: (nm, role) => { nm.textContent = 'Princess Companion'; role.textContent = 'Everly Castle edition';
-    say('The white Everly Castle companion box, with its small gold castle and pink light strip.', [leave]); },
+    say('The white Everly Castle companion box, with its small gold castle and pink light strip. It is made to order: $149, or $179 with the tablet.', [['Order one', () => saleOpen('companion')], leave]); },
   k9: (nm, role) => { nm.textContent = 'K9 Command Center'; role.textContent = 'Biscuit, Reggie and Mochi';
     say('Feed the dogs, talk with them, or give them a voice command.', [
       ['Feed the dogs', () => { closeTalk(); feedView(); }],
@@ -6424,8 +6461,8 @@ const RTALK = {
     say('The walls going up show Terry’s robots, AI portraits, Echo families and customer stories. Upstairs is Create Your Digital Self: Echo Hall, the Software Tryout Arcade, the Custom Builds Studio and the Collectors Gallery.', [['Walk up', () => goFloor('up', 'stairsTop')], leave]); },
   princess: (nm, role) => { nm.textContent = 'Everly Castle'; role.textContent = 'Ten princesses';
     say('Ten princesses, each from a different country. ' + (isTouch ? 'Tap' : 'Click') + ' one, or pick her name, and she says hello.', window.__princesses.map(([n, c], i) => [n + ' \u00b7 ' + c, () => meetLady(i)]).concat([['Take one home', () => saleOpen('princesses')], leave])); },
-  giftshop: (nm, role) => { nm.textContent = 'Everly Castle gift shop'; role.textContent = 'Collect your princess';
-    say('Every princess comes in her own box, with her castle window on the front.', [['Prices and what is in the box', () => saleOpen('princesses')], ['Meet the princesses', () => RTALK.princess(nm, role)], leave]); },
+  giftshop: (nm, role) => { nm.textContent = 'The princesses'; role.textContent = 'Bring one home';
+    say('Ten princesses, and each one teaches something she loves. ' + (isTouch ? 'Tap' : 'Click') + ' the one you like on the shelf, or pick her name.', window.__princesses.map(([n]) => [n + ' \u00b7 ' + EVERLY[n.toLowerCase()].loves, () => saleOpen('princesses', n)]).concat([['Meet them first', () => RTALK.princess(nm, role)], leave])); },
   figs2: (nm, role) => { nm.textContent = 'Figurines'; role.textContent = '';
     say('Figurines on their bases, ready to take home. These are placeholder shapes for now.', [leave]); },
 };
@@ -6496,7 +6533,8 @@ const tedVid = (() => { try { let v = localStorage.getItem('ah-vid'); if (!v){ v
 let tedStandAt = null;
 function tedLine(text, who){ const p = document.createElement('p'); p.className = who; p.textContent = text; $('tedLog').appendChild(p); $('tedLog').scrollTop = 1e6; return p; }
 /* ---------- the Everly Castle princesses: touch one and she talks (Dr. O, 2026-12-27). The words are always on the screen. The voice is one recording
-   for each princess, /audio/princesses/NAME-store_v1.mp3, made once in her own voice. Until a recording is there, she talks in words only.
+   for each princess, /audio/princesses/NAME-store_v1.mp3 (posy-store_v1.mp3 and so on), made once in the Azure voice Dr. O picked. She never asks
+   store-voice.js for anything. If a recording is missing, she talks in words only. The line that says a computer made the voice stays: Microsoft asks for it.
    To change a line: change it here, record it again, and give the new recording a new number (EVERLY_TAKE). ---------- */
 const EVERLY_TAKE = 1;
 const EVERLY = {
@@ -6518,8 +6556,8 @@ function meetLady(i){
   document.querySelector('#talk .name').textContent = 'Princess ' + n; document.querySelector('#talk .role').textContent = c + ' \u00b7 ' + E.loves;
   window.__ladyTouch(i);
   say(E.says, [['Say it again', () => meetLady(i)], ['Take ' + n + ' home', () => saleOpen('princesses', n)], ['Meet the next princess', () => meetLady((i + 1) % 10)], leave]);
-  document.querySelector('#talk .voiceBtn').hidden = false;
-  if (voiceOn){ voiceReady(); voiceSpeak({who:id, text:E.says, audio:'/audio/princesses/' + id + '-store_v' + EVERLY_TAKE + '.mp3', draw:() => {}}); }
+  document.querySelector('#talk .voiceBtn').hidden = $('ladyNote').hidden = false;
+  const m = {who:id, audio:'/audio/princesses/' + id + '-store_v' + EVERLY_TAKE + '.mp3', draw:() => { $('ladySound').hidden = m.state !== 'playing'; }}; if (voiceOn){ voiceReady(); voiceSpeak(m); }
 }
 function sitWithTed(){
   if (seated) return;
@@ -6565,6 +6603,7 @@ $('tedAsk').onsubmit = async e => {
 };
 /* ---------- what is for sale (Dr. O's prices, 2026-12-26). An order goes by email to Dr. O through rent-request.js, the same way as Buy Ted.
    No payment is taken here. The same prices are in netlify/functions/store-chat.js (FOR_SALE); tests/store_sale_test.js checks they match. ---------- */
+const MINUTES = ['60 free talking minutes every month', 'Extra minutes: 30 for $15, 60 for $25, 100 for $40 or 200 for $79'];
 const SALE = {
   twins: {name:'Astro and Astri, the twins', why:'This is a real robot, and it talks with you. Tell Astri about your day and she answers, in her own voice, with her own ideas. Dr. O builds each one by hand, from the paint to the brain, and yours is made just for you.', price:'$800 each, or both for $1,500', made:1, ask:'Who would you like?', picks:['Astro, $800', 'Astri, $800', 'Both twins, $1,500'], send:'Send my order',
     lists:[['Each twin comes with', ['A talking robot the size of a 3-year-old, champagne with copper accents', 'Their own voice and personality', 'Eyes that light up: blue for Astro, pink for Astri', 'An outfit to wear']],
@@ -6582,33 +6621,43 @@ const SALE = {
       ['Each mini comes with', ['A small talking robot dog: Biscuit about 8\u00bd inches tall, Reggie 8, Mochi about 5\u00be', 'A base with their name on it and a digital pantry built in, with two doors that open, for their food and toys', 'Their own little scene: Biscuit\u2019s fallen leaf, Reggie\u2019s worn rug and the package he does not trust, Mochi\u2019s ball and trash can', 'Their own little bowl, with a food reader hidden under it', 'Mini pretend food in mini boxes', 'Their own toy: a ball for Mochi, a package for Reggie, and a bow for Biscuit that stays on with magnets sealed inside her head and inside the bow. The toys lift off and go in the pantry when not in use']],
       ['They know what you feed them', ['Each mini food has a code. Put it in the bowl, the reader under the bowl reads it, and your dog tells you what they think of it']],
       ['Good to know', ['The dog and the base are one piece. The dog does not come off, because what makes them talk is inside the base']]]},
-  princesses: {name:'Everly Castle princesses', price:'Prices coming soon', soon:1, ask:'Who would you like to bring home?', picks:['Posy', 'Nerida', 'Zephyra', 'Neva', 'Lenora', 'Elowyn', 'Clementine', 'Piper', 'Almasi', 'Bex'], many:1, send:'Tell me when she is ready',
-    lists:[['In every princess box', ['Your princess, about 7 inches tall, printed in color', 'Her own voice, her own hello and her own stories, waiting for a talking base']],
-      ['The talking base', ['One round white base with a soft pink light works for every princess', 'Stand her on it, touch the gold castle and she talks', 'It plugs in with the USB-C cable in the box']],
-      ['Good to know', ['No camera, no microphone and no Wi-Fi. Everything she says is recorded']]]},
-  food: {name:'Pretend food for robot dogs', price:'Sold on its own, too. Prices coming soon', ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Tell me the prices',
-    lists:[['Good to know', ['Two sizes: big dog and mini', 'Each food comes in its own box with a lid that opens', 'Toys and bows: coming later']]]},
+  princesses: {name:'Everly Castle princesses', why:'Every princess is a teacher, a storyteller and a companion. She comes from a real country, and she teaches the thing she loves most. Dr. O designed all ten and makes them in Dayton, Ohio.', price:'Princess, $39. Talking base, $149. Sold separately.', made:1, ask:'Who would you like to bring home?', picks:['Posy', 'Nerida', 'Zephyra', 'Neva', 'Lenora', 'Elowyn', 'Clementine', 'Piper', 'Almasi', 'Bex', 'One talking base', 'Two talking bases'], many:1, send:'Send my order',
+    lists:[['The princess on her own', ['$39', 'In the box: the doll and her accessory, the piece she holds', 'Not in the box: the talking base. She has no voice on her own', 'About 7 inches tall, printed in color, to display or to play with']],
+      ['The talking base', ['$149', 'For ages 13 and up', 'Add a talking base, and you can talk to your princess and she talks back', 'Add a second base, and your princesses can talk to each other. Have a princess party!', 'One base works for every princess', ...MINUTES, 'Buy it with her now, or later', 'The voice that plays from the base is made by a computer']]]},
+  food: {name:'Pretend food for robot dogs', price:'$12 a box', made:1, ask:'What would your dog like?', picks:['Pizza', 'Burger', 'Chicken & waffles', 'Biscuits & gravy', 'Birthday cake', 'Tacos', 'Sunday brunch', 'Sweet potato pie', 'Pumpkin patch', 'Steak', 'Hot dog', 'Dog biscuit'], many:1, send:'Send my food order',
+    lists:[['Good to know', ['Each food comes in its own box with a lid that opens', '$12 is for the big dog size. The mini size does not have a price yet', 'The samples on the counter are for feeding the dogs here', 'Toys and bows: coming later']]]},
+  candles: {name:'The Rising Sun Candles', price:'Price on request', made:1, ask:'What would you like?', picks:['One Rising Sun Candle', 'A set of Rising Sun Candles on a base'], send:'Ask for the price',
+    lists:[['About the candles', ['Flameless candles, with one fairy in each', 'Turn the candle on and the fairy wakes up. Turn it off and the fairy goes to sleep', 'They sit together on a base, and you can collect them one at a time']]]},
+  companion: {name:'Princess Companion Box, Everly Castle edition', price:'$149, or $179 with the tablet', made:1, ask:'Which one would you like?', picks:['Companion Box, $149', 'Companion Box with the tablet, $179'], send:'Send my order',
+    lists:[['About the box', ['White, with a small gold castle and a pink light strip', 'With the tablet or without it', 'For ages 13 and up']], ['Talking with her', MINUTES]]},
   treasures: {name:'Bring Your Treasures to Life', price:'Every treasure is different, so ask for a quote', ask:'What is your treasure?', picks:['A stuffed animal', 'A doll', 'A statue or figure', 'Something else'], many:1, quote:1, send:'Ask for my quote',
     lists:[['Your treasure gets', ['A voice chosen to suit it', 'A personality and a story of its own', 'A small round talking computer', 'It talks when somebody says its name']],
       ['Already brought to life by Dr. O', ['Christmas Bear: a little bear cub who tells stories about the North Pole', 'Mayan Man: a clay and terra-cotta statue made in 1980, over four feet tall, who teaches a little Spanish', 'Princess: a plush cat, regal and dramatic, who acts as if she runs the house', 'Puppy: a plush Dalmatian, all heart, and Princess\u2019s best friend. Both sold and delivered']],
       ['How it works', ['Tell Dr. O about your treasure: what it is, how big it is and its story', 'Dr. O writes back with a quote', 'Please do not send your treasure until you hear from Dr. O']]]},
 };
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
-function saleShow(id){ saleNow = id; saleSent = false; salePick.clear(); const S = SALE[id], el = (t, x) => { const n = document.createElement(t); n.textContent = x; return n; };
+// The princess page leads with the one you clicked. Two bases let two princesses talk to each other (Dr. O, 2026-12-29).
+const EVERLY_HOLDS = {Posy:'garden basket', Nerida:'trident and scroll', Zephyra:'little bird', Neva:'book', Lenora:'star finder', Elowyn:'storybook', Clementine:'copper pan', Piper:'violin and bow', Almasi:'dinosaur skull and brush', Bex:'wrench'};
+function ladyPage(B, who){ const P = window.__princesses, el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }, pic = n => { const f = el('div', 'fig'), im = el('img'); im.src = '/store-3d/img/princess/' + n.toLowerCase() + '_v1.webp'; im.alt = 'Princess ' + n; f.append(im, el('span', 'base', n)); return f; };
+  const p = P.find(([n]) => n === who), top = el('div', 'ladyTop'); if (p){ const E = EVERLY[p[0].toLowerCase()], w = el('div'); w.append(el('h3', '', 'Princess ' + p[0]), el('p', 'from', 'From ' + p[1] + '. She teaches ' + E.loves + '.'), el('p', 'hello', 'On a talking base: \u201c' + E.says + '\u201d')); top.append(pic(p[0]), w); }
+  else { top.classList.add('all'); P.forEach(([n]) => top.appendChild(pic(n))); } B.insertBefore(top, B.firstChild);
+  const a = p ? p[0] : 'Almasi', b = a === 'Bex' ? 'Posy' : 'Bex', pair = el('div', 'ladyPair'), two = el('div', 'two'); two.append(pic(a), pic(b)); pair.append(two, el('h3', '', 'Two bases, two friends talking'), el('p', 'plan', 'With a second base, ' + a + ' and ' + b + ' can talk to you and to each other.')); B.appendChild(pair); }
+function saleShow(id, lady){ saleNow = id; saleSent = false; salePick.clear(); const S = SALE[id], el = (t, x) => { const n = document.createElement(t); n.textContent = x; return n; };
   $('saleName').textContent = S.name; document.querySelectorAll('#sale .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sale === id));
   const B = $('saleBody'); B.innerHTML = ''; if (id === 'twins' && window.TeaParty) TeaParty.films().forEach(f => B.appendChild(f)); if (S.why) B.appendChild(el('p', S.why)); const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
   if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
-  S.lists.forEach(([h, l]) => { B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
-  if (id === 'princesses'){ const g = document.createElement('div'); g.className = 'ladyBoxes'; window.__princesses.forEach(([n]) => { const im = document.createElement('img'); im.src = '/store-3d/img/princess/' + n.toLowerCase() + '-box_v1.webp'; im.alt = n + ' in her box'; im.loading = 'lazy'; g.appendChild(im); }); B.insertBefore(g, B.firstChild); }
-  if (id !== 'twins' && id !== 'treasures' && id !== 'princesses' && id !== 'tea'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
+  const two = id === 'princesses' && B.appendChild(document.createElement('div')); if (two) two.className = 'choices';
+  S.lists.forEach(([h, l]) => { if (two){ const c = document.createElement('div'), u = document.createElement('ul'), q = el('p', l[0]); q.className = 'price'; l.slice(1).forEach(x => u.appendChild(el('li', x))); c.append(el('h3', h), q, u); two.appendChild(c); if (EVERLY_HOLDS[lady]) [...u.children].forEach(x => { if (/^In the box/.test(x.textContent)) x.textContent = 'In the box: the ' + lady + ' doll and her accessory, her ' + EVERLY_HOLDS[lady]; }); return; } B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });
+  if (id === 'princesses'){ ladyPage(B, lady); const m = el('p', 'More things for the princesses to hold are planned.'); m.className = 'small'; B.appendChild(m); }
+  if (id === 'dogs' || id === 'minis' || id === 'food'){ const w = el('p', 'The food is pretend: a decoration, not food and not a toy for real pets.' + (id === 'dogs' ? '' : ' The minis and their food are small pieces, not for children under 3.')); w.className = 'small'; B.appendChild(w); }
   $('saleAsk').textContent = S.ask; const P = $('salePicks'); P.innerHTML = '';
   S.picks.forEach(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', false); P.appendChild(b);
-    b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
+    b.onclick = () => { if (salePick.has(x)) salePick.delete(x); else { if (/ talking bases?$/.test(x)) [...salePick].forEach(y => / talking bases?$/.test(y) && salePick.delete(y)); if (/^(Both|All)/.test(x)) salePick.clear(); else [...salePick].forEach(y => /^(Both|All)/.test(y) && salePick.delete(y)); salePick.add(x); }
       if (!S.many && S.picks.length > 1 && salePick.size === S.picks.length - 1){ salePick.clear(); salePick.add(S.picks[S.picks.length - 1]); }   // picking every one is the same as the set, at the set price
       P.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', salePick.has(k.textContent))); }; });
   const f = $('saleForm'); f.querySelector('.send').textContent = S.send; f.querySelector('.send').disabled = false;
-  $('saleMsg').textContent = S.made ? 'No payment now. Dr. O will write back to you by email.' : 'Dr. O will write to you by email.'; document.querySelector('#sale .card').scrollTop = 0; }
-function saleOpen(id, picks){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id); [].concat(picks || []).forEach(x => { const all = [...$('salePicks').children], b = all.find(k => k.textContent === x) || all.find(k => k.textContent.startsWith(x)); if (b) b.click(); }); $('sale').classList.add('on'); $('saleClose').focus(); }
+  $('saleMsg').textContent = S.made || id === 'food' ? 'No payment now. Dr. O will write back to you by email.' : 'Dr. O will write to you by email.'; document.querySelector('#sale .card').scrollTop = 0; }
+function saleOpen(id, picks){ if (document.pointerLockElement) document.exitPointerLock(); if (talking) closeTalk(); if (document.pointerLockElement) document.exitPointerLock(); voiceHush(); player.vx = player.vz = 0; saleShow(id, [].concat(picks || [])[0]); [].concat(picks || []).forEach(x => { const all = [...$('salePicks').children], b = all.find(k => k.textContent === x) || all.find(k => k.textContent.startsWith(x)); if (b) b.click(); }); $('sale').classList.add('on'); $('saleClose').focus(); }
 function saleShut(){ $('sale').classList.remove('on'); $('saleBody').querySelectorAll('video').forEach(v => v.pause()); }
 $('saleClose').onclick = saleShut; $('dogOrder').onclick = () => saleOpen('dogs');
 { const want = new URLSearchParams(location.search).get('see'); if (want && Object.prototype.hasOwnProperty.call(SALE, want)) setTimeout(() => saleOpen(want), 0); }   // an ad can open the panel, such as /bring-your-treasures-to-life
@@ -6619,7 +6668,7 @@ $('saleForm').onsubmit = async e => { e.preventDefault(); if (saleSent) return; 
   if (!salePick.size){ msg.textContent = 'Please pick at least one first.'; return; }
   btn.disabled = true; msg.textContent = 'Sending...'; let ok = false, why = '';
   try { const r = await fetch('/.netlify/functions/rent-request', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kind:'contact', name:f.elements.name.value, email:f.elements.email.value,
-      interest:((S.made ? 'ORDER: ' : S.soon ? 'Tell me when ready: ' : S.quote ? 'QUOTE, Bring Your Treasures to Life: ' : 'Food prices: ') + [...salePick].join('; ')).slice(0, 200), notes:f.elements.notes.value, website:f.elements.website.value})});
+      interest:((saleNow === 'food' ? 'FOOD ORDER, $12 a box: ' : S.made ? 'ORDER: ' : S.soon ? 'Tell me when ready: ' : S.quote ? 'QUOTE, Bring Your Treasures to Life: ' : '') + [...salePick].join('; ')).slice(0, 200), notes:f.elements.notes.value, website:f.elements.website.value})});
     ok = r.ok; if (!ok) why = (await r.json().catch(() => ({}))).error || ''; } catch (_) {}
   if (ok){ saleSent = true; f.reset(); msg.textContent = 'Sent. Dr. O will write back to you by email.'; }
   else { btn.disabled = false; msg.textContent = why || 'That did not go through. Please write to drterryoroszi@emerging-tech-lab.com.'; } };
@@ -6712,9 +6761,18 @@ const DOG_FOOD = {
 };
 const feed = {held:null, down:null, moved:false, over:null, act:null, timer:0};
 const K9 = window.__k9, feedRay = new THREE.Raycaster(), feedV = new THREE.Vector2(), feedPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.92), feedHit = new THREE.Vector3();
-function feedAim(e){ feedV.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); feedRay.setFromCamera(feedV, camera); feedRay.far = 9; }
-function feedOn(){ return started && !seated && !cine && player.floor !== 'up' && player.x > 13 && player.x < 22 && Math.abs(player.z) < 5.6 && $('dogChat').style.display !== 'block'; }
-function feedPick(set){ let best = null; for (const id in set){ const h = feedRay.intersectObject(set[id], true)[0]; if (h && (!best || h.distance < best.d)) best = {id, d:h.distance}; } return best && best.id; }
+function feedAim(e){ feedV.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); feedRay.setFromCamera(feedV, camera); feedRay.far = 16; }
+function feedOn(){ return started && !seated && !cine && player.floor !== 'up' && player.x > 10 && player.x < 30 && player.z > -10 && player.z < 5.6 && $('dogChat').style.display !== 'block'; }
+const feedStage = new THREE.Box3(new THREE.Vector3(19.2, 0, -5.4), new THREE.Vector3(22.2, 1.9, -.4)), feedWall = new THREE.Vector3();
+function feedPick(set){ let best = null; for (const id in set){ const h = feedRay.intersectObject(set[id], true)[0]; if (h && (!best || h.distance < best.d)) best = {id, d:h.distance}; } if (best && player.x > 19 && feedRay.ray.intersectBox(feedStage, feedWall)) return null; return best && best.id; }
+// Dr. O, 2026-12-29: right click any food, or tap or click a box on the wall, and Buy comes up at the pointer. It opens the order panel with that food picked.
+const FOOD_PICK = {pizza:'Pizza', burger:'Burger', chicken:'Chicken & waffles', waffle:'Chicken & waffles', gravy:'Biscuits & gravy', cake:'Birthday cake', steak:'Steak', hotdog:'Hot dog', dogbiscuit:'Dog biscuit', taco:'Tacos', brunch:'Sunday brunch', pie:'Sweet potato pie', pumpkin:'Pumpkin patch'};
+function feedBox(){ const id = feedPick(K9.boxes); if (!id) return null; const far = feedRay.far; feedRay.far = feedRay.intersectObject(K9.boxes[id])[0].distance; const dog = feedPick(K9.dogs); feedRay.far = far; return dog ? null : id.split(' ')[0]; }   // a dog in front hides the box
+const buyTag = $('buyTag'); function buyHide(){ buyTag.style.display = 'none'; }
+function buyShow(food, x, y){ buyTag.dataset.pick = FOOD_PICK[food]; buyTag.setAttribute('aria-label', 'Buy ' + FOOD_PICK[food]); buyTag.style.display = 'block'; buyTag.style.left = Math.max(8, Math.min(innerWidth - buyTag.offsetWidth - 8, x + 6)) + 'px'; buyTag.style.top = Math.max(8, Math.min(innerHeight - buyTag.offsetHeight - 8, y + 6)) + 'px'; }
+buyTag.onclick = () => { buyHide(); saleOpen('food', buyTag.dataset.pick); };
+buyTag.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', e => { if (e.target !== buyTag) buyHide(); }, true); addEventListener('keydown', buyHide, true); addEventListener('resize', buyHide);
 function feedTell(who, text, m){ const p = $('feedSay'); p.style.display = 'block'; p.querySelector('b').textContent = who; p.querySelector('span').textContent = text; if (m) voiceAgain(m, p); else p.querySelectorAll('.again').forEach(x => x.remove()); }
 function feedDone(){ clearTimeout(feed.timer); $('feedSay').style.display = 'none'; }
 function feedBack(id){ const g = K9.foods[id]; g.position.copy(g.userData.home); g.scale.setScalar(1.15); }
@@ -6733,14 +6791,15 @@ function feedView(){
   talking = false; talkSpot = null; $('talk').style.display = 'none';
   player.x = innerWidth < innerHeight ? 17.6 : 17.0; player.z = 0; player.yaw = Math.PI/2; player.pitch = -.17; player.vx = player.vz = 0; feedHelp();
 }
-function feedHelp(){ clearTimeout(feed.timer); feedTell('Feed the dogs', isTouch ? 'Slide a sample to a bowl with your finger, or tap it and then tap a bowl.' : 'Pick up a sample with the mouse and drop it in a bowl, or click it and then click a bowl.'); feed.timer = setTimeout(feedDone, 14000); }
-function feedMenu(){
+function feedHelp(){ clearTimeout(feed.timer); feedTell('Feed the dogs', isTouch ? 'Tap a bowl to choose from a list, or slide a sample to a bowl with your finger.' : 'Click a bowl to choose from a list, or pick up a sample with the mouse and drop it in a bowl.'); feed.timer = setTimeout(feedDone, 14000); }
+function feedMenu(dog){   // from the button: which food, then who. From a click on a bowl: that dog already
   feedDone(); talking = true; talkSpot = null; $('talk').style.display = 'block'; $('act').style.display = 'none';
-  document.querySelector('#talk .dot').style.display = 'none'; document.querySelector('#talk .name').textContent = 'Feed the dogs'; document.querySelector('#talk .role').textContent = '';
-  say('Which food?', K9.order.map(([id, label]) => [label.charAt(0) + label.slice(1).toLowerCase(), () => say('Who gets it?', ['biscuit', 'reggie', 'mochi'].map(w => [DOGS[w].name, () => { closeTalk(); feedGive(id, w); }]).concat([leave]))]).concat([leave]));
+  document.querySelector('#talk .dot').style.display = 'none'; document.querySelector('#talk .name').textContent = DOGS[dog] ? 'Feed ' + DOGS[dog].name : 'Feed the dogs'; document.querySelector('#talk .role').textContent = '';
+  say(DOGS[dog] ? 'What would ' + DOGS[dog].name + ' like?' : 'Which food?', K9.order.map(([id, label]) => [label.charAt(0) + label.slice(1).toLowerCase(), () => DOGS[dog] ? (closeTalk(), feedGive(id, dog)) : say('Who gets it?', ['biscuit', 'reggie', 'mochi'].map(w => [DOGS[w].name, () => { closeTalk(); feedGive(id, w); }]).concat([leave]))]).concat([leave]));
 }
-$('feedList').onclick = feedMenu; $('feedClose').onclick = () => { voiceHush(); feedDone(); };
+$('feedList').onclick = () => feedMenu(); $('feedClose').onclick = () => { voiceHush(); feedDone(); };
 window.__feedTick = dt => {
+  if (feed.held && !feed.down && !feedOn()) feedDrop();   // walked away with a sample in hand: it goes back, so clicks work everywhere else again
   for (const w in K9.bowls){ const b = K9.bowls[w], k = feed.held && feed.over === w ? 1.45 : 1.25; b.scale.setScalar(b.scale.x + (k - b.scale.x)*Math.min(1, dt*10)); }
   const a = feed.act; if (!a) return; a.t += dt; const u = a.d.userData, x = a.t;
   if (!reduce){ if (u.tail) u.tail.rotation.x = Math.sin(x*(a.dog === 'reggie' ? 22 : a.dog === 'mochi' ? 7 : 14))*.6;
@@ -6900,23 +6959,27 @@ addEventListener('mousemove', e => {
   }); }
 
 // Dr. O, 2026-12-27: touch a princess and she talks. When the mouse is locked for looking around, the middle of the screen is what you touch.
-{ let down = null, over = -1, last = 0; const ray = new THREE.Raycaster(), v = new THREE.Vector2(), at = (x, y) => { v.set(x/innerWidth*2 - 1, -(y/innerHeight)*2 + 1); ray.setFromCamera(v, camera); return window.__ladyAt(ray); };
-  const busy = () => !started || seated || cine || player.floor === 'up' || player.x > -2 || feed.held, locked = () => document.pointerLockElement === cv;
-  cv.addEventListener('pointerdown', e => { down = {x:locked() ? innerWidth/2 : e.clientX, y:locked() ? innerHeight/2 : e.clientY, rx:e.clientX, ry:e.clientY, t:performance.now()}; });
-  cv.addEventListener('pointerup', e => { const d = down; down = null; if (!d || busy() || (!locked() && Math.hypot(e.clientX - d.rx, e.clientY - d.ry) > 10) || performance.now() - d.t > 600) return; const i = at(d.x, d.y); if (i >= 0){ meetLady(i); } });
-  addEventListener('mousemove', e => { if (isTouch || busy() || performance.now() - last < 60) return; last = performance.now(); const i = locked() ? at(innerWidth/2, innerHeight/2) : e.target === cv ? at(e.clientX, e.clientY) : -1;
-    if (i !== over){ over = i; window.__ladyOver(i); cv.style.cursor = i >= 0 ? 'pointer' : ''; } }); }
+// On the merch shelf a click or a tap opens her Buy page. A right click on any princess does the same (Dr. O, 2026-12-27).
+{ let down = null, over = -1, last = 0; const ray = new THREE.Raycaster(), v = new THREE.Vector2(), at = (x, y) => { v.set(x/innerWidth*2 - 1, -(y/innerHeight)*2 + 1); ray.setFromCamera(v, camera); const i = window.__ladyAt(ray); return i >= 0 ? i : window.__shopAt(ray) + (window.__shopAt(ray) < 0 ? 0 : 100); };   // 100 and up: on the shelf
+  const busy = () => !started || seated || cine || player.floor === 'up' || player.x > 5 || feed.held || $('sale').classList.contains('on') || ($('teaFilm') || {style:{}}).style.display === 'flex', locked = () => document.pointerLockElement === cv;
+  cv.addEventListener('pointerdown', e => { down = {x:locked() ? innerWidth/2 : e.clientX, y:locked() ? innerHeight/2 : e.clientY, rx:e.clientX, ry:e.clientY, t:e.timeStamp}; });
+  cv.addEventListener('pointerup', e => { const d = down; down = null; if (!d || busy() || (!locked() && Math.hypot(e.clientX - d.rx, e.clientY - d.ry) > 10) || e.timeStamp - d.t > 600) return; const i = at(d.x, d.y); if (i >= 100 || (i >= 0 && e.button === 2)) saleOpen('princesses', window.__princesses[i % 100][0]); else if (i >= 0 && e.button === 0) meetLady(i); });
+  cv.addEventListener('contextmenu', e => { if (!busy() && (locked() ? at(innerWidth/2, innerHeight/2) : at(e.clientX, e.clientY)) >= 0) e.preventDefault(); });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || busy() || performance.now() - last < 60) return; last = performance.now(); const i = locked() ? at(innerWidth/2, innerHeight/2) : e.target === cv ? at(e.clientX, e.clientY) : -1;
+    if (i !== over){ over = i; window.__ladyOver(i < 100 ? i : -1); window.__shopOver(i >= 100 ? i - 100 : -1); cv.style.cursor = i >= 0 ? 'pointer' : ''; } }); }
 
 // feeding the dogs: the mouse or a finger carries a sample to a bowl (see feedGive)
 cv.addEventListener('pointerdown', e => {
-  feed.down = null; if (!feedOn() || talking || document.pointerLockElement === cv) return; feedAim(e);
-  const bowl = feedPick(K9.bowls), id = feedPick(K9.foods);
+  feed.down = feed.tap = null; if (!feedOn() || talking || document.pointerLockElement === cv) return; feedAim(e);
+  const bowl = feedPick(K9.bowls), id = feedPick(K9.foods), box = !bowl && !id && feedBox();
+  if (e.button === 2 ? id || box : !feed.held && !id && (bowl || box)) feed.tap = {bowl:e.button === 2 ? null : bowl, food:id || box, x:e.clientX, y:e.clientY, t:e.timeStamp};
+  if (e.button === 2) return;
   if (feed.held && bowl && (!id || id === feed.held)){ feedGive(feed.held, bowl); feed.down = {id:null}; return; }
   if (id){ if (feed.held && feed.held !== id) feedDrop(); feed.held = id; feed.down = {id, x:e.clientX, y:e.clientY, p:e.pointerId}; feed.moved = false; K9.foods[id].scale.setScalar(1.45); cv.style.cursor = 'grabbing'; }
   else if (feed.held) feedDrop();
 });
 addEventListener('pointermove', e => {
-  if (!feed.down || !feed.down.id){ if (!isTouch && e.target === cv && feedOn() && !feed.held){ feedAim(e); cv.style.cursor = feedPick(K9.foods) ? 'grab' : ''; } return; }
+  if (!feed.down || !feed.down.id){ if (e.pointerType === 'mouse' && e.target === cv && feedOn() && !feed.held){ feedAim(e); cv.style.cursor = feedPick(K9.foods) ? 'grab' : feedPick(K9.bowls) || feedBox() ? 'pointer' : ''; } return; }
   if (e.pointerId !== feed.down.p) return;
   if (!feed.moved && Math.hypot(e.clientX - feed.down.x, e.clientY - feed.down.y) < 8) return; feed.moved = true; feedAim(e);
   if (!feedRay.ray.intersectPlane(feedPlane, feedHit)) return;
@@ -6929,6 +6992,9 @@ const feedUp = e => { const d = feed.down; feed.down = null; if (!d || !d.id || 
   if (feed.moved){ if (feed.over) feedGive(d.id, feed.over); else feedDrop(); }
   else { feedTell('Feed the dogs', 'Now ' + (isTouch ? 'tap' : 'click') + ' the bowl of the dog who gets it.'); clearTimeout(feed.timer); feed.timer = setTimeout(feedDone, 14000); } };
 addEventListener('pointerup', feedUp); addEventListener('pointercancel', feedUp);
+// a click that stayed in place: a bowl opens the food list for its dog, a food brings up Buy
+cv.addEventListener('pointerup', e => { const d = feed.tap; feed.tap = null; if (!d || !feedOn() || talking || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 900) return; if (d.bowl) feedMenu(d.bowl); else buyShow(d.food, e.clientX, e.clientY); });
+cv.addEventListener('contextmenu', e => { if (!feedOn()) return; feedAim(e); if (feedPick(K9.foods) || feedBox()) e.preventDefault(); });   // no browser menu over the food
 
 /* ---------- input: touch ---------- */
 const joy = {id:null, ox:0, oy:0, x:0, y:0}, look = {id:null, x:0, y:0};
@@ -6995,11 +7061,10 @@ cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', en
   bin(-1.95, KZ, [0xc89a6a, 0xf2c6d6, 0xe9e2d2, 0x9a6a44, 0xbfd8ee]);
   bin(KX + 1.4, KZ + .2, [0x9a6a44, 0xf2c6d6, 0xc89a6a, 0xd8e8c8, 0xe9e2d2]);
   // a low stepped riser of small figurines, steps rising toward the desk, at kid height
-  [[.18, 0], [.34, .25], [.5, .5]].forEach(([h, dz]) => box(1.5, h, .28, matOf(0xf4efe6), KX, h/2, KZ - dz));
+  [[.34, .25], [.5, .5]].forEach(([h, dz]) => box(1.5, h, .28, matOf(0xf4efe6), KX, h/2, KZ - dz));
   solids.push({x:KX, z:KZ - .25, w:.8, d:.42});
   const tierY = [.36, .52, .68], tierZ = [KZ, KZ - .25, KZ - .5];
-  // front step: princesses
-  for (let i = 0; i < 6; i++){ const g = new THREE.Group(); g.position.set(KX - .6 + i*.24, tierY[0] - .17, tierZ[0] + .02); scene.add(g); if (window.__princessFigure) window.__princessFigure(i, g, .45); }
+  // the princesses and their step came off this stand (Dr. O, 2026-12-29): the talking ones are for ages 13 and up
   // middle step: little dogs (Reggie, Biscuit, Mochi colors)
   [[0x2a2422, 0x1a1414], [0xd9b27a, 0xb08850], [0xf4f0ea, 0xd8cfc4], [0x2a2422, 0x1a1414], [0xd9b27a, 0xb08850]].forEach(([c, e], i) => miniDog(c, e, KX - .56 + i*.28, tierY[1] - .17, tierZ[1], -Math.PI/2));
   // top step: mini robots
@@ -7618,7 +7683,7 @@ function frame(){
   window.__feedTick(dt); window.__ladyTick(dt, t);
   if (!window.__greetersOut && player.x > RX + 2){ window.__greetersOut = true; GREETERS.forEach(gr => { gr.glassT = 1; gr.stepT = 1; }); }   // the greeters step out of their tubes when you come in
   {
-    if (!reduce){ window.__fire.intensity = 1.3 + Math.sin(t*9)*.2 + Math.sin(t*23)*.15; window.__flames.forEach((f, i) => f.scale.y = .9 + .15*Math.sin(t*(7 + i*3) + i)); window.__holo.rotation.y += dt*.8; if (window.__fairyTick) window.__fairyTick(t); if (window.__sunTick) window.__sunTick(t); window.__collar.rotation.y += dt*.6; }
+    if (!reduce){ window.__fire.intensity = 1.3 + Math.sin(t*9)*.2 + Math.sin(t*23)*.15; window.__flames.forEach((f, i) => f.scale.y = .9 + .15*Math.sin(t*(7 + i*3) + i)); if (window.__holoTick && player.floor !== 'up' && player.x < 0) window.__holoTick(t); if (window.__fairyTick) window.__fairyTick(t); if (window.__sunTick) window.__sunTick(t); window.__collar.rotation.y += dt*.6; }
     const th = window.__tedHead, td = window.__ted;
     if (th && td){ let a = Math.atan2(player.x - td.position.x, player.z - td.position.z) - td.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); th.rotation.y += (Math.max(-.9, Math.min(.9, a)) - th.rotation.y)*Math.min(1, dt*3); }
   }

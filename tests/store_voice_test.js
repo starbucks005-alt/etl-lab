@@ -61,6 +61,12 @@ const ev = (b, origin) => ({ httpMethod: 'POST', headers: { origin: origin || 'h
   const foods = new Function('return ' + /const DOG_FOOD = (\{.*?\n\});/s.exec(page)[1])();
   assert.deepStrictEqual(foods, require('../netlify/functions/_dog-food-lines.js'), 'what the dogs say is what is shown');
   Object.values(foods).forEach((f) => { assert.deepStrictEqual(Object.keys(f).sort(), ['biscuit', 'mochi', 'reggie']); Object.values(f).forEach((x) => { assert(!/\b(buy|order|purchase|price|store)\b/i.test(x), x); assert(!/[\u2013\u2014]/.test(x), x); }); });
+  // the princesses: one recording each, never the live voice service, and a line that says a computer made her voice
+  const fs = require('fs'), path = require('path'), ladies = Object.keys(new Function('return ' + /const EVERLY = (\{.*?\n\});/s.exec(page)[1])()), take = /const EVERLY_TAKE = (\d+)/.exec(page)[1];
+  assert.strictEqual(ladies.length, 10); const meet = /\nfunction meetLady\(i\)\{.*?\n\}/s.exec(page)[0]; assert(meet.includes("audio:'/audio/princesses/'") && !meet.includes('store-voice') && !/stamp|line:/.test(meet));
+  for (const w of ladies) { assert.strictEqual(_internals.VOICES[w], undefined); assert.strictEqual((await dish(w, 'pizza')).statusCode, 404); }
+  assert(/id="ladyNote".*This voice was made by a computer.*ages 13 and up/.test(page) && /lists:.*?The voice that plays from the base is made by a computer/s.test(page), 'visitors are told that a computer made the voice, in the corner and on the Buy page');
+  const dir = path.join(__dirname, '..', 'audio', 'princesses'); if (fs.existsSync(dir)) ladies.forEach((w) => assert(fs.statSync(path.join(dir, w + '-store_v' + take + '.mp3')).size > 10000, w));
   delete process.env.ELEVENLABS_API_KEY; assert.strictEqual(sign('reggie', 'x'), ''); assert.strictEqual(check('reggie', 'x', 'a'.repeat(64)), false);
   console.log('store voice: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
