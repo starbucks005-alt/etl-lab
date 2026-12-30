@@ -126,6 +126,14 @@ h1 em,h2 em{font-weight:300;color:var(--blue2)}
 }
 </style></head>
 <body>
+<!-- salesPaused: Under construction sign (Dr. O, 2026-12-29). Take it down with netlify/functions/_sales-paused.js. -->
+<style>.work{background:#f2b632;color:#1a1206;font-family:Montserrat,Arial,sans-serif;text-align:center;padding:16px 18px;position:relative;overflow:hidden}
+.work:before,.work:after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(135deg,#1a1206 0 10px,#f2b632 10px 20px)}
+.work:before{top:0}.work:after{bottom:0}
+.work b{display:block;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.work span{display:block;font-size:15px;font-weight:600;margin-top:2px}</style>
+<div class="work" id="salesPaused" role="note"><b>Under construction</b><span>We are not placing staff right now. Come in and look around.</span></div>
+
 <header class="top"><div class="wrap">
   <div style="display:flex;align-items:center;gap:14px;">
     <a class="cat-link" href="https://emerging-tech-lab.com/" style="padding:7px 12px;white-space:nowrap;">&larr; ETL</a>
@@ -442,13 +450,13 @@ function run(){
    </div>
    <div style="margin-top:10px;font-size:13px;color:var(--muted);max-width:560px;">Just need one desk and one specialist, not the whole company? That is <a href="/deskworks" style="color:var(--amber);font-weight:600">Deskworks</a>, $89/mo, not this build.</div>
    <div style="display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap">
-     <a class="cta" id="placebtn" href="javascript:void(0)" onclick="placeTeam()">Place my full team &middot; ${bundled?'$250':'$'+Math.round(full)}/mo &rarr;</a>
+     <span class="cta" id="placebtn" style="opacity:.5;cursor:default">Not open yet</span>
      <a href="hiring-pool.html" style="font-size:13px;color:var(--blue);text-decoration:none;font-weight:600">Or adjust in the full catalog &rarr;</a>
    </div>
    <div class="note">Like any agency, you interview each one, swap anybody, add or drop specialists, and we re-staff as your business grows. Cost updates as you adjust.</div>`;
   document.getElementById('out').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function placeTeam(){const p=window.__place||{};const tier='full';
+function placeTeam(){return; /* salesPaused */ const p=window.__place||{};const tier='full';
   const btn=document.getElementById('placebtn');if(btn){btn.innerHTML='Preparing your paperwork&hellip;';}
   fetch('/.netlify/functions/staffing-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:tier,counts:p.counts||{}})})
     .then(r=>r.json()).then(d=>{if(d&&d.url){location.href=d.url;}else{throw new Error((d&&d.error)||'no_url');}})

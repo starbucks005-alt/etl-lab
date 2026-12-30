@@ -29,6 +29,7 @@ exports.handler = async function (event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: CORS, body: 'POST only' };
 
+  { const sales = require('./_sales-paused.js'); if (sales.PAUSED) return { statusCode: 503, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ error: sales.MESSAGE, paused: true }) }; }
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ error: 'stripe_key_not_configured' }) };

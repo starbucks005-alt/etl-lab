@@ -420,6 +420,14 @@
 </style>
 </head>
 <body style="padding-bottom:76px;">
+<!-- salesPaused: Under construction sign (Dr. O, 2026-12-29). Take it down with netlify/functions/_sales-paused.js. -->
+<style>.work{background:#f2b632;color:#1a1206;font-family:Montserrat,Arial,sans-serif;text-align:center;padding:16px 18px;position:relative;overflow:hidden}
+.work:before,.work:after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(135deg,#1a1206 0 10px,#f2b632 10px 20px)}
+.work:before{top:0}.work:after{bottom:0}
+.work b{display:block;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.work span{display:block;font-size:15px;font-weight:600;margin-top:2px}</style>
+<div class="work" id="salesPaused" role="note"><b>Under construction</b><span>Founder Studio is not open for sign-ups right now. Come in and look around.</span></div>
+
 
 <!-- BUILD BAR (fixed, tracks progress) -->
 <div class="build-bar" id="build-bar">
@@ -436,7 +444,7 @@
     <span>3. Two specialists</span>
   </div>
   <input type="text" class="company-name-input" id="company-name-input" placeholder="Name your company" oninput="onCompanyNameChange()">
-  <button type="button" class="build-bar-cta" id="build-bar-cta" onclick="makeItReal()" disabled>Make this real, $250/mo</button>
+  <button type="button" class="build-bar-cta" id="build-bar-cta" disabled>Not open yet</button>
 </div>
 
 <!-- BRAND TOP -->
@@ -877,11 +885,12 @@
 
     if (cta) {
       var ready = !!(state.personaId && state.sixPackAccepted && state.companyName);
-      cta.disabled = !ready;
+      cta.disabled = true; // salesPaused: was !ready
     }
   }
 
   window.makeItReal = async function(){
+    return; // salesPaused
     var cta = document.getElementById('build-bar-cta');
     if (cta) { cta.disabled = true; cta.textContent = 'Setting up...'; }
     try {
