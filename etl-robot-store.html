@@ -78,7 +78,7 @@ h1,h2,.serif{font-family:Montserrat,Arial,sans-serif;font-weight:700}
 #tedForm button{background:var(--gold);color:#1a1206}
 #tedCta{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
 #tedCta .lbl{color:var(--muted);font-size:14px;flex-basis:100%}
-#tedCta button{flex:1}
+#tedCta button{flex:1}#tedCta .family{flex-basis:100%;margin:0;font-size:15px;line-height:1.45}
 #tedCta button,#tedAsk button{font:600 15px Montserrat,Arial,sans-serif;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
 #tedCta .buy{background:var(--gold);color:#1a1206;border:0}
 #tedCta .rent{background:transparent;color:var(--gold);border:1px solid var(--gold)}
@@ -6688,6 +6688,10 @@ function storiesShut(){ $('stories').classList.remove('on'); $('storiesFrame').r
 $('storiesBack').onclick = storiesShut;
 addEventListener('message', e => { const f = $('storiesFrame').firstChild; if (!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data || e.data.from !== 'gc-story-corner') return; if (e.data.story) window.__storyBox.playing = e.data.story === 'playing'; if (e.data.go !== 'back' && e.data.go !== 'box') return; storiesShut(); });
 ['keydown', 'keyup'].forEach(t => addEventListener(t, e => { if ($('stories').classList.contains('on')){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') storiesShut(); } }, true));
+/* Family friendly, with a grown-up in the room (Dr. O, 2026-12-30). On the Buy page of every robot that talks, and beside Ted. The same in store-chat.js. */
+const FAMILY = {twins:'The twins are', dogs:'The dogs are', minis:'The mini dogs are', treasures:'A treasure that talks is', ted:'Ted is'};
+const familyLine = who => { const p = document.createElement('p'); p.className = 'small family'; p.textContent = 'Family friendly. ' + FAMILY[who] + ' best enjoyed with a grown-up in the room.'; return p; };
+$('tedCta').appendChild(familyLine('ted'));
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
 // The princess page leads with the one you clicked. Two bases let two princesses talk to each other (Dr. O, 2026-12-29).
 const EVERLY_HOLDS = {Posy:'garden basket', Nerida:'trident and scroll', Zephyra:'little bird', Neva:'book', Lenora:'star finder', Elowyn:'storybook', Clementine:'copper pan', Piper:'violin and bow', Almasi:'dinosaur skull and brush', Bex:'wrench'};
@@ -6715,6 +6719,7 @@ function saleShow(id, lady){ saleNow = id; saleSent = false; salePick.clear(); c
   $('saleName').textContent = S.name; document.querySelectorAll('#sale .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sale === id));
   const B = $('saleBody'); B.innerHTML = ''; if (id === 'twins' && window.TeaParty) TeaParty.films().forEach(f => B.appendChild(f)); if (S.pic){ const im = el('img', ''); im.className = 'shot'; im.src = '/store-3d/img/' + S.pic[0]; im.alt = S.pic[1]; B.appendChild(im); } if (S.lead){ const l = el('p', S.lead); l.className = 'lead'; B.appendChild(l); } if (S.why) B.appendChild(el('p', S.why)); const pr = el('p', S.price); pr.className = 'price'; B.appendChild(pr);
   if (S.made || S.soon){ const m = el('p', S.made ? 'Made to order. We start work once the order is placed. You can expect it to take 2 to 4 weeks before shipping.' : 'Coming soon.'); m.className = 'small'; B.appendChild(m); }
+  if (FAMILY[id]) B.appendChild(familyLine(id));
   (S.words || []).forEach(([t, ...ps]) => { B.appendChild(el('h3', t)); ps.forEach(x => { const p = el('p', x); p.className = 'say'; B.appendChild(p); }); });
   const two = id === 'princesses' && B.appendChild(document.createElement('div')); if (two) two.className = 'choices';
   S.lists.forEach(([h, l]) => { if (two){ const c = document.createElement('div'), u = document.createElement('ul'), q = el('p', l[0]); q.className = 'price'; l.slice(1).forEach(x => u.appendChild(el('li', x))); c.append(el('h3', h), q, u); two.appendChild(c); if (EVERLY_HOLDS[lady]) [...u.children].forEach(x => { if (/^In the box/.test(x.textContent)) x.textContent = 'In the box: the ' + lady + ' doll and her accessory, her ' + EVERLY_HOLDS[lady]; }); return; } B.appendChild(el('h3', h)); const u = document.createElement('ul'); l.forEach(x => u.appendChild(el('li', x))); B.appendChild(u); });

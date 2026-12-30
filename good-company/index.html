@@ -456,7 +456,12 @@ figure{ margin:0; }
 .fav-star:hover{ transform:scale(1.1); border-color:var(--accent); }
 .fav-star.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 
-/* KID-FRIENDLY BADGE, added 2026-08-30, Dr. O direct: "a better thing to
+/* FAMILY FRIENDLY, 2026-12-30, Dr. O: "family friendly", because no interactive AI
+   is ready for use without an adult there. The badge says Family friendly now, and
+   the line under the wall (.family-note) says a grown-up should be in the room.
+   What follows is the history of the badge, which used to say Kid friendly.
+
+   KID-FRIENDLY BADGE, added 2026-08-30, Dr. O direct: "a better thing to
    say is the ones with the [badge] indicates made for kids 10 and under,"
    then named the four herself: "reggie, nursery borrowers puppets." Wording
    went through two more passes the same day -- "maybe just on the nursery
@@ -476,6 +481,7 @@ figure{ margin:0; }
    badge is Dr. O's own curation call about which ROOMS suit a child, not
    a claim that every word said in them is prompt-restricted the way the
    Nursery's is -- flagged here rather than silently assumed to match. */
+.family-note{ margin:1.2rem auto 0; padding:0 var(--pad); max-width:60ch; text-align:center; color:var(--ink-dim); }
 .kid-badge{
   position:absolute; top:.5rem; left:.5rem; z-index:2;
   padding:.25rem .55rem; border-radius:999px;
@@ -1373,37 +1379,37 @@ body.js .floor.is-open{display:block; animation:gcDissolve .5s ease both;}
       </div>
       <div class="wall-frame" data-slot="0" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
       <div class="wall-frame" data-slot="1" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
       <div class="wall-frame" data-slot="2" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
       <div class="wall-frame" data-slot="3" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
       <div class="wall-frame" data-slot="4" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
       <div class="wall-frame" data-slot="5" hidden>
         <a class="wall-frame-link"><img class="wall-frame-img" alt=""></a>
-        <span class="kid-badge" hidden title="Made to be simple and safe for a young child to talk to on their own.">Kid friendly</span>
+        <span class="kid-badge" hidden title="Family friendly. Best enjoyed with a grown-up in the room.">Family friendly</span>
         <button class="fav-star" type="button" data-fav-who="" aria-label="Favorite this companion">&#9733;</button>
         <div class="wall-frame-plate"><a class="wall-frame-name"></a><button class="demo-card-play wall-frame-play" type="button"></button></div>
       </div>
@@ -1413,6 +1419,8 @@ body.js .floor.is-open{display:block; animation:gcDissolve .5s ease both;}
         <button class="floor-btn" id="wallNext" type="button" aria-label="Next page">&rarr;</button>
       </div>
     </div>
+
+    <p class="family-note">Family friendly. Reggie, Marion and the Littles, the Puppet Family and the Nursery are best enjoyed with a grown-up in the room.</p>
 
     <!-- Kept, empty, for anyone with a no-JS crawler or reader: every companion is still a real
          link on the page, just not painted into the wall's own six frames. -->
@@ -2228,7 +2236,7 @@ document.querySelectorAll('[data-checkout]').forEach(function (btn) {
   /* THE WALL'S DATA, added 2026-09-08 alongside the genre filter and rebuilt again the same day
      to actually paint into the six measured frames rather than a card grid. One row per
      companion carrying everything a frame needs: portrait, room link, audio (some have none
-     yet), the genre(s) that filter matches against, and whether the kid-friendly badge shows.
+     yet), the genre(s) that filter matches against, and whether the family friendly badge shows.
      Order matches the original grid's own order, unchanged, per Dr. O's standing call on cast
      order. */
   var WALL = [

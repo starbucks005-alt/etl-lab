@@ -83,8 +83,8 @@ td.idea{min-width:240px;color:var(--muted)}
   <ul class="legend" aria-label="Voice key">
     <li><span class="vp Yes">Yes</span> has an ElevenLabs voice (ID and product shown where one was found)</li><li><span class="vp Probable">Probable</span> matched by first name or lane, confirm before use</li><li><span class="vp Notfound">Not found</span> no voice found in the files scanned</li>
   </ul>
-  <ul class="legend" aria-label="Children key">
-    <li><span class="kd Yes">Yes</span> children friendly</li><li><span class="kd Checkfirst">Check first</span> depends on the character or session</li><li><span class="kd Adultfocus">Adult focus</span> built around adult topics</li>
+  <ul class="legend" aria-label="Family friendly key">
+    <li><span class="kd Yes">Yes</span> family friendly, with a grown-up in the room</li><li><span class="kd Checkfirst">Check first</span> depends on the character or session</li><li><span class="kd Adultfocus">Adult focus</span> built around adult topics</li>
   </ul>
   <div class="bar">
     <div class="f"><label for="q">Search</label><input id="q" type="search" placeholder="Name, skill or platform"></div>
@@ -92,7 +92,7 @@ td.idea{min-width:240px;color:var(--muted)}
     <div class="f"><label for="fr">Robot</label><select id="fr"></select></div>
     <div class="f"><label for="fa">AR or hologram</label><select id="fa"></select></div>
     <div class="f"><label for="fd">Doll on plinth</label><select id="fd"></select></div>
-    <div class="f"><label for="fk">Children</label><select id="fk"><option value="0">Any</option><option value="2">Children friendly only</option><option value="1">Friendly or check first</option></select></div>
+    <div class="f"><label for="fk">Family friendly</label><select id="fk"><option value="0">Any</option><option value="2">Family friendly only</option><option value="1">Family friendly or check first</option></select></div>
     <div class="f"><label for="fv">Voice</label><select id="fv"><option value="0">Any</option><option value="2">Has voice</option><option value="1">Has or probable</option></select></div>
     <div class="f"><label for="fb">Backpack</label><select id="fb"><option value="0">Any</option><option value="3">Has backpack</option></select></div>
     <button class="reset" id="reset" type="button">Clear filters</button>
@@ -115,7 +115,7 @@ var KR = {"Yes":2, "Check first":1, "Adult focus":0};
 var VR = {"Yes":2, "Probable":1, "Not found":0};
 var BPR = {"Yes":3, "Planned":2, "No":1, "Not in roster":0};
 var COLS = [
-  ["name","Agent"],["type","Skill type"],["skill","Skill"],["bp","Backpack"],["voice","Voice"],["kids","Children friendly"],["robot","Robot personality"],["ar","AR or hologram"],["doll","Doll on plinth"],["idea","Other store idea"]
+  ["name","Agent"],["type","Skill type"],["skill","Skill"],["bp","Backpack"],["voice","Voice"],["kids","Family friendly"],["robot","Robot personality"],["ar","AR or hologram"],["doll","Doll on plinth"],["idea","Other store idea"]
 ];
 var state = {sort:"name", dir:"asc"};
 var $ = function(id){return document.getElementById(id)};

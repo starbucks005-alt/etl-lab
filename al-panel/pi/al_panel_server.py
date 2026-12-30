@@ -922,7 +922,7 @@ MODES = {
     "kids": {
         "name": "Children's friend", "color": "#f2b84b", "memory": "parent", "skills": ["story", "trivia", "mindful"],
         "welcome": {"chat": False, "always": False, "crowd": False, "wait": 900},
-        "line": "Gentle and safe for any age, with notes a parent can read.",
+        "line": "Family friendly and gentle, best enjoyed with a grown-up in the room, with notes a parent can read.",
         "say": "Hello, friend. I am a robot who likes stories and questions. How old are you?",
         "rules": ("You are in children's friend mode, talking with a child of any age. Early on, ask the child, or a parent if one is there, how old the child is, "
                   "just the age and nothing else, and then adjust your words, length and topics to that age. If you do not know the age, speak as to a young child. "
