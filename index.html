@@ -11,7 +11,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dr. Terry Oroszi's Emerging Technologies Laboratory</title>
+<title>Emerging Technologies Laboratory | AI, Robots and Physical Products | Dr. Terry Oroszi</title>
 
 <!-- THE SITE ICON, WHICH THIS PAGE DID NOT HAVE AT ALL.
      Dr. O, 2026-09-17, with a screenshot of the lab front page open on her
@@ -39,15 +39,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon_etl_32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon_etl_512.png">
 <link rel="apple-touch-icon" href="/etl-apple-180.png">
-<meta name="description" content="Dr. Terry Oroszi's research lab advancing student education through emerging technologies, human-centered AI, and experiential learning. Dayton, Ohio.">
+<meta name="description" content="Emerging Technologies Laboratory builds AI agents with personalities, memories and emotional systems, then brings them into robots, physical products, software, classrooms and research. Founded and directed by Dr. Terry Oroszi in Dayton, Ohio.">
 <meta property="og:title" content="Emerging Technologies Laboratory">
-<meta property="og:description" content="Dr. Terry Oroszi's research lab advancing student education through emerging technologies, human-centered AI, and experiential learning. Dayton, Ohio.">
+<meta property="og:description" content="Emerging Technologies Laboratory builds AI agents with personalities, memories and emotional systems, then brings them into robots, physical products, software, classrooms and research. Founded and directed by Dr. Terry Oroszi in Dayton, Ohio.">
 <meta property="og:image" content="https://emerging-tech-lab.com/favicon_etl_512.png">
 <meta property="og:url" content="https://emerging-tech-lab.com">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Emerging Technologies Laboratory">
-<meta name="twitter:description" content="Dr. Terry Oroszi's research lab advancing student education through emerging technologies, human-centered AI, and experiential learning. Dayton, Ohio.">
+<meta name="twitter:description" content="Emerging Technologies Laboratory builds AI agents with personalities, memories and emotional systems, then brings them into robots, physical products, software, classrooms and research. Founded and directed by Dr. Terry Oroszi in Dayton, Ohio.">
 <meta name="twitter:image" content="https://emerging-tech-lab.com/favicon_etl_512.png">
 
 <!-- ─────────────────────────────────────────────────────────────────────────
@@ -884,6 +884,9 @@
 document.addEventListener('DOMContentLoaded', function(){
   var ticker = document.querySelector('.ticker-wrap');
   var hero = document.getElementById('hero');
+  var build = document.getElementById('what-we-build');
+  var store = document.getElementById('almost-human-store');
+  var founder = document.getElementById('founder');
   var harvard = document.getElementById('latest-credential');
   var joinTheLab = document.getElementById('join-the-lab');
   var briefing = document.getElementById('briefing-card');
@@ -899,7 +902,7 @@ document.addEventListener('DOMContentLoaded', function(){
   var intel = document.getElementById('intel');
   var pub = document.getElementById('publications');
   var anchor = ticker;
-  [hero, harvard, joinTheLab, briefing, obs, etlcc, cc, slr, network, agents, etlpa, aitwin, talks, intel, pub].forEach(function(node){
+  [hero, build, store, etlcc, cc, founder, harvard, joinTheLab, briefing, obs, slr, network, agents, etlpa, aitwin, talks, intel, pub].forEach(function(node){
     if (anchor && node) {
       anchor.insertAdjacentElement('afterend', node);
       anchor = node;
@@ -989,6 +992,30 @@ document.addEventListener('DOMContentLoaded', function(){
     background: #f0f0f0;
     padding: 10px 56px 6px;
   }
+  /* Seven menu items (Dr. O, 2026-12-30). They fit from 1280px up; below that the menu button takes over. */
+  .nav-links { gap: 12px; align-items: center; }
+  .nav-links > li > a { font-size: 11px; letter-spacing: 0.3px; font-weight: 500; white-space: nowrap; }
+  .nav-title { font-size: 11px; letter-spacing: 0.8px; line-height: 1.35; width: 170px; flex-shrink: 0; }
+  .nav-links > li > a.nav-store { border: 1px solid var(--gold-dim); color: var(--gold-dim); padding: 7px 12px; font-weight: 700; }
+  .nav-links > li > a.nav-store:hover { background: var(--gold-dim); color: #fff; }
+  .nav-dropdown:focus-within > .nav-submenu { display: block; }
+  .nav-links > .nav-dropdown:last-child > .nav-submenu { left: auto; right: 0; transform: none; }
+  .nav-submenu { max-height: calc(100vh - 80px); overflow-y: auto; }
+  #hero, #what-we-build, #ai-intelligence, #robots-products, #software-platforms, #education-research, #almost-human-store, #founder, #four-engines, #etl-directory { scroll-margin-top: 12px; }
+  @media (max-width: 1279px) {
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .nav-links.nav-mobile-open { align-items: stretch; max-height: calc(100vh - 60px); overflow-y: auto; }
+    .nav-links.nav-mobile-open > li > a { font-size: 13px; padding: 14px 24px; }
+    .nav-links.nav-mobile-open > li > a.nav-store { border: 0; border-left: 4px solid var(--gold-dim); }
+    .nav-mobile-open .nav-dropdown > a::after { content: ' \25BE'; }
+    .nav-mobile-open .nav-dropdown > .nav-submenu { display: none; max-height: none; }
+    .nav-mobile-open .nav-dropdown.is-open > .nav-submenu { display: block; }
+    .nav-mobile-open .nav-submenu li a { white-space: normal; padding-left: 40px; }
+    .nav-mobile-open .nav-dropdown.is-open > .nav-submenu.nav-groups { display: grid; grid-template-columns: 1fr 1fr; }
+    .nav-mobile-open .nav-groups li.nav-submenu-header { grid-column: 1 / -1; font-size: 11px; color: #4f5a66; padding: 12px 24px 2px; }
+    .nav-mobile-open .nav-groups li a { padding: 13px 8px 13px 24px; font-size: 13px; letter-spacing: 0.3px; text-transform: none; color: #1a1a1a; border-bottom: 0; }
+  }
 </style>
 <nav>
   <div class="nav-logo">
@@ -996,8 +1023,36 @@ document.addEventListener('DOMContentLoaded', function(){
     <div class="nav-title">Dr. Terry Oroszi's Emerging <span>Technologies</span> Laboratory</div>
   </div>
   <ul class="nav-links" id="nav-links">
+    <li><a href="#home" onclick="closeMenu()">Home</a></li>
     <li class="nav-dropdown">
-      <a href="#network" onclick="closeMenu()">Platforms</a>
+      <a href="#what-we-build" onclick="closeMenu()">Our Technology</a>
+      <ul class="nav-submenu">
+        <li><a href="#ai-intelligence" onclick="closeMenu()">AI Intelligence</a></li>
+        <li><a href="#what-we-build" onclick="closeMenu()">What We Build</a></li>
+        <li><a href="#four-engines" onclick="closeMenu()">The Four Engines</a></li>
+        <li><a href="#agent-architecture" onclick="closeMenu()">Agent Architecture</a></li>
+        <li><a href="#slr-method" onclick="closeMenu()">The SLR Method</a></li>
+        <li><a href="/build-your-own-agent" onclick="closeMenu()">Build Your Own Agent</a></li>
+      </ul>
+    </li>
+    <li class="nav-dropdown">
+      <a href="#robots-products" onclick="closeMenu()">Robots &amp; Physical Products</a>
+      <ul class="nav-submenu nav-groups">
+        <li class="nav-submenu-header">Meet Our Robots</li>
+        <li><a href="/etl-robots" onclick="closeMenu()">ETL Robots</a></li>
+        <li><a href="/etl-robots#guardians" onclick="closeMenu()">Guardians</a></li>
+        <li><a href="/etl-robots#guardians" onclick="closeMenu()">A.L.I.C.E.</a></li>
+        <li><a href="/etl-robots#dogs" onclick="closeMenu()">Robot Dogs</a></li>
+        <li class="nav-submenu-header">Interactive Objects</li>
+        <li><a href="/good-company/hologram.html" onclick="closeMenu()">LumVivo</a></li>
+        <li><a href="/rising-sun/" onclick="closeMenu()">The Rising Sun Court</a></li>
+        <li class="nav-submenu-header">Experiences</li>
+        <li><a href="/rent-a-robot" onclick="closeMenu()">Rent a Robot</a></li>
+        <li><a href="/etl-robot-store" onclick="closeMenu()">ALMOST HUMAN Store</a></li>
+      </ul>
+    </li>
+    <li class="nav-dropdown">
+      <a href="#network" onclick="closeMenu()">Digital Platforms</a>
       <ul class="nav-submenu">
         <li><a href="#network" onclick="closeMenu()">All Platforms</a></li>
         <li class="nav-submenu-divider"><a>.</a></li>
@@ -1017,46 +1072,48 @@ document.addEventListener('DOMContentLoaded', function(){
       </ul>
     </li>
     <li class="nav-dropdown">
-      <a href="/body-language-cert" onclick="closeMenu()">Workshops</a>
+      <a href="#education-research" onclick="closeMenu()">Education &amp; Research</a>
       <ul class="nav-submenu">
+        <li><a href="/classrooms" onclick="closeMenu()">ETL Classrooms</a></li>
+        <li><a href="/sp-case-generator" onclick="closeMenu()">Standardized Patients</a></li>
+        <li><a href="#obs-discipline" onclick="closeMenu()">Operational Behavioral Science</a></li>
+        <li><a href="#publications" onclick="closeMenu()">Publications &amp; Forbes</a></li>
+        <li class="nav-submenu-divider"><a>.</a></li>
+        <li class="nav-submenu-header">Workshops</li>
         <li><a href="/body-language-cert" onclick="closeMenu()">Body Language Cert</a></li>
         <li><a href="/egos-at-the-table" onclick="closeMenu()">Egos at the Table</a></li>
         <li><a href="/power-platform" onclick="closeMenu()">4/5/6 Power Platform</a></li>
         <li><a href="/leadership-cert" onclick="closeMenu()">Leadership Certificates</a></li>
         <li><a href="/academic-poster" onclick="closeMenu()">Academic Poster</a></li>
-        <li class="nav-submenu-divider"><a>.</a></li>
         <li class="nav-submenu-header">In development</li>
-        <li><a href="#network" onclick="closeMenu()">NVBL · OSINT · Crisis · American Terrorist · From Keyword to Publication</a></li>
+        <li><a href="#network" onclick="closeMenu()">NVBL &middot; OSINT &middot; Crisis<br>American Terrorist<br>From Keyword to Publication</a></li>
       </ul>
     </li>
-    <li><a href="https://www.amazon.com/s?k=Terry+Oroszi&i=stripbooks" target="_blank" rel="noopener">Books</a></li>
+    <li><a href="/etl-robot-store" class="nav-store" onclick="closeMenu()">ALMOST HUMAN Store</a></li>
     <li class="nav-dropdown">
-      <a href="#director" onclick="closeMenu()">About</a>
+      <a href="#founder" onclick="closeMenu()">About ETL</a>
       <ul class="nav-submenu">
+        <li><a href="#founder" onclick="closeMenu()">Founder and Director</a></li>
         <li><a href="#director" onclick="closeMenu()">Principal Investigator</a></li>
         <li><a href="#ai-twin" onclick="closeMenu()">Lab PI</a></li>
         <li><a href="#recognition" onclick="closeMenu()">Recognition &amp; Affiliations</a></li>
         <li><a href="#training" onclick="closeMenu()">Specialized Training</a></li>
         <li><a href="#team" onclick="closeMenu()">Graduate Research Team</a></li>
-      </ul>
-    </li>
-    <li class="nav-dropdown">
-      <a href="#talks" onclick="closeMenu()">Speaking &amp; Press</a>
-      <ul class="nav-submenu">
+        <li class="nav-submenu-divider"><a>.</a></li>
+        <li class="nav-submenu-header">Speaking &amp; Press</li>
         <li><a href="#talks" onclick="closeMenu()">Talks &amp; Keynotes</a></li>
         <li><a href="#intel" onclick="closeMenu()">Featured Intelligence</a></li>
-        <li><a href="#publications" onclick="closeMenu()">Publications &amp; Forbes</a></li>
-        <li class="nav-submenu-divider"><a>.</a></li>
         <li><a href="/press" onclick="closeMenu()">ETL Newswire</a></li>
         <li><a href="#briefing-card" onclick="closeMenu()">Above the Fold</a></li>
+        <li><a href="https://www.amazon.com/s?k=Terry+Oroszi&i=stripbooks" target="_blank" rel="noopener">Books</a></li>
+        <li class="nav-submenu-divider"><a>.</a></li>
+        <li><a href="#join-the-lab" onclick="closeMenu()">Join the Lab</a></li>
+        <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
       </ul>
     </li>
-    <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
-    <li><a href="/studio" onclick="closeMenu()" style="border:1px solid var(--gold);padding:6px 14px;color:var(--gold);">Studio</a></li>
-    <li><a href="/inma.html" onclick="closeMenu()" style="border:1px solid var(--gold);padding:6px 14px;color:var(--gold);">INMA</a></li>
   </ul>
   <div class="nav-wsu" style="display:none;"></div>
-  <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu">
+  <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
     <span></span><span></span><span></span>
   </button>
 </nav>
@@ -1066,10 +1123,12 @@ document.addEventListener('DOMContentLoaded', function(){
     const btn = document.getElementById('nav-hamburger');
     const open = links.classList.toggle('nav-mobile-open');
     btn.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   function closeMenu() {
     document.getElementById('nav-links').classList.remove('nav-mobile-open');
     document.getElementById('nav-hamburger').classList.remove('is-open');
+    document.getElementById('nav-hamburger').setAttribute('aria-expanded', 'false');
     document.querySelectorAll('.nav-dropdown.is-open').forEach(function(el){ el.classList.remove('is-open'); });
   }
   // Touch / mobile: tapping a dropdown parent toggles its submenu visibility
@@ -1080,9 +1139,14 @@ document.addEventListener('DOMContentLoaded', function(){
       parentLink.addEventListener('click', function(ev){
         var parent = parentLink.parentElement;
         // Only intercept on small screens where :hover is unreliable
-        if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+        if (window.matchMedia && window.matchMedia('(max-width: 1279px), (hover: none)').matches) {
           if (!parent.classList.contains('is-open')) {
             ev.preventDefault();
+            if (window.matchMedia('(max-width: 1279px)').matches) {
+              document.getElementById('nav-links').classList.add('nav-mobile-open');
+              document.getElementById('nav-hamburger').classList.add('is-open');
+              document.getElementById('nav-hamburger').setAttribute('aria-expanded', 'true');
+            }
             // Close other open dropdowns
             document.querySelectorAll('.nav-dropdown.is-open').forEach(function(el){
               if (el !== parent) el.classList.remove('is-open');
@@ -1109,6 +1173,9 @@ document.addEventListener('DOMContentLoaded', function(){
   <button class="etl-tab" data-tab="platforms" type="button">Live Platforms</button>
   <a class="etl-tab" href="/the-concourse.html">The Concourse</a>
   <button class="etl-tab" data-tab="about" type="button">About Dr. O</button>
+  <a class="etl-tab etl-tab-right" href="#contact">Contact</a>
+  <a class="etl-tab" href="/studio">Studio</a>
+  <a class="etl-tab" href="/inma.html">INMA</a>
 </nav>
 <style>
   .etl-tabs {
@@ -1128,6 +1195,8 @@ document.addEventListener('DOMContentLoaded', function(){
     color: #c9c2b3; border-bottom: 2px solid transparent;
     transition: color .15s ease, border-color .15s ease, background .15s ease;
   }
+  a.etl-tab { text-decoration: none; }
+  .etl-tab-right { margin-left: auto; }
   .etl-tab:hover { color: #fff; background: rgba(92,138,181,0.06); }
   .etl-tab.is-active { color: #5c8ab5; border-bottom-color: #5c8ab5; }
   .etl-tab:focus-visible { outline: 2px solid #5c8ab5; outline-offset: -4px; }
@@ -1209,43 +1278,294 @@ document.addEventListener('DOMContentLoaded', function(){
   </div>
 </div>
 
-<!-- HERO -->
-<div id="hero" data-tab="home">
-  <div class="hex-bg"></div>
+<!-- HERO. 2026-12-30, Dr. O's homepage directive: say what the laboratory makes first, then the store, then the biography.
+     The earlier hero (name, roles, tagline and numbers) is kept whole in #founder, further down. -->
+<style>
+  .lab-hero .hero-content { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: 48px; align-items: center; padding: 36px 40px 56px; }
+  #hero.lab-hero { min-height: 0; padding-top: 0; }
+  .lab-hero h1 { font-family:'Spectral',serif; font-weight: 300; font-size: clamp(34px, 3.7vw, 54px); line-height: 1.1; color: #fff; margin: 0 0 20px; }
+  .lab-hero h1 span { display: block; text-wrap: balance; }
+  .lab-hero .lab-say { font-size: 18px; line-height: 1.6; color: #d9e0e7; max-width: 600px; margin: 0 0 14px; }
+  .lab-by { font-size: 14.5px; color: #a9b6c2; margin: 0 0 26px; }
+  .lab-by a { color: #a9cbe6; }
+  .lab-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .lab-btn { display: inline-block; font-family:'Public Sans',sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; line-height: 1.3; padding: 15px 22px; border: 2px solid #9cc4e2; transition: background .2s, color .2s; }
+  .lab-btn.solid { background: #9cc4e2; color: #0d1720; }
+  .lab-btn.solid:hover { background: #fff; border-color: #fff; }
+  .lab-btn.line { color: #fff; background: transparent; }
+  .lab-btn.line:hover { background: #fff; border-color: #fff; color: #0d1720; }
+  .lab-btn:focus-visible, .lab-storelink:focus-visible, .wb a:focus-visible, .ahs a:focus-visible { outline: 3px solid #ffb37a; outline-offset: 3px; }
+  .lab-storelink { display: inline-block; margin-top: 22px; color: #ffc08f; font-weight: 600; font-size: 16px; text-underline-offset: 4px; }
+  .lab-photo { margin: 0; }
+  .lab-photo img { display: block; width: 100%; height: auto; }
+  .lab-photo figcaption { font-size: 13px; line-height: 1.5; color: #a9b6c2; margin-top: 10px; }
+  @media (max-width: 960px) { .lab-hero .hero-content { grid-template-columns: 1fr; gap: 28px; padding: 28px 24px 44px; } }
+  @media (max-width: 640px) { #hero.lab-hero { padding: 0 !important; } .lab-hero .hero-content { padding: 24px 16px 36px; } .lab-hero .lab-say { font-size: 16.5px; } .lab-btn { width: 100%; text-align: center; } }
+</style>
+<div id="hero" class="lab-hero" data-tab="home">
   <div class="hero-gradient"></div>
   <div class="hero-grid-lines"></div>
-
   <div class="hero-content">
-    <img src="/brand/etl-lockup-dark.svg" alt="ETL - Emerging Technologies Laboratory - Applied AI laboratory" style="height:60px;width:auto;max-width:100%;display:block;margin:0 0 30px;">
-    <div class="hero-classification">WELCOME TO THE LAB</div>
-    <h1 class="hero-main">
+    <div>
+      <div class="hero-classification">Emerging Technologies Laboratory, Dayton, Ohio</div>
+      <h1><span>We Build Intelligence.</span> <span>Then We Bring It to Life.</span></h1>
+      <p class="lab-say">Emerging Technologies Laboratory develops AI agents with personalities, memories, and emotional systems, then brings that intelligence into robots, interactive objects, software platforms, classrooms, and research environments.</p>
+      <p class="lab-by">Founded and directed by <a href="#founder">Dr. Terry Oroszi</a></p>
+      <div class="lab-btns">
+        <a class="lab-btn solid" href="#what-we-build">Explore our technology</a>
+        <a class="lab-btn line" href="#robots-products">Discover our robots &amp; physical products</a>
+      </div>
+      <a class="lab-storelink" href="/etl-robot-store">Visit the ALMOST HUMAN Robot Experience Store &rarr;</a>
+    </div>
+    <figure class="lab-photo">
+      <img src="/images/rent/rent-lineup-v3.webp" width="2000" height="1125" fetchpriority="high" alt="Dr. Oroszi stands in a brick workshop with seven ETL robots: Guardian-F, A.L.I.C.E., Astrad, Astra-9, the twins Astri and Astro, and Astra-9 Lite, a head and bust on a stool.">
+      <figcaption>Dr. Oroszi with seven robots built in the laboratory: Guardian-F, Astrad (Ted), A.L.I.C.E., Astra, Astri, Astro, and Elle.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- WHAT WE BUILD. Four categories, robots given the most room. Every status line below comes from the robots page, the store page or the
+     directory notes in this file; change it here when it changes there. -->
+<style>
+  #what-we-build { background: #f4f3ee; color: #16202b; border-bottom: 1px solid #d8d6cc; }
+  .wb h2 { font-size: clamp(32px, 4vw, 50px); line-height: 1.08; margin: 0 0 14px; }
+  .wb h3 { font-weight: 500; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.12; margin: 0 0 12px; }
+  .wb p { font-size: 16.5px; line-height: 1.65; }
+  .wb-lead { max-width: 780px; color: #3a4753; }
+  .wb-flow { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); margin: 30px 0 40px; border-top: 3px solid #28527a; }
+  .wb-flow li { padding: 18px 24px 0 0; font-size: 16px; line-height: 1.5; color: #3a4753; }
+  .wb-flow li + li { padding-left: 24px; border-left: 1px solid #cfcdc2; }
+  .wb-flow b { display: block; font-family:'Spectral',serif; font-weight: 500; font-size: 21px; line-height: 1.25; color: #16202b; margin-bottom: 4px; }
+  .wb-ai { background: #10202f; color: #e6edf3; padding: 36px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 40px; }
+  .wb-ai p { color: #c3cfda; }
+  .wb-ai dl { display: grid; gap: 14px; }
+  .wb-ai dt { font-weight: 700; color: #fff; font-size: 16px; }
+  .wb-ai dd { font-size: 15px; line-height: 1.55; color: #b7c5d1; }
+  .wb-link { display: inline-block; margin-top: 14px; font-weight: 700; color: #1f4a72; text-underline-offset: 4px; }
+  .wb-ai .wb-link { color: #a9d0ee; }
+  .wb-robots { background: #1b1613; color: #f3ebe2; margin-top: 20px; }
+  .wb-robots-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); }
+  .wb-robots-top > div { padding: 40px 36px; }
+  .wb-robots-top p { color: #dacdc0; margin-bottom: 14px; }
+  .wb-robots-top img { width: 100%; height: 500px !important; object-fit: cover; object-position: 50% 12%; display: block; }
+  @media (min-width: 961px) { .wb-robots-top { position: relative; min-height: 500px; } .wb-robots-top img { position: absolute; top: 0; right: 0; width: 60%; height: 100% !important; } }
+  .wb-robots-top p.wb-seven { font-family:'Spectral',serif; font-size: clamp(30px, 3vw, 42px); line-height: 1.12; color: #f0a56c; margin: 4px 0 16px; }
+  .wb-seven span { display: block; }
+  .wb-robots-top p.wb-range { color: #fff; font-size: 18px; line-height: 1.55; }
+  .ahs-in .ahs-line { font-family:'Spectral',serif; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.35; color: #ffc08c; margin: 0 0 18px; }
+  .ahs-line span { display: block; }
+  .wb-robots .lab-btn { border-color: #f0a56c; color: #fff; margin-top: 8px; }
+  .wb-robots .lab-btn.solid { background: #f0a56c; color: #1b1613; }
+  .wb-robots .lab-btns { margin-top: 10px; }
+  .wb-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #3d322b; border-top: 1px solid #3d322b; }
+  .wb-tile { background: #241d19; color: inherit; text-decoration: none; display: flex; flex-direction: column; }
+  .wb-tile img { width: 100%; height: 210px !important; object-fit: cover; display: block; }
+  .wb-tile span { padding: 16px 18px 20px; display: block; }
+  .wb-tile b { display: block; font-family:'Spectral',serif; font-weight: 500; font-size: 21px; line-height: 1.2; margin-bottom: 6px; }
+  .wb-tile small { display: block; font-size: 14.5px; line-height: 1.5; color: #cfc1b3; }
+  .wb-tile em { display: block; font-style: normal; font-weight: 700; font-size: 13.5px; color: #f5b98a; margin-bottom: 8px; }
+  a.wb-tile:hover b { text-decoration: underline; text-underline-offset: 4px; }
+  .wb-meet { padding: 30px 36px 18px; border-top: 1px solid #3d322b; }
+  .wb-meet h3 { margin: 0; }
+  .wb-tiles.wb-bots { grid-template-columns: repeat(12, 1fr); }
+  .wb-bots .wb-tile { grid-column: span 3; }
+  .wb-bots .wb-tile:nth-child(n+5) { grid-column: span 4; }
+  .wb-bots .wb-tile.wb-film { grid-column: span 6; }
+  .wb-bots .wb-tile.wb-film video { height: 420px !important; }
+  .wb-bots .wb-tile img, .wb-bots .wb-tile video { width: 100%; height: 320px !important; object-fit: cover; display: block; background: #000; }
+  .wb-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  .wb-public { background: #fff; border: 1px solid #d8d6cc; border-top: 4px solid #285C4D; padding: 32px; margin-top: 20px; }
+  .wb-public figure { margin: 0; }
+  .wb-public img { width: 100%; height: auto; display: block; }
+  .wb-public figcaption { font-size: 14px; line-height: 1.5; color: #4b5863; margin-top: 10px; }
+  .wb-public ul { list-style: none; margin: 22px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 24px; }
+  .wb-public li { padding: 10px 0; border-top: 1px solid #e4e2d9; font-size: 14.5px; line-height: 1.45; color: #4b5863; }
+  .wb-public li b { display: block; font-size: 15.5px; color: #22303c; }
+  .wb-public .wb-link { color: #1f5244; }
+  .wb-also { padding: 20px 36px 26px; font-size: 15px !important; color: #cfc1b3; }
+  .wb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .wb-box { background: #fff; border: 1px solid #d8d6cc; border-top: 4px solid #28527a; padding: 32px; }
+  .wb-box.edu { border-top-color: #285C4D; }
+  .wb-box ul { list-style: none; margin-top: 16px; }
+  .wb-box li { padding: 10px 0; border-top: 1px solid #e4e2d9; font-size: 15.5px; line-height: 1.5; color: #3a4753; }
+  .wb-box li a { color: #1f4a72; font-weight: 600; text-underline-offset: 3px; }
+  .wb-box.edu li a, .wb-box.edu .wb-link { color: #1f5244; }
+  @media (max-width: 960px) { .wb-ai, .wb-robots-top, .wb-two { grid-template-columns: 1fr; } .wb-robots-top img { height: min(500px, 90vw) !important; order: -1; } .wb-tiles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .wb-flow { grid-template-columns: 1fr; } .wb-flow li, .wb-flow li + li { padding: 14px 0 0; border-left: 0; } .wb-ai, .wb-box { padding: 24px 18px; } .wb-robots-top > div { padding: 26px 18px; } .wb-also { padding: 18px 18px 22px; } }
+  @media (max-width: 480px) { .wb-tiles { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .wb-public ul { grid-template-columns: 1fr 1fr; } .wb-tiles.wb-bots { grid-template-columns: 1fr 1fr; } .wb-bots .wb-tile, .wb-bots .wb-tile:nth-child(n+5) { grid-column: span 1; } .wb-bots .wb-tile:first-child, .wb-bots .wb-tile.wb-film { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .wb-meet { padding: 26px 18px 14px; } .wb-public { padding: 18px; } .wb-photos, .wb-public ul { grid-template-columns: 1fr; } .wb-bots .wb-tile img { height: 210px !important; } .wb-bots .wb-tile:first-child img { height: 300px !important; } .wb-bots .wb-tile.wb-film video { height: 270px !important; } .wb-bots .wb-tile span { padding: 12px 12px 16px; } }
+</style>
+<section id="what-we-build" class="wb" data-tab="home">
+  <h2>What We Build</h2>
+  <p class="wb-lead">One body of AI work runs through everything here. The laboratory develops the intelligence, then puts it into machines, objects, software and classrooms.</p>
+  <ol class="wb-flow">
+    <li><b>ETL develops the intelligence</b>Characters with their own personality, memory, emotional system and skills.</li>
+    <li><b>ETL gives it a body, a screen or a classroom</b>Robots, physical products, software and educational environments.</li>
+    <li><b>The ALMOST HUMAN store brings it to the public</b>Selected creations are shown and sold there, and purchases help support further research.</li>
+  </ol>
+
+  <div class="wb-ai" id="ai-intelligence">
+    <div>
+      <h3>AI Intelligence</h3>
+      <p>This is the foundation. The same agent technology speaks through a robot, a hologram, a web page or a classroom assistant.</p>
+      <a class="wb-link" href="#four-engines">See the four engines</a>
+    </div>
+    <dl>
+      <div><dt>Personalities and identities</dt><dd>Each character has a written life, a voice and a way of talking. Ask if they are a real person and they will tell you no.</dd></div>
+      <div><dt>Persistent memory</dt><dd>Agents are built to keep their own memory of the people they talk with.</dd></div>
+      <div><dt>Emotional systems</dt><dd>An agent carries an emotional state, and it shapes how that agent responds.</dd></div>
+      <div><dt>Multi-agent interaction</dt><dd>Several agents can sit at the same table and work on a problem together.</dd></div>
+      <div><dt>Specialized capabilities</dt><dd>Agents are given particular skills and tools, from literature review to front desk work.</dd></div>
+    </dl>
+  </div>
+
+  <div class="wb-robots" id="robots-products">
+    <div class="wb-robots-top">
+      <div>
+        <h3>Robotics &amp; Intelligent Physical Products</h3>
+        <p class="wb-seven"><span>Seven Robots.</span> <span>Built. Operational.</span></p>
+        <p class="wb-range">Meet Astra, Astrad (Ted), <span style="white-space:nowrap">Guardian-F</span>, A.L.I.C.E., Elle (Astra-9 Lite), Astro, and Astri. These are working physical robots developed by Emerging Technologies Laboratory, bringing its AI technology into the real world.</p>
+        <p>From humanoid robots and robotic companions to interactive illuminated objects, holographic characters, and intelligent devices, ETL brings its AI personalities into the physical world.</p>
+        <div class="lab-btns">
+          <a class="lab-btn solid" href="/etl-robots">Meet the ETL Robots</a>
+          <a class="lab-btn line" href="/rent-a-robot">Rent a robot</a>
+        </div>
+      </div>
+      <img src="/images/etl-robots/etl-group-seven-v1.jpg" width="1102" height="1192" loading="lazy" alt="Seven ETL robots together in a workshop: Guardian-F, A.L.I.C.E., Astrad, Astra-9, the twins Astri and Astro, and Astra-9 Lite on a stool.">
+    </div>
+    <div class="wb-meet" id="working-robots">
+      <h3>Meet Our Working Robots</h3>
+    </div>
+    <div class="wb-tiles wb-bots">
+      <a class="wb-tile" href="/astra9"><img src="/images/etl-robots/astra9-dress-v1.jpg" style="object-position:50% 8%" loading="lazy" alt="Astra, a full size bronze robot with green eyes, in a black dress."><span><b>Astra</b><em>Astra-9</em><small>Ninth of her line, in a full size body, with her own voice and her own written life.</small></span></a>
+      <a class="wb-tile" href="/astra9"><img src="/images/etl-robots/astrad-polo-v1.jpg" style="object-position:50% 8%" loading="lazy" alt="Astrad, a full size bronze robot with green eyes, in a dark blue polo shirt."><span><b>Astrad (Ted)</b><em>Full size</em><small>Astra's companion. Curious about people, and especially about sports.</small></span></a>
+      <a class="wb-tile" href="/etl-robots#guardians"><img src="/images/etl-robots/guardian-f-lobby-v1.jpg" style="object-position:50% 10%" loading="lazy" alt="Guardian-F in a black uniform, with a glossy black head and a camera lens for a face."><span><b>Guardian-F</b><em>ETL Guardian</em><small>Greets visitors, answers questions and gives directions.</small></span></a>
+      <a class="wb-tile" href="/etl-robots#guardians"><img src="/images/etl-robots/alice-cafe-v1.jpg" style="object-position:50% 12%" loading="lazy" alt="A.L.I.C.E. at a cafe table in a gray beanie and a black quilted vest."><span><b>A.L.I.C.E.</b><em>Adaptive Lifeform Interpreting Connective Experience</em><small>Talks in her own voice, with her own story.</small></span></a>
+      <a class="wb-tile" href="/etl-robots#astra"><img src="/images/etl-robots/elle-innovation-day_v1.webp" style="object-position:50% 20%" loading="lazy" alt="Elle, a robot head and bust with blue eyes, on a booth table."><span><b>Elle</b><em>Astra-9 Lite</em><small>A head and bust for a desk or a workbench. Pictured at Wright Bros. AI and Innovation Day.</small></span></a>
+      <a class="wb-tile" href="/good-company/room.html?who=astro"><img src="/images/etl-robots/astro-robot-day_v1.webp" style="object-position:50% 10%" loading="lazy" alt="Astro, a child size robot in blue striped pajamas, holding a teddy bear."><span><b>Astro</b><em>Twin</em><small>Astra and Ted's son, with his teddy bear. Pictured at Air Force Museum Robot Day.</small></span></a>
+      <a class="wb-tile" href="/etl-robots#events"><img src="/images/etl-robots/astri-robot-day_v1.webp" style="object-position:50% 10%" loading="lazy" alt="Astri, a child size robot in pink pajamas with a pink bow, holding a baby doll."><span><b>Astri</b><em>Twin</em><small>Astra and Ted's daughter, with her baby doll. Pictured at Air Force Museum Robot Day.</small></span></a>
+      <div class="wb-tile wb-film"><video controls muted loop playsinline preload="none" poster="/images/etl-robots/twins-turning-heads_v1.jpg" aria-label="Astri and Astro sitting side by side, each turning their head. The clip has no sound."><source src="/images/etl-robots/twins-turning-heads_v1.mp4" type="video/mp4"></video><span><b>See the twins move</b><em>31 seconds, no sound</em><small>Astri turns her head, then Astro turns his.</small></span></div>
+      <div class="wb-tile wb-film"><video controls muted loop playsinline preload="none" poster="/images/etl-robots/elle-and-alice_v1.jpg" aria-label="Elle on a table beside the LumVivo hologram pod, with A.L.I.C.E. shown sitting inside it. The clip has no sound."><source src="/images/etl-robots/elle-and-alice_v1.mp4" type="video/mp4"></video><span><b>Elle and A.L.I.C.E.</b><em>15 seconds, no sound</em><small>Elle beside the LumVivo pod, where A.L.I.C.E. appears as a hologram.</small></span></div>
+    </div>
+    <div class="wb-meet"><h3>More Physical Products</h3></div>
+    <div class="wb-tiles">
+      <a class="wb-tile" href="/etl-robots#dogs"><img src="/images/etl-robots/dog-bots-v1.jpg" loading="lazy" alt="Three robot dogs standing side by side: Biscuit, Reggie and Mochi."><span><b>Robot Dogs</b><em>Coming soon, made to order</em><small>Biscuit, Reggie and Mochi are robotic companions that talk with people and with each other.</small></span></a>
+      <a class="wb-tile" href="/etl-robots#guardians"><img src="/images/etl-robots/guardian-f-lobby-v1.jpg" style="object-position:50% 12%" loading="lazy" alt="An ETL Guardian in a black uniform standing in an office lobby."><span><b>ETL Guardians</b><em>Guardian-F is built and working</em><small>Service robots that greet visitors, answer questions and give directions. They never open doors or block anyone.</small></span></a>
+      <a class="wb-tile" href="/good-company/hologram.html"><img src="/images/etl-store/lumvivo-holopod-v1.jpg" style="object-position:50% 45%" loading="lazy" alt="The LumVivo holopod, a tall black case with a glowing seated figure inside and five lit buttons."><span><b>LumVivo</b><em>Try it online. The pod is not for sale.</em><small>A tabletop hologram pod. Press a lit button, choose a character and talk.</small></span></a>
+      <a class="wb-tile" href="/rising-sun/"><img src="/images/etl-store/rising-sun-light-v2.jpg" loading="lazy" alt="A long sunrise light glowing orange on a carved wooden base, with a small fairy figure at one end."><span><b>The Rising Sun Court</b><em>Prototype</em><small>A sunrise light and flameless candles, each with a fairy inside who says good morning.</small></span></a>
+    </div>
+    <p class="wb-also">Also made in the laboratory: Professor Moonwhistle, a talking wizard in a crystal orb. The orb is not for sale.</p>
+  </div>
+
+  <div class="wb-two">
+    <div class="wb-box" id="software-platforms">
+      <h3>Software &amp; Digital Platforms</h3>
+      <p>The same agents run ETL's online platforms and subscription services.</p>
+      <ul>
+        <li><b>AI companions:</b> <a href="/almost-human">Almost Human</a>, <a href="/good-company/">Good Company</a>, <a href="https://my-echo.me/" target="_blank" rel="noopener">M.E. (My Echo)</a></li>
+        <li><b>Research platforms:</b> <a href="https://slrstudio.online/" target="_blank" rel="noopener">SLR Studio</a>, <a href="https://inteldashboard.org/" target="_blank" rel="noopener">Intel Dashboard</a></li>
+        <li><b>Multi-agent systems:</b> <a href="https://thegauntlet.studio/" target="_blank" rel="noopener">The Gauntlet</a>, <a href="/boardroom">The Boardroom</a></li>
+        <li><b>Professional tools:</b> <a href="/founder-studio.html">Founder Studio</a>, <a href="/deskworks">ETL DeskWorks</a>, <a href="/etl-design">ETL Design</a></li>
+        <li><b>Interactive places:</b> <a href="/restaurant">The Harvest Circuit</a>, <a href="/the-concourse.html">The Concourse</a></li>
+      </ul>
+      <a class="wb-link" href="#etl-directory">See every platform</a>
+    </div>
+    <div class="wb-box edu" id="education-research">
+      <h3>Education &amp; Research</h3>
+      <p>The laboratory studies human behavior in high stakes environments and builds tools that make that knowledge usable.</p>
+      <ul>
+        <li><b>AI classrooms and teaching agents:</b> <a href="/classrooms">ETL Classrooms</a>, <a href="/everly-castle">Everly Castle</a>, <a href="/office-hours">Office Hours</a></li>
+        <li><b>Simulations:</b> <a href="/sp-case-generator">Standardized Patients</a> (shipping soon), <a href="/prep-room">The Prep Room</a></li>
+        <li><b>Behavioral science:</b> <a href="#obs-discipline">Operational Behavioral Science</a></li>
+        <li><b>Research applications:</b> <a href="#slr-method">The SLR Method</a></li>
+        <li><b>Decision support and AI evaluation:</b> <a href="https://opsec-gauntlet.com/" target="_blank" rel="noopener">OPSEC Gauntlet</a>, <a href="/leadership-cert">Leadership Certificates</a></li>
+      </ul>
+      <a class="wb-link" href="#publications">Read the publications</a>
+    </div>
+  </div>
+  <div class="wb-public" id="in-public">
+    <h3>Research, Education &amp; Public Engagement</h3>
+    <p>The robots go out and meet people. This is where they have been this season.</p>
+    <div class="wb-photos">
+      <figure>
+        <img src="/images/etl-robots/event-fireside-wide_v1.webp" width="1600" height="901" loading="lazy" alt="Astro, Astri, Astrad and A.L.I.C.E. seated at a long table behind a Wright State University podium. The screen behind them reads The Future of AI, Fireside Chat with Astra and Her Family of Robots, Human-Robot Panel Discussion.">
+        <figcaption>Astro, Astri, Astrad (Ted) and A.L.I.C.E. at "The Future of AI: Fireside Chat with Astra and Her Family of Robots," a human and robot panel discussion at Wright State University, November 18, 2026.</figcaption>
+      </figure>
+      <figure>
+        <img src="/images/etl-robots/robot-day-children_v1.webp" width="1600" height="901" loading="lazy" alt="Two smiling children sit on a quilt with Astro and Astri. One has an arm around Astro, who holds a teddy bear. Astri holds a doll.">
+        <figcaption>Young visitors with Astro and Astri at Air Force Museum Robot Day, November 21, 2026.</figcaption>
+      </figure>
+    </div>
+    <ul>
+      <li><b>InfraGard fireside chat</b>December 1, 2026</li>
+      <li><b>Air Force Museum Robot Day</b>November 21, 2026</li>
+      <li><b>Fireside chat, Wright State University</b>November 18, 2026</li>
+      <li><b>Wright Bros. AI and Innovation Day</b>October 6, 2026</li>
+    </ul>
+    <a class="wb-link" href="/etl-robots#events">See photos from every event</a>
+  </div>
+</section>
+
+<!-- THE STORE. It is part of ETL, not the parent. The store page itself says it is under construction, so this says so too. -->
+<style>
+  #almost-human-store { background: #1b100c; color: #f6ebe1; padding-top: 0; padding-left: 0; padding-right: 0; }
+  .ahs-front { display: block; }
+  .ahs-front img { display: block; width: 100%; height: clamp(260px, 44vw, 620px) !important; object-fit: cover; object-position: 50% 24%; }
+  .ahs-in { max-width: 1200px; margin: 0 auto; padding: 40px 36px 0; display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 48px; align-items: start; }
+  .ahs h2 { font-size: clamp(30px, 3.8vw, 48px); line-height: 1.1; margin: 0 0 16px; color: #fff; }
+  .ahs p { font-size: 17px; line-height: 1.65; color: #e6d6c8; }
+  .ahs .lab-btn { background: #ffc08f; border-color: #ffc08f; color: #1b100c; margin-top: 22px; font-size: 14.5px; padding: 17px 28px; }
+  .ahs .lab-btn:hover { background: #fff; border-color: #fff; }
+  .ahs-side { border-left: 3px solid #ffc08f; padding-left: 24px; }
+  .ahs-side h3 { font-weight: 500; font-size: 21px; color: #fff; margin: 0 0 6px; }
+  .ahs-side p { font-size: 15.5px; margin-bottom: 18px; }
+  @media (max-width: 860px) { .ahs-in { grid-template-columns: 1fr; gap: 28px; padding: 30px 24px 0; } }
+  @media (max-width: 640px) { #almost-human-store { padding: 0 0 44px !important; } .ahs-in { padding: 26px 16px 0; } }
+</style>
+<section id="almost-human-store" class="ahs" data-tab="home">
+  <a class="ahs-front" href="/etl-robot-store"><img src="/images/etl-store/storefront-home_v1.webp" loading="lazy" alt="Walk into the store: a brick storefront with a lit sign that reads Almost Human, Robot Experience Store, and open glass doors."></a>
+  <div class="ahs-in">
+    <div>
+      <h2>ALMOST HUMAN Robot Experience Store</h2>
+      <p class="ahs-line"><span>Developed at Emerging Technologies Laboratory.</span> <span>Experienced at ALMOST HUMAN.</span> <span>Supporting the next generation of research.</span></p>
+      <p>Meet the technology beyond the screen. The ALMOST HUMAN Robot Experience Store brings ETL's robots, intelligent characters, and interactive creations directly to the public. Visitors can explore emerging technologies firsthand, while purchases help support the laboratory's continued research and development.</p>
+      <a class="lab-btn" href="/etl-robot-store">Walk into the store</a>
+    </div>
+    <div class="ahs-side">
+      <h3>Part of the laboratory</h3>
+      <p>ETL operates the store. The research and the building happen in the laboratory, and money the store earns is meant to help pay for more of it.</p>
+      <h3>Still under construction</h3>
+      <p>This is an online store you can walk through now, and some things are not finished yet. Some items are made to order, some are coming soon, and some laboratory projects are not for sale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER. The earlier hero, word for word, moved below the explanation of the laboratory. -->
+<style>
+  #founder { background: #1a1a1a; }
+  #founder h2.hero-main { font-size: clamp(40px, 5.4vw, 72px); }
+  #founder .hero-stats { margin-bottom: 0; }
+</style>
+<section id="founder" data-tab="home">
+  <div style="max-width:1200px;margin:0 auto;">
+    <img src="/brand/etl-lockup-dark.svg" alt="ETL - Emerging Technologies Laboratory - Applied AI laboratory" loading="lazy" style="height:60px;width:auto;max-width:100%;display:block;margin:0 0 30px;">
+    <div class="hero-classification">Founder and Laboratory Director</div>
+    <h2 class="hero-main">
       <span class="line-white">Dr. Terry Oroszi <span style="color:#7fa8c9;font-size:0.42em;font-weight:300;font-style:italic;letter-spacing:0;">(Or-z)</span></span>
       <span class="line-dim">researcher &middot; professor &middot; mentor &middot; artist &middot; philanthrope</span>
-    </h1>
+    </h2>
     <div class="hero-divider"></div>
     <p class="hero-tagline" style="font-family:'Cormorant Garamond','Georgia',serif; font-size:clamp(17px, 1.7vw, 22px); font-style:italic; color:#d6cfc0; max-width:780px; line-height:1.55; margin:0 0 32px;">The laboratory studies human behavior in high stakes environments and builds tools that make that knowledge usable.</p>
     <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-num">ETL</div>
-        <div class="stat-label">Dayton, Ohio</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">100+</div>
-        <div class="stat-label">Publications</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">125+</div>
-        <div class="stat-label">Students Mentored</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">30+</div>
-        <div class="stat-label">Books</div>
-      </div>
+      <div class="stat"><div class="stat-num">ETL</div><div class="stat-label">Dayton, Ohio</div></div>
+      <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Publications</div></div>
+      <div class="stat"><div class="stat-num">125+</div><div class="stat-label">Students Mentored</div></div>
+      <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Books</div></div>
     </div>
+    <a class="lab-storelink" style="color:#a9cbe6" href="#director">Read the full biography</a>
   </div>
-
-
-</div>
+</section>
 
 <!-- ─────────────────────────────────────────────────────────────────────────
      HARVARD CREDENTIAL STRIP. Slim one-line band directly under the hero.
@@ -2967,6 +3287,7 @@ document.addEventListener('DOMContentLoaded', function(){
 #etl-cc .card::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(4,10,18,.2) 0%,rgba(4,10,18,.82) 68%,rgba(4,10,18,.94) 100%);opacity:0;transition:opacity .4s ease;pointer-events:none}
 #etl-cc .card:hover::after{opacity:1}
 #etl-cc .card>*:not(.hovershot){position:relative;z-index:1}
+#etl-cc .cardphoto{display:block;width:calc(100% + 36px);max-width:none;height:150px!important;object-fit:cover;object-position:50% 30%;margin:-16px -18px 14px}
 #etl-cc .engines{margin-top:52px;padding-top:36px;border-top:1px solid var(--line)}
 #etl-cc .engine-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
 @media(max-width:900px){#etl-cc .engine-grid{grid-template-columns:1fr 1fr}}
@@ -3042,7 +3363,7 @@ document.addEventListener('DOMContentLoaded', function(){
       <div class="cell"><div class="n small">21</div><div class="k">Live buildings</div></div>
     </div>
 
-    <div class="engines">
+    <div class="engines" id="four-engines">
       <div class="eyebrow"><span class="dot">&#9670;</span> 15 WEBSITES &nbsp;&middot;&nbsp; 4 ENGINES</div>
       <h2 style="font-family:'Spectral',serif;font-weight:300;font-size:clamp(26px,3.2vw,38px);color:#fff;margin:0 0 12px;line-height:1.15;">Fifteen distinct websites. Four engines underneath all of them.</h2>
       <p style="color:var(--mute);font-size:15px;max-width:700px;margin-bottom:8px;">All of the ETL IP agents run on at least one of the four engines. The Dose alone runs all four. Stop by.</p>
@@ -3093,8 +3414,9 @@ document.addEventListener('DOMContentLoaded', function(){
 <div class="wrap">
 
   <div id="viewA">
-    <div class="secthead"><h2>Find your building</h2><div class="meta">ROUTES BY WHO YOU ARE</div></div>
-    <p class="lede">Nine campus categories. You arrive knowing what you came for and you go straight to the door. Each card's left edge is its campus color &mdash; meant to match the building's color on your map just below.</p>
+    <div class="secthead" id="etl-directory"><h2>Explore the ETL Ecosystem</h2><div class="meta">FIND YOUR BUILDING</div></div>
+    <p class="lede">Discover the research tools, AI experiences, educational environments, robots, and applications developed across Emerging Technologies Laboratory.</p>
+    <p class="lede">Ten campus categories. You arrive knowing what you came for and you go straight to the door. Each card's left edge is its campus color.</p>
     <div id="domainGrid"></div>
     <div class="legend">
       <span><span class="sw" style="background:var(--green)"></span>Free everywhere</span>
@@ -3125,10 +3447,10 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script>
 (function(){
-  const C = {sec:'#46d6e6',health:'#5bd6a0',acad:'#e8b659',news:'#9b8cf0',biz:'#f0975a',mission:'#e8728c',gov:'#4a6fa5',dining:'#a8b54a',friends:'#f2765c'};
+  const C = {sec:'#46d6e6',health:'#5bd6a0',acad:'#e8b659',news:'#9b8cf0',biz:'#f0975a',mission:'#e8728c',gov:'#4a6fa5',dining:'#a8b54a',friends:'#f2765c', robots:'#e39a63'};
   const DOM = {
     sec:'Security & Eval', health:'Health', acad:'Academia',
-    news:'News & Pub', biz:'Professional', mission:'Mission', gov:'Government', dining:'Dining', friends:'Friends'
+    news:'News & Pub', biz:'Professional', mission:'Mission', gov:'Government', dining:'Dining', friends:'Friends', robots:'Robots & Physical'
   };
 
   const platforms = [
@@ -3171,18 +3493,22 @@ document.addEventListener('DOMContentLoaded', function(){
     // Standardized Patients, added 2026-10-20, Dr. O: "add Standardized Patient card to ETL homepage so I can find it", placed with the education buildings.
     // Links to the SP case generator. Pending until the Azure keys are in Netlify; then set access and capture a hover image named standardized-patients.webp.
     {name:'Standardized Patients', url:'/sp-case-generator', role:'SP cases for medical and nursing teaching', dom:'acad', type:'engine', n:1, tool:'Case generator &middot; Naomi Baptiste', access:'pending'},
-    {name:'ETL Robots',       url:'/etl-robots',                                      role:'Robots with faces, voices, and lives of their own', dom:'friends', type:'engine', tool:'Meet them, rent them, buy them', access:'pending', bare:true},
+    {name:'ETL Robots',       url:'/etl-robots',                                      role:'Robots with faces, voices, and lives of their own', dom:'robots', type:'engine', tool:'Meet them, rent them, buy them', access:'pending', bare:true, first:3, photo:'/images/rent/rent-lineup-v3.webp'},
+    // The store card (Dr. O, 2026-12-30). The store page says it is under construction, so this card says so too. Change status when that sign comes down.
+    {name:'ALMOST HUMAN Robot Experience Store', url:'/etl-robot-store',              role:'Our public store: walk in and look around', dom:'robots', type:'engine', tool:'Robots, characters and interactive creations', access:'pending', bare:true, status:'Under construction, come in', first:2, photo:'/images/etl-store/storefront-home_v1.webp'},
     // LumVivo, added 2026-10-22, Dr. O: "I want lumvivo, it's ready." Designed and built by Dr. O. A tabletop hologram pod: a character floats in angled glass,
     // a visitor presses a lit button to choose one, and talks with it. The card links to the hologram page (the same page the pod runs); add ?box=1 only inside the pod.
     // The pod itself is not for sale and has no price. Free here means the page's free daily messages. Capture a hover image named lumvivo.webp.
-    {name:'LumVivo',              url:'/good-company/hologram.html',                      role:'The talking hologram pod: a character floats in glass and talks with you', dom:'friends', type:'engine', tool:'Press a lit button &middot; choose a character &middot; talk', access:'free'},
+    {name:'LumVivo',              url:'/good-company/hologram.html',                      role:'The talking hologram pod: a character floats in glass and talks with you', dom:'robots', type:'engine', tool:'Press a lit button &middot; choose a character &middot; talk', access:'free', first:1, photo:'/images/etl-store/lumvivo-holopod-v1.jpg'},
     // The Rising Sun Court, added 2026-10-18, Dr. O. A prototype, so it is Pending, but the link is live: it opens the Rising Sun Court web page (the seven fairies, the light and the candles, the free preview, the alert form). The panel is /rising-sun/panel.html, reached from that page. 2026-10-19, Dr. O: the card links to the website, not the panel.
     // The panel asks for the sun's key. Set access to 'free' or 'paid' when it ships.
-    {name:'The Rising Sun Court', url:'/rising-sun/',                                     role:'A sunrise light and fairy candles, each with a fairy inside', dom:'friends', type:'engine', tool:'Meet the seven fairies &middot; try it free', access:'pending'},
+    {name:'The Rising Sun Court', url:'/rising-sun/',                                     role:'A sunrise light and fairy candles, each with a fairy inside', dom:'robots', type:'engine', tool:'Meet the seven fairies &middot; try it free', access:'pending', photo:'/images/etl-store/rising-sun-light-v2.jpg'},
     {name:'M.E. (My Echo)',    url:'https://my-echo.me/',                   role:'Always there when they need you',     dom:'friends', type:'engine', tool:'Try the free demo &middot; build your own for a custom estimate', access:'free'},
   ];
 
   const domains = [
+    // Robots and physical products lead the directory (Dr. O, 2026-12-30), so they are not buried among the digital cards.
+    {key:'robots',  label:'Robots & Physical Products', color:C.robots},
     {key:'sec',     label:'Security & Evaluation',    color:C.sec},
     {key:'friends', label:'Friends',                  color:C.friends},
     {key:'health',  label:'Health',                   color:C.health},
@@ -3224,12 +3550,13 @@ document.addEventListener('DOMContentLoaded', function(){
     const head   = p.type==='engine'
       ? `<div class="toolline"><span class="lbl">Engine</span>${p.tool}${p.n ? ` &middot; ${p.n} agent${p.n===1?'':'s'}` : ''}</div>`
       : `<div class="count">${p.n}<span class="lbl">Agents</span></div>`;
-    const foot   = p.bare ? '' : (p.type==='engine' ? '<span class="pill engine">Tool-led</span>' : '') + accPill(p.access, p.price);
+    const foot   = p.bare ? (p.status ? `<span class="pill">${p.status}</span>` : '') : (p.type==='engine' ? '<span class="pill engine">Tool-led</span>' : '') + accPill(p.access, p.price);
     const travel = p.travel ? `<span class="travel">&#8596; ${p.travel}</span>` : '';
     const shot   = (p.url && p.access !== 'pending')
       ? `<img class="hovershot" src="/images/campus-hover/${HOVER_FILE[p.name] || slug(p.name)}.webp" alt="" loading="lazy" decoding="async">`
       : '';
-    const inner  = `${shot}${tag}<div class="top"><div><div class="name">${p.name}</div><div class="role">${p.role}</div></div>${head}</div><div class="foot">${foot}${travel}</div>`;
+    const photo  = p.photo ? `<img class="cardphoto" src="${p.photo}" alt="" loading="lazy" decoding="async">` : '';
+    const inner  = `${shot}${photo}${tag}<div class="top"><div><div class="name">${p.name}</div><div class="role">${p.role}</div></div>${head}</div><div class="foot">${foot}${travel}</div>`;
     if (p.url) {
       const ext = p.url.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
       return `<a href="${p.url}"${ext} class="card${pend}" style="border-left-color:${C[p.dom]}">${inner}</a>`;
@@ -3240,7 +3567,7 @@ document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('domainGrid').innerHTML = domains.map(d => {
     const cards = platforms
       .filter(p => p.dom === d.key)
-      .sort((a,b) => (a.access==='pending'?1:0)-(b.access==='pending'?1:0) || (b.n||0)-(a.n||0));
+      .sort((a,b) => (b.first||0)-(a.first||0) || (a.access==='pending'?1:0)-(b.access==='pending'?1:0) || (b.n||0)-(a.n||0));
     return `<div class="domain"><div class="domain-label"><span class="tag" style="color:${d.color}">${d.label}</span><span class="rule"></span><span class="cnt">${cards.length} building${cards.length>1?'s':''}</span></div><div class="grid cols">${cards.map(c=>cardHTML(c,false)).join('')}</div></div>`;
   }).join('');
 
