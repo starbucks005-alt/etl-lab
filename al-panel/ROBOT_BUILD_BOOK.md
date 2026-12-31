@@ -716,6 +716,26 @@ Ideas and design decisions are Dr. O's. Nothing in this section is built yet.
 
 **In the 3D store (Dr. O, 2026-12-25):** everything designed here is meant to go in the Almost Human Store, https://emerging-tech-lab.com/etl-robot-store (`etl-robot-store.html`). The dogs are already there, in the K9 Command Center on the ground floor. Dr. O put the twins and the full-size dogs up for sale, made to order, on 2026-12-25. Anything for children needs its safety testing first.
 
+### The twins' food and care package: Dr. O's plan (2026-12-31)
+
+Ideas and design decisions are Dr. O's.
+
+**Built 2026-12-31, on the twin control page (`al-panel/twin-control.html`):** Daily care (what each twin is wearing and holding, something just about each one, news for both) and the pantry (the food they own, given to them, or back in its box). No scan code for the twins, because they can be told. The no purchase pressure rule above holds for them too.
+
+**Why:** the twins can sit at the dinner table with their humans and pretend to eat. They already have tea parties.
+
+**What robot food is, in Dr. O's words, and what the twins say:** visually appealing, fun, never tastes bad, and robot kids love to eat it, especially when they get to choose which one.
+
+**How it looks (not made yet):**
+
+- It must look different from human food, and different from the robot dog food.
+- It looks something like human food, with a robotic twist.
+- It is for adults who take care of their twins, not for children.
+
+**The care package (not made yet):** it comes when you get your robot, and it includes a card on how to care for your robot.
+
+**Not decided:** the foods and their names, the box, what else goes in the care package, and the words on the card.
+
 ## The minis' stage in the 3D store (Dr. O, 2026-12-25)
 
 Dr. O: "they're hiding in the corner" and "CELEBRATE THEM!!" The mini robot dogs stand on their own lit stage in the open floor, the first thing people see coming in from the lobby, with an arch of lights, a big sign and $450 each. The bouncing ball came out the same day (Dr. O).
