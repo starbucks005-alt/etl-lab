@@ -91,6 +91,13 @@ const gc = require('../netlify/functions/_gc-config.js');
   await P({ action: 'pantry', op: 'back', name: 'Pizza Party' }); s = await P({ action: 'pantry', op: 'remove', name: 'Birthday Cake' });
   assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]); assert.deepStrictEqual(by(s, 'volume'), { astro: 50, astri: 80 }); assert.strictEqual(s.j.care.news, care.news);
 
+  // 2026-12-31, the speech Astro made up, from Dr. O's video: never spoken, never remembered, and ordinary child talk is left alone
+  const speech = "I'm Astro, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. What would you like to do?";
+  const talk = async (robot, reply) => { at += 200000; const v = []; await H(robot, {}, 'mm hm', { ask: async (x) => { sys = x; return reply; }, speak: async (w) => { v.push(w); return Buffer.alloc(8, 1); } }); return v[0]; };
+  assert.strictEqual(await talk('astro', speech), 'Huh? Do you wanna play a game with me and TB?'); assert.ok(/Never give a speech about what you are for/.test(sys));
+  assert.ok(!/designed/.test(JSON.stringify(Array.from(m.entries()))), 'not remembered');
+  for (const ok of ['I love my dinosaurs! Do you like dinosaurs?', 'Robot food, of course! It is so pretty!', 'No, I am a robot! Dr. O built me. Do you want to play?', 'TB is safe in my arms.', 'Be kind and share!']) assert.strictEqual(await talk('astro', ok), ok);
+
   // start: needs a topic; runs its turns, both speak, then they are back to normal by themselves
   assert.strictEqual((await P({ action: 'start' })).code, 400);
   const polls = async () => { for (const r of ['astri', 'astro']) { const x = await H(r, { fireside: 'poll' }); if (x.headers['X-Cue']) { at += 4000; await H(r, { fireside: 'done', cue: x.headers['X-Cue'] }); } } };
