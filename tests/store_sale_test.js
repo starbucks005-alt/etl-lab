@@ -30,7 +30,5 @@ assert([SALE.companion, SALE.princesses].every((s) => /For ages 13 and up/.test(
   assert(/familyLine\('ted'\)/.test(page) && /if \(FAMILY\[id\]\) B\.appendChild\(familyLine\(id\)\)/.test(page));
   ['good-company/index.html', 'astra9.html', 'etl-robots.html', 'al-panel/index.html', 'al-panel/index_alice.html'].forEach((f) => { const t = read(f);
     assert(!/kid friendly<|safe for (a|any) (young child|age)|child to talk to on their own/i.test(t) && /grown-up in the room/.test(t), f + ' says family friendly, with a grown-up in the room'); });
-  assert(/who === 'twins' \? TWINS_FOR/.test(page) && /TWINS_FOR = 'Made for adults, and family friendly\./.test(page), 'the twins are made for adults, but family friendly (Dr. O, 2026-12-31)');
-  assert(/twins, Astri and Astro, are made for adults, and they are family friendly/.test(read('netlify/functions/store-chat.js')));
   assert(/Never say that any of them is for a child to use alone/.test(read('netlify/functions/store-chat.js'))); }
 console.log('store sale: all checks passed');

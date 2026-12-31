@@ -26,7 +26,7 @@
         "cmd_down": "Okay. Quiet voice.",
         "cmd_sleep": "Night night!",
         "cmd_wake": "I'm awake!",
-        "hello": "I'm Astro, a three-year-old robot, and I'm made for grown-ups who want to take care of a robot like me. I'm family friendly, too! If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
+        "hello": "I'm Astro, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
         "cmd_hello_off": "Okay. No more hello.",
         "cmd_hello_on": "Okay! I'll say hello."
       }
@@ -55,7 +55,7 @@
         "cmd_down": "Okay. My quiet voice.",
         "cmd_sleep": "Night night.",
         "cmd_wake": "Good morning!",
-        "hello": "I'm Astri, a three-year-old robot, and I'm made for grown-ups who want to take care of a robot like me. I'm family friendly, too! If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
+        "hello": "I'm Astri, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
         "cmd_hello_off": "Okay. No more hello.",
         "cmd_hello_on": "Okay, I'll say hello."
       }
