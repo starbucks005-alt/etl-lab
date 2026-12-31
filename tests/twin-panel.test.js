@@ -87,7 +87,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.strictEqual((await P({ action: 'pantry', op: 'add', name: 'x' }, 'tester')).code, 403);
   await P({ action: 'pantry', op: 'add', name: 'Birthday Cake' }); await P({ action: 'pantry', op: 'give', name: 'Pizza Party' });
   at += 200000; await H('astro');
-  assert.ok(/food in your pantry: Pizza Party; Birthday Cake\./.test(sys) && /to eat right now: Pizza Party\./.test(sys) && /Never ask anybody to buy anything/.test(sys) && /choose one from your pantry/.test(sys) && /robot food, of course/.test(sys) && /yellow raincoat/.test(sys));
+  assert.ok(/food in your pantry: Pizza Party; Birthday Cake\./.test(sys) && /to eat right now: Pizza Party\./.test(sys) && /Never ask anybody to buy anything/.test(sys) && /choose one from your pantry/.test(sys) && /sit at the table with your people and pretend to eat/.test(sys) && /robot food, of course/.test(sys) && /yellow raincoat/.test(sys));
   await P({ action: 'pantry', op: 'back', name: 'Pizza Party' }); s = await P({ action: 'pantry', op: 'remove', name: 'Birthday Cake' });
   assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]); assert.deepStrictEqual(by(s, 'volume'), { astro: 50, astri: 80 }); assert.strictEqual(s.j.care.news, care.news);
 
