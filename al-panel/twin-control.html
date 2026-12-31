@@ -37,6 +37,9 @@
   input[type=text],input[type=password],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
   textarea{display:block;min-height:104px;resize:vertical;line-height:1.45}
   .care{display:grid;grid-template-columns:1fr;gap:0 16px} @media(min-width:620px){.care{grid-template-columns:1fr 1fr}}
+  #foods{list-style:none;margin:10px 0 0;padding:0} #foods li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  #foods span{flex:1 1 150px;color:var(--ink);font-weight:600;overflow-wrap:anywhere} #foods em{display:block;font-style:normal;font-weight:400;font-size:.92rem;color:var(--mute)}
+  .add{display:flex;gap:8px} .add input{flex:1;min-width:0}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:.95rem;text-align:left}
   .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px} .row>*{flex:1 1 150px}
   #who{margin-top:0}
@@ -76,6 +79,14 @@
       <button type="button" class="go" id="saveCare" style="width:100%;margin-top:10px">Save for the twins</button>
     </section>
 
+    <!-- The pantry, 2026-12-31, Dr. O: "the parents can keep a digital pantry of what food they own". No scan code: the twins can be told. -->
+    <section class="card">
+      <h2>Pantry</h2>
+      <p class="q" style="margin-top:6px">The robot food the twins own. They only ask for what is here.</p>
+      <ul id="foods"></ul>
+      <form id="addFood"><label for="food">Add a food</label><div class="add"><input id="food" type="text" maxlength="60" autocomplete="off"><button class="go" type="submit">Add</button></div></form>
+    </section>
+
     <section class="card">
       <h2>Get them talking</h2>
       <div class="row" id="who">
@@ -110,6 +121,7 @@
   var CARE = ['wear-astro', 'wear-astri', 'about-astro', 'about-astri', 'news'];
   try { key = localStorage.getItem('box_key') || ''; } catch (_) {}
   var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.', pick_two: 'Pick two different ones to talk.',
+    food_name: 'Type the name of the food first.', food_there: 'That food is already in the pantry.', pantry_full: 'The pantry holds 40 foods. Take one out first.',
     care_too_long: 'One of the boxes is too long. Keep each under 600 letters.', did_not_save: 'That did not save. Try again.', store_unavailable: 'The website could not reach its storage. Try again in a minute.' };
   function say(t) { $('msg').textContent = t || ''; }
   function lock(t) { $('app').hidden = true; $('lock').hidden = false; say(t || ''); }
@@ -156,6 +168,19 @@
     var t = careDirty ? 'Not saved yet.' : c.at ? 'Saved ' + new Date(c.at).toLocaleDateString([], { month: 'long', day: 'numeric' }) + ' at ' + clock(c.at) + '.' : 'This is what they know now.';
     if ($('careNow').textContent !== t) $('careNow').textContent = t;
   }
+  function paintPantry() {
+    var sig = JSON.stringify(data.pantry), ul = $('foods'); if (ul.getAttribute('data-sig') === sig) return;      // redrawn only when it changed, so a button is never pulled from under a finger
+    ul.setAttribute('data-sig', sig); ul.textContent = '';
+    if (!data.pantry.length) ul.appendChild(el('li', 'q', 'Nothing in the pantry yet.'));
+    data.pantry.forEach(function (f) {
+      var li = el('li'), s = el('span', '', f.name); s.appendChild(el('em', '', f.out ? 'They have it now' : 'In its box')); li.appendChild(s);
+      [[f.out ? 'Put it back' : 'Give it to them', f.out ? 'back' : 'give'], ['Remove', 'remove']].forEach(function (x) {
+        var b = el('button', '', x[0]); b.type = 'button'; b.setAttribute('aria-label', x[0] + ': ' + f.name);
+        b.addEventListener('click', function () { act({ action: 'pantry', op: x[1], name: f.name }); }); li.appendChild(b);
+      });
+      ul.appendChild(li);
+    });
+  }
   function person(id) { return data.people.filter(function (p) { return p.id === id; })[0]; }
   function pair() { return [$('one').value, $('two').value]; }
   function grown() { return pair().every(function (id) { return person(id).grown; }); }
@@ -181,7 +206,7 @@
       $(t.id + '-note').textContent = t.quiet ? 'Answers only to \u201c' + t.name + (t.id === 'astro' ? '\u201d or \u201cAstro' : '') + '\u201d until ' + clock(t.quiet_until) + '.' : 'Chats with everyone.';
       if (!sliding[t.id]) { $(t.id + '-vol').value = t.volume; $(t.id + '-out').textContent = t.volume; }
     });
-    people(); paintCare();
+    people(); paintCare(); paintPantry();
     if (!shown.length) {
       shown = ideas().slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5); $('ideas').textContent = '';
       shown.forEach(function (i) { var b = el('button', '', i); b.type = 'button'; b.addEventListener('click', function () { $('topic').value = i; }); $('ideas').appendChild(b); });
@@ -218,6 +243,10 @@
       if (careText().join('\n') === v.join('\n')) careDirty = false;
       paintCare(); say('Saved. The twins know it from their next answer.');
     });
+  });
+  $('addFood').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = $('food').value.trim(); if (!v) { say(WORDS.food_name); return; }
+    act({ action: 'pantry', op: 'add', name: v }).then(function (ok) { if (ok) $('food').value = ''; });
   });
   $('bothQuiet').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: true }); });
   $('bothNormal').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: false }); });

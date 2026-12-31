@@ -560,6 +560,20 @@ const careNote = (robot, entry, panel) => {
   if (c.news) parts.push('News for you and your twin: "' + c.news + '"');
   return parts.length ? ' From Dr. O, who takes care of you, and newer than your other notes. ' + parts.join(' ') + ' Talk about these the way a three-year-old does when they fit, and never make up more about them.' : '';
 };
+/* THE TWINS' PANTRY, 2026-12-31, Dr. O: "the parents can keep a digital pantry of what food they own". No scan code, because the twins can be told. Pretend food, for the grown-up who
+   takes care of them. Kept as pantry: [{ name, out }]; out means it has been given to them and is not back in its box. Her rule from the dogs' plan holds here too: no purchase pressure. */
+const pantryOf = (panel) => (Array.isArray(panel && panel.pantry) ? panel.pantry : []).filter((f) => f && f.name).map((f) => ({ name: String(f.name), out: !!f.out }));
+const pantryNote = (robot, entry, panel) => {
+  if (!TWIN_NAMES[robot] || !entry || !entry.family_blob) return '';
+  const all = pantryOf(panel);
+  /* 2026-12-31, Dr. O: "what do 3-year-old robot twins eat? Well, robot food, of course." */
+  const eat = ' If someone asks what you eat: robot food, of course! You are a robot, so it is pretend food, only for robots. Never tell a person to eat it.';
+  if (!all.length) return eat + ' You have none in your pantry yet. Do not make up the name of one, and never ask anybody to buy any.';
+  const out = all.filter((f) => f.out).map((f) => f.name);
+  return eat + ' The food in your pantry: ' + all.map((f) => f.name).join('; ') + '. ' +
+    (out.length ? 'You and your twin have been given this to eat right now: ' + out.join('; ') + '. You can say what you think of it. ' : 'None of it is out right now. ') +
+    'Only ask for food that is in your pantry, and never ask twice. If someone names a robot food that is not in it, just say you do not have that one, and do not sound sad. Never ask anybody to buy anything.';
+};
 const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
 /* Their written selves name these as what they love most, so every talk drifts to them. With a topic set they are left out, unless the topic is one of them. */
 const FAVORITES = [[/\btea part/i, 'tea parties'], [/\bi[\s-]*spy\b/i, 'I Spy'], [/\bTB\b|\bteddy bear/i, 'the teddy bear TB'], [/\bpeekaboo\b/i, 'peekaboo'], [/\bsimon says\b/i, 'Simon says'], [/\bhide and seek\b/i, 'hide and seek']];
@@ -751,7 +765,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     // 2026-12-25: a turn ends where a sentence does. Teddy's stopped at "Owen and Charlotte c", cut at 400 letters.
-    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + careNote(robot, entry, panel) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
+    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
@@ -1042,7 +1056,7 @@ exports.handler = async (event, deps = {}) => {
       const i = brief && mayTurn ? String(t || '').search(FRIEND_TAG) : -1;      // her words to her friend are kept, so they can still start talking on their own
       return i >= 0 ? wholeSentences(t.slice(0, i), 110) + ' [TO FRIEND] ' + wholeSentences(t.slice(i).replace(FRIEND_TAG, ''), 150) : wholeSentences(t, brief || entry.max_chars || 400);
     };
-    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + careNote(robot, entry, panel) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;
@@ -1083,5 +1097,5 @@ exports.handler = async (event, deps = {}) => {
 /* for robot-units.js: a character with both words and a voice for a board */
 exports.knows = (robot) => !!(PERSONAS[robot] && PERSONAS[robot].prompt && voiceFor(robot));
 /* for twin-panel.js */
-exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), careOf, openStore, ROOM };
+exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), careOf, pantryOf, openStore, ROOM };
 exports._test = { wholeSentences, SERIOUS, MEDICAL, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };

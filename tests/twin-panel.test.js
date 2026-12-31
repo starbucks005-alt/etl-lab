@@ -80,6 +80,17 @@ const gc = require('../netlify/functions/_gc-config.js');
   await P({ action: 'topic', topic: 'dinosaurs' }); await P({ action: 'topic', topic: '' });
   at += 5 * 86400000; await H('astri'); assert.ok(/yellow raincoat/.test(sys), 'it stays until she changes it, and a topic does not touch it');
 
+  // 2026-12-31, the pantry: only food she owns, and no purchase pressure
+  at += 200000; await H('astri'); assert.ok(/robot food, of course/.test(sys) && /none in your pantry yet/.test(sys) && !/The food in your pantry/.test(sys));
+  s = await P({ action: 'pantry', op: 'add', name: ' Pizza Party ' }); assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]);
+  for (const b of [{ op: 'add', name: 'pizza party' }, { op: 'add', name: '' }, { op: 'eat', name: 'x' }]) assert.strictEqual((await P(Object.assign({ action: 'pantry' }, b))).code, 400);
+  assert.strictEqual((await P({ action: 'pantry', op: 'add', name: 'x' }, 'tester')).code, 403);
+  await P({ action: 'pantry', op: 'add', name: 'Birthday Cake' }); await P({ action: 'pantry', op: 'give', name: 'Pizza Party' });
+  at += 200000; await H('astro');
+  assert.ok(/food in your pantry: Pizza Party; Birthday Cake\./.test(sys) && /to eat right now: Pizza Party\./.test(sys) && /Never ask anybody to buy anything/.test(sys) && /robot food, of course/.test(sys) && /yellow raincoat/.test(sys));
+  await P({ action: 'pantry', op: 'back', name: 'Pizza Party' }); s = await P({ action: 'pantry', op: 'remove', name: 'Birthday Cake' });
+  assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]); assert.deepStrictEqual(by(s, 'volume'), { astro: 50, astri: 80 }); assert.strictEqual(s.j.care.news, care.news);
+
   // start: needs a topic; runs its turns, both speak, then they are back to normal by themselves
   assert.strictEqual((await P({ action: 'start' })).code, 400);
   const polls = async () => { for (const r of ['astri', 'astro']) { const x = await H(r, { fireside: 'poll' }); if (x.headers['X-Cue']) { at += 4000; await H(r, { fireside: 'done', cue: x.headers['X-Cue'] }); } } };

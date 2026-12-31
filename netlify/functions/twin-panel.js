@@ -7,6 +7,7 @@
      volume { robot, volume: 10 to 100 }                   how loud the live answers are made
      topic { topic }                        the topic for their ordinary talk, for TOPIC_MS; an empty topic clears it
      care { wearing: { astri, astro }, about: { astri, astro }, news }   Daily care, 2026-12-31, Dr. O: what they are wearing and other things about them, until she changes it
+     pantry { op: "add" | "remove" | "give" | "back", name }   the food they own (2026-12-31, Dr. O); give means it is out for them, back means it is in its box again
      start { topic, turns, pair }           two of them talk about it, then stop by themselves. pair is two ids from PEOPLE; without it, the twins.
                                             2026-12-25, Dr. O: "Can the adults be added to this page?"
      stop                                   ends that chat now
@@ -22,8 +23,9 @@ const PEOPLE = [{ id: 'alice', name: 'ALICE', grown: true }, { id: 'astra', name
   { id: 'guardianf', name: 'Guardian F', grown: true }, { id: 'astro', name: 'Teddy', grown: false }, { id: 'astri', name: 'Astri', grown: false }];
 const TOPIC_MS = 3 * 3600000;
 const USED_KEPT = 12;
+const PANTRY_MAX = 40;
 const CARE_MAX = 600;      // letters in each Daily care box
-const IDEAS = ['snow and building a snowman', 'decorating Christmas cookies', 'what clouds are made of', 'dinosaurs', 'what it would be like to live on the moon', 'silly animals and the sounds they make',
+const IDEAS = ['what three-year-old robot twins eat: robot food, of course', 'snow and building a snowman', 'decorating Christmas cookies', 'what clouds are made of', 'dinosaurs', 'what it would be like to live on the moon', 'silly animals and the sounds they make',
   'what is at the bottom of the ocean', 'building the biggest pillow fort ever', 'what dogs dream about', 'their favorite colors and why', 'what they want to be when they grow up', 'bugs that glow in the dark',
   'the best pizza toppings, even weird ones', 'trains and where they go', 'what makes a good friend', 'being brave when something is scary', 'music and dancing', 'a garden where anything could grow',
   'what grown-ups do all day', 'a pretend trip on a pirate ship'];
@@ -102,6 +104,21 @@ exports.handler = async (event, deps = {}) => {
       const p = (await head.panelGet(deps, store)) || {};
       await head.panelSet(Object.assign({}, p, { care: { wearing: pick(w), about: pick(b), news: clean(body.news, CARE_MAX), at: t } }), now, deps, store);
       if (head.careOf(await head.panelGet(deps, store)).at !== t) return json(502, { error: 'did_not_save' });      // read back, so "saved" is true
+    } else if (action === 'pantry') {
+      const name = clean(body.name, 60), same = (f) => f.name.toLowerCase() === name.toLowerCase();
+      if (!name) return json(400, { error: 'food_name' });
+      if (!['add', 'remove', 'give', 'back'].includes(body.op)) return json(400, { error: 'unknown_action' });
+      const p = (await head.panelGet(deps, store)) || {};
+      let list = head.pantryOf(p);
+      const has = list.some(same);
+      if (body.op === 'add') {
+        if (has) return json(400, { error: 'food_there' });
+        if (list.length >= PANTRY_MAX) return json(400, { error: 'pantry_full' });
+        list.push({ name, out: false });
+      } else if (body.op === 'remove') list = list.filter((f) => !same(f));
+      else list = list.map((f) => (same(f) ? { name: f.name, out: body.op === 'give' } : f));
+      await head.panelSet(Object.assign({}, p, { pantry: list }), now, deps, store);
+      if (JSON.stringify(head.pantryOf(await head.panelGet(deps, store))) !== JSON.stringify(list)) return json(502, { error: 'did_not_save' });
     } else if (action === 'stop') {
       const r = await director('end');
       if (!r.ok && !/no fireside chat/i.test((r.body && r.body.error) || '')) return json(409, { error: 'chat_refused', detail: clean(r.body && r.body.error, 160) });
@@ -118,7 +135,7 @@ exports.handler = async (event, deps = {}) => {
       twins.push({ id, name: NAMES[id], connected: up(id), quiet, quiet_until: quiet ? c.until : 0, volume: Number(p.volume && p.volume[id]) || 50 });
     }
     const topicOn = !!p.topic && t < Number(p.topic_until || 0);
-    return json(200, { twins, people, care: head.careOf(p), topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS, ideas_grown: IDEAS_GROWN,
+    return json(200, { twins, people, care: head.careOf(p), pantry: head.pantryOf(p), topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS, ideas_grown: IDEAS_GROWN,
       chat: chat ? { on: !!chat.on, ours: !!chat.home, living: !!chat.living, pair: chat.home ? chat.order || [] : [], topic: chat.topic || '', run: chat.run || 0, turns: chat.run_max || 0, why: chat.why || '', speaking: chat.cue ? chat.cue.name : '',
         lines: chat.home ? (chat.lines || []).map((l) => ({ who: l.seat === 'astro' ? NAMES.astro : l.who, text: l.text })) : [] } : null });
   } catch (e) {
