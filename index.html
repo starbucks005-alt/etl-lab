@@ -866,43 +866,14 @@
 </head>
 <body>
 
-<!-- Reorder top of page on load (R3 identity layer):
-     1. Harvard credential strip (#latest-credential)
-     2. Briefing band (#briefing-card)
-     3. Operational Behavioral Science definition (#obs-discipline)
-     4. ETL Identity Stack (#identity-stack)
-     5. The SLR Method (#slr-method)
-     6. Live Platforms / AI Agents (#network)
-     7. Meet the Lab PI (#ai-twin)
-     8. Talks & Keynotes (#talks)
-     9. AI Governance talk (#intel)
-     10. Forbes Publications (#publications)
-     Hero + ticker stay on top; this chains the key sections after them.
-     R3 identity flow: name the discipline, show the stack, name the method,
-     then show the platforms, then introduce the PI behind them. -->
+<!-- Section order on the Home tab (Dr. O, 2026-12-30): introduction, What We Build, robots and physical products, the ALMOST HUMAN store,
+     the digital ecosystem (directory and live map), Research and Education, the founder, More From the Lab, the daily briefings, contact.
+     Sections of the other tabs keep their own order after these. Each subject is explained once; link to it, do not repeat it. -->
 <script>
 document.addEventListener('DOMContentLoaded', function(){
-  var ticker = document.querySelector('.ticker-wrap');
-  var hero = document.getElementById('hero');
-  var build = document.getElementById('what-we-build');
-  var store = document.getElementById('almost-human-store');
-  var founder = document.getElementById('founder');
-  var harvard = document.getElementById('latest-credential');
-  var joinTheLab = document.getElementById('join-the-lab');
-  var briefing = document.getElementById('briefing-card');
-  var obs = document.getElementById('obs-discipline');
-  var slr = document.getElementById('slr-method');
-  var network = document.getElementById('network');
-  var agents = document.getElementById('agent-architecture');
-  var etlpa = document.getElementById('etl-pa');
-  var aitwin = document.getElementById('ai-twin');
-  var cc = document.getElementById('command-center');
-  var etlcc = document.getElementById('etl-cc');
-  var talks = document.getElementById('talks');
-  var intel = document.getElementById('intel');
-  var pub = document.getElementById('publications');
-  var anchor = ticker;
-  [hero, build, store, etlcc, cc, founder, harvard, joinTheLab, briefing, obs, slr, network, agents, etlpa, aitwin, talks, intel, pub].forEach(function(node){
+  var anchor = document.querySelector('.ticker-wrap');
+  ['hero', 'what-we-build', 'robots-products', 'almost-human-store', 'etl-cc', 'command-center', 'research-education', 'founder', 'more-etl', 'briefing-card',
+   'network', 'talks', 'intel', 'publications'].map(function(id){ return document.getElementById(id); }).forEach(function(node){
     if (anchor && node) {
       anchor.insertAdjacentElement('afterend', node);
       anchor = node;
@@ -1001,7 +972,7 @@ document.addEventListener('DOMContentLoaded', function(){
   .nav-dropdown:focus-within > .nav-submenu { display: block; }
   .nav-links > .nav-dropdown:last-child > .nav-submenu { left: auto; right: 0; transform: none; }
   .nav-submenu { max-height: calc(100vh - 80px); overflow-y: auto; }
-  #hero, #what-we-build, #ai-intelligence, #robots-products, #software-platforms, #education-research, #almost-human-store, #founder, #four-engines, #etl-directory { scroll-margin-top: 12px; }
+  #hero, #what-we-build, #ai-intelligence, #robots-products, #software-platforms, #education-research, #almost-human-store, #research-education, #obs-discipline, #slr-method, #agent-architecture, #working-robots, #founder, #more-etl, #four-engines, #etl-directory { scroll-margin-top: 12px; }
   @media (max-width: 1279px) {
     .nav-links { display: none; }
     .nav-hamburger { display: flex; }
@@ -1072,7 +1043,7 @@ document.addEventListener('DOMContentLoaded', function(){
       </ul>
     </li>
     <li class="nav-dropdown">
-      <a href="#education-research" onclick="closeMenu()">Education &amp; Research</a>
+      <a href="#research-education" onclick="closeMenu()">Education &amp; Research</a>
       <ul class="nav-submenu">
         <li><a href="/classrooms" onclick="closeMenu()">ETL Classrooms</a></li>
         <li><a href="/sp-case-generator" onclick="closeMenu()">Standardized Patients</a></li>
@@ -1332,18 +1303,10 @@ document.addEventListener('DOMContentLoaded', function(){
   .wb h3 { font-weight: 500; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.12; margin: 0 0 12px; }
   .wb p { font-size: 16.5px; line-height: 1.65; }
   .wb-lead { max-width: 780px; color: #3a4753; }
-  .wb-flow { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); margin: 30px 0 40px; border-top: 3px solid #28527a; }
-  .wb-flow li { padding: 18px 24px 0 0; font-size: 16px; line-height: 1.5; color: #3a4753; }
-  .wb-flow li + li { padding-left: 24px; border-left: 1px solid #cfcdc2; }
-  .wb-flow b { display: block; font-family:'Spectral',serif; font-weight: 500; font-size: 21px; line-height: 1.25; color: #16202b; margin-bottom: 4px; }
-  .wb-ai { background: #10202f; color: #e6edf3; padding: 36px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 40px; }
-  .wb-ai p { color: #c3cfda; }
-  .wb-ai dl { display: grid; gap: 14px; }
-  .wb-ai dt { font-weight: 700; color: #fff; font-size: 16px; }
-  .wb-ai dd { font-size: 15px; line-height: 1.55; color: #b7c5d1; }
   .wb-link { display: inline-block; margin-top: 14px; font-weight: 700; color: #1f4a72; text-underline-offset: 4px; }
-  .wb-ai .wb-link { color: #a9d0ee; }
-  .wb-robots { background: #1b1613; color: #f3ebe2; margin-top: 20px; }
+  #robots-products { background: #1b1613; color: #f3ebe2; padding: 0 !important; }
+  #robots-products > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
+  #robots-products h2 { color: #fff; font-size: clamp(30px, 3.4vw, 44px); }
   .wb-robots-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); }
   .wb-robots-top > div { padding: 40px 36px; }
   .wb-robots-top p { color: #dacdc0; margin-bottom: 14px; }
@@ -1366,12 +1329,17 @@ document.addEventListener('DOMContentLoaded', function(){
   .wb-tile em { display: block; font-style: normal; font-weight: 700; font-size: 13.5px; color: #f5b98a; margin-bottom: 8px; }
   a.wb-tile:hover b { text-decoration: underline; text-underline-offset: 4px; }
   .wb-meet { padding: 30px 36px 18px; border-top: 1px solid #3d322b; }
+  .wb-meet p { color: #dacdc0; margin: 8px 0 0; }
+  #research-education { background: #f4f3ee; color: #16202b; }
   .wb-meet h3 { margin: 0; }
   .wb-tiles.wb-bots { grid-template-columns: repeat(12, 1fr); }
   .wb-bots .wb-tile { grid-column: span 3; }
   .wb-bots .wb-tile:nth-child(n+5) { grid-column: span 4; }
-  .wb-bots .wb-tile.wb-film { grid-column: span 6; }
-  .wb-bots .wb-tile.wb-film video { height: 420px !important; }
+  .wb-bots .wb-tile.wb-film { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1.9fr) minmax(0,1fr); align-items: center; }
+  .wb-bots .wb-tile.wb-film b { font-size: 30px; }
+  .wb-bots .wb-tile.wb-film small { font-size: 16.5px; }
+  .wb-film a { display: inline-block; margin-top: 18px; color: #f5b98a; font-weight: 700; text-underline-offset: 4px; }
+  .wb-bots .wb-tile.wb-film video { height: auto !important; aspect-ratio: 16 / 9; }
   .wb-bots .wb-tile img, .wb-bots .wb-tile video { width: 100%; height: 320px !important; object-fit: cover; display: block; background: #000; }
   .wb-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
   .wb-public { background: #fff; border: 1px solid #d8d6cc; border-top: 4px solid #285C4D; padding: 32px; margin-top: 20px; }
@@ -1386,47 +1354,80 @@ document.addEventListener('DOMContentLoaded', function(){
   .wb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
   .wb-box { background: #fff; border: 1px solid #d8d6cc; border-top: 4px solid #28527a; padding: 32px; }
   .wb-box.edu { border-top-color: #285C4D; }
+  .wb-box.bots { border-top-color: #b8622a; }
+  .wb-box.bots li a, .wb-box.bots .wb-link { color: #8a4316; }
   .wb-box ul { list-style: none; margin-top: 16px; }
   .wb-box li { padding: 10px 0; border-top: 1px solid #e4e2d9; font-size: 15.5px; line-height: 1.5; color: #3a4753; }
   .wb-box li a { color: #1f4a72; font-weight: 600; text-underline-offset: 3px; }
   .wb-box.edu li a, .wb-box.edu .wb-link { color: #1f5244; }
-  @media (max-width: 960px) { .wb-ai, .wb-robots-top, .wb-two { grid-template-columns: 1fr; } .wb-robots-top img { height: min(500px, 90vw) !important; order: -1; } .wb-tiles { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 640px) { .wb-flow { grid-template-columns: 1fr; } .wb-flow li, .wb-flow li + li { padding: 14px 0 0; border-left: 0; } .wb-ai, .wb-box { padding: 24px 18px; } .wb-robots-top > div { padding: 26px 18px; } .wb-also { padding: 18px 18px 22px; } }
+  @media (max-width: 960px) { .wb-robots-top, .wb-two { grid-template-columns: 1fr; } .wb-robots-top img { height: min(500px, 90vw) !important; order: -1; } .wb-tiles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .wb-box { padding: 24px 18px; } .wb-robots-top > div { padding: 26px 18px; } .wb-also { padding: 18px 18px 22px; } }
   @media (max-width: 480px) { .wb-tiles { grid-template-columns: 1fr; } }
-  @media (max-width: 960px) { .wb-public ul { grid-template-columns: 1fr 1fr; } .wb-tiles.wb-bots { grid-template-columns: 1fr 1fr; } .wb-bots .wb-tile, .wb-bots .wb-tile:nth-child(n+5) { grid-column: span 1; } .wb-bots .wb-tile:first-child, .wb-bots .wb-tile.wb-film { grid-column: 1 / -1; } }
-  @media (max-width: 640px) { .wb-meet { padding: 26px 18px 14px; } .wb-public { padding: 18px; } .wb-photos, .wb-public ul { grid-template-columns: 1fr; } .wb-bots .wb-tile img { height: 210px !important; } .wb-bots .wb-tile:first-child img { height: 300px !important; } .wb-bots .wb-tile.wb-film video { height: 270px !important; } .wb-bots .wb-tile span { padding: 12px 12px 16px; } }
+  @media (max-width: 960px) { .wb-public ul { grid-template-columns: 1fr 1fr; } .wb-tiles.wb-bots { grid-template-columns: 1fr 1fr; } .wb-bots .wb-tile, .wb-bots .wb-tile:nth-child(n+5) { grid-column: span 1; } .wb-bots .wb-tile:first-child, .wb-bots .wb-tile.wb-film { grid-column: 1 / -1; } .wb-bots .wb-tile.wb-film { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .wb-meet { padding: 26px 18px 14px; } .wb-public { padding: 18px; } .wb-photos, .wb-public ul { grid-template-columns: 1fr; } .wb-bots .wb-tile img { height: 210px !important; } .wb-bots .wb-tile:first-child img { height: 300px !important; } .wb-bots .wb-tile span { padding: 12px 12px 16px; } }
 </style>
 <section id="what-we-build" class="wb" data-tab="home">
   <h2>What We Build</h2>
-  <p class="wb-lead">One body of AI work runs through everything here. The laboratory develops the intelligence, then puts it into machines, objects, software and classrooms.</p>
-  <ol class="wb-flow">
-    <li><b>ETL develops the intelligence</b>Characters with their own personality, memory, emotional system and skills.</li>
-    <li><b>ETL gives it a body, a screen or a classroom</b>Robots, physical products, software and educational environments.</li>
-    <li><b>The ALMOST HUMAN store brings it to the public</b>Selected creations are shown and sold there, and purchases help support further research.</li>
-  </ol>
-
-  <div class="wb-ai" id="ai-intelligence">
-    <div>
+  <div class="wb-two">
+    <div class="wb-box ai" id="ai-intelligence">
       <h3>AI Intelligence</h3>
-      <p>This is the foundation. The same agent technology speaks through a robot, a hologram, a web page or a classroom assistant.</p>
+      <p>The foundation. The same agent can speak through a robot, a hologram, a web page or a classroom assistant.</p>
+      <ul>
+        <li><b>Personality:</b> a written life, a voice and a way of talking. Ask if they are a real person and they will tell you no.</li>
+        <li><b>Memory:</b> agents are built to keep their own memory of the people they talk with.</li>
+        <li><b>Emotion:</b> an emotional state that shapes how an agent responds.</li>
+        <li><b>Working together:</b> several agents can take on one problem at the same table.</li>
+        <li><b>Skills:</b> particular tools and abilities, from literature review to front desk work.</li>
+      </ul>
       <a class="wb-link" href="#four-engines">See the four engines</a>
     </div>
-    <dl>
-      <div><dt>Personalities and identities</dt><dd>Each character has a written life, a voice and a way of talking. Ask if they are a real person and they will tell you no.</dd></div>
-      <div><dt>Persistent memory</dt><dd>Agents are built to keep their own memory of the people they talk with.</dd></div>
-      <div><dt>Emotional systems</dt><dd>An agent carries an emotional state, and it shapes how that agent responds.</dd></div>
-      <div><dt>Multi-agent interaction</dt><dd>Several agents can sit at the same table and work on a problem together.</dd></div>
-      <div><dt>Specialized capabilities</dt><dd>Agents are given particular skills and tools, from literature review to front desk work.</dd></div>
-    </dl>
+    <div class="wb-box bots">
+      <h3>Robotics &amp; Intelligent Physical Products</h3>
+      <p>Characters you can stand next to.</p>
+      <ul>
+        <li><b>Working robots:</b> <a href="#working-robots">seven, built and operational</a></li>
+        <li><b>Service robots:</b> <a href="/etl-robots#guardians">ETL Guardians</a></li>
+        <li><b>Robotic companions:</b> <a href="/etl-robots#dogs">Robot Dogs</a> (coming soon)</li>
+        <li><b>Holographic characters:</b> <a href="/good-company/hologram.html">LumVivo</a></li>
+        <li><b>Illuminated objects:</b> <a href="/rising-sun/">The Rising Sun Court</a> (prototype)</li>
+      </ul>
+      <a class="wb-link" href="#robots-products">See the robots and products</a><br>
+      <a class="wb-link" href="/robot-videos">Hear them talk</a>
+    </div>
+    <div class="wb-box" id="software-platforms">
+      <h3>Software &amp; Digital Platforms</h3>
+      <p>The same agents run ETL's online platforms and subscription services.</p>
+      <ul>
+        <li><b>AI companions:</b> <a href="/almost-human">Almost Human</a>, <a href="/good-company/">Good Company</a>, <a href="https://my-echo.me/" target="_blank" rel="noopener">M.E. (My Echo)</a></li>
+        <li><b>Research platforms:</b> <a href="https://slrstudio.online/" target="_blank" rel="noopener">SLR Studio</a>, <a href="https://inteldashboard.org/" target="_blank" rel="noopener">Intel Dashboard</a></li>
+        <li><b>Multi-agent systems:</b> <a href="https://thegauntlet.studio/" target="_blank" rel="noopener">The Gauntlet</a>, <a href="/boardroom">The Boardroom</a></li>
+        <li><b>Professional tools:</b> <a href="/founder-studio.html">Founder Studio</a>, <a href="/deskworks">ETL DeskWorks</a>, <a href="/etl-design">ETL Design</a></li>
+        <li><b>Interactive places:</b> <a href="/restaurant">The Harvest Circuit</a>, <a href="/the-concourse.html">The Concourse</a></li>
+      </ul>
+      <a class="wb-link" href="#etl-directory">See every platform</a>
+    </div>
+    <div class="wb-box edu" id="education-research">
+      <h3>Education &amp; Research</h3>
+      <p>Research on human behavior in high stakes environments, and tools that make that knowledge usable.</p>
+      <ul>
+        <li><b>AI classrooms and teaching agents:</b> <a href="/classrooms">ETL Classrooms</a>, <a href="/everly-castle">Everly Castle</a>, <a href="/office-hours">Office Hours</a></li>
+        <li><b>Simulations:</b> <a href="/sp-case-generator">Standardized Patients</a> (shipping soon), <a href="/prep-room">The Prep Room</a></li>
+        <li><b>Behavioral science:</b> <a href="#obs-discipline">Operational Behavioral Science</a></li>
+        <li><b>Research applications:</b> <a href="#slr-method">The SLR Method</a></li>
+        <li><b>Decision support and AI evaluation:</b> <a href="https://opsec-gauntlet.com/" target="_blank" rel="noopener">OPSEC Gauntlet</a>, <a href="/leadership-cert">Leadership Certificates</a></li>
+      </ul>
+      <a class="wb-link" href="#research-education">See the research</a>
+    </div>
   </div>
+</section>
 
-  <div class="wb-robots" id="robots-products">
+<!-- ROBOTS AND PHYSICAL PRODUCTS. The one place on this page where they are shown. The directory further down leaves them out on purpose. -->
+<section id="robots-products" class="wb wb-robots" data-tab="home">
     <div class="wb-robots-top">
       <div>
-        <h3>Robotics &amp; Intelligent Physical Products</h3>
+        <h2>Robotics &amp; Physical Products</h2>
         <p class="wb-seven"><span>Seven Robots.</span> <span>Built. Operational.</span></p>
         <p class="wb-range">Meet Astra, Astrad (Ted), <span style="white-space:nowrap">Guardian-F</span>, A.L.I.C.E., Elle (Astra-9 Lite), Astro, and Astri. These are working physical robots developed by Emerging Technologies Laboratory, bringing its AI technology into the real world.</p>
-        <p>From humanoid robots and robotic companions to interactive illuminated objects, holographic characters, and intelligent devices, ETL brings its AI personalities into the physical world.</p>
         <div class="lab-btns">
           <a class="lab-btn solid" href="/etl-robots">Meet the ETL Robots</a>
           <a class="lab-btn line" href="/rent-a-robot">Rent a robot</a>
@@ -1445,10 +1446,9 @@ document.addEventListener('DOMContentLoaded', function(){
       <a class="wb-tile" href="/etl-robots#astra"><img src="/images/etl-robots/elle-innovation-day_v1.webp" style="object-position:50% 20%" loading="lazy" alt="Elle, a robot head and bust with blue eyes, on a booth table."><span><b>Elle</b><em>Astra-9 Lite</em><small>A head and bust for a desk or a workbench. Pictured at Wright Bros. AI and Innovation Day.</small></span></a>
       <a class="wb-tile" href="/good-company/room.html?who=astro"><img src="/images/etl-robots/astro-robot-day_v1.webp" style="object-position:50% 10%" loading="lazy" alt="Astro, a child size robot in blue striped pajamas, holding a teddy bear."><span><b>Astro</b><em>Twin</em><small>Astra and Ted's son, with his teddy bear. Pictured at Air Force Museum Robot Day.</small></span></a>
       <a class="wb-tile" href="/etl-robots#events"><img src="/images/etl-robots/astri-robot-day_v1.webp" style="object-position:50% 10%" loading="lazy" alt="Astri, a child size robot in pink pajamas with a pink bow, holding a baby doll."><span><b>Astri</b><em>Twin</em><small>Astra and Ted's daughter, with her baby doll. Pictured at Air Force Museum Robot Day.</small></span></a>
-      <div class="wb-tile wb-film"><video controls muted loop playsinline preload="none" poster="/images/etl-robots/twins-turning-heads_v1.jpg" aria-label="Astri and Astro sitting side by side, each turning their head. The clip has no sound."><source src="/images/etl-robots/twins-turning-heads_v1.mp4" type="video/mp4"></video><span><b>See the twins move</b><em>31 seconds, no sound</em><small>Astri turns her head, then Astro turns his.</small></span></div>
-      <div class="wb-tile wb-film"><video controls muted loop playsinline preload="none" poster="/images/etl-robots/elle-and-alice_v1.jpg" aria-label="Elle on a table beside the LumVivo hologram pod, with A.L.I.C.E. shown sitting inside it. The clip has no sound."><source src="/images/etl-robots/elle-and-alice_v1.mp4" type="video/mp4"></video><span><b>Elle and A.L.I.C.E.</b><em>15 seconds, no sound</em><small>Elle beside the LumVivo pod, where A.L.I.C.E. appears as a hologram.</small></span></div>
+      <div class="wb-tile wb-film wb-talk"><video controls playsinline preload="none" poster="/images/etl-robots/astra-and-alice-conversation_v1.jpg" aria-label="Astra, a gold robot with blue eyes, and A.L.I.C.E., in a gray beanie and black vest, talking at a table"><source src="/images/etl-robots/astra-and-alice-conversation_v1.mp4" type="video/mp4"><track kind="captions" src="/images/etl-robots/astra-and-alice-conversation_v1.vtt" srclang="en" label="English" default></video><span><b>Hear Astra and A.L.I.C.E. talk</b><em>9 min 56 s, with sound and captions</em><small>It starts with the twins hiding a baby doll. It ends with Dr. O, and why she stops talking in the middle of a sentence.</small><a href="/robot-videos">See all the robot videos</a></span></div>
     </div>
-    <div class="wb-meet"><h3>More Physical Products</h3></div>
+    <div class="wb-meet"><h3>More Physical Products</h3><p>Robotic companions, holographic characters and illuminated objects carry the same AI personalities.</p></div>
     <div class="wb-tiles">
       <a class="wb-tile" href="/etl-robots#dogs"><img src="/images/etl-robots/dog-bots-v1.jpg" loading="lazy" alt="Three robot dogs standing side by side: Biscuit, Reggie and Mochi."><span><b>Robot Dogs</b><em>Coming soon, made to order</em><small>Biscuit, Reggie and Mochi are robotic companions that talk with people and with each other.</small></span></a>
       <a class="wb-tile" href="/etl-robots#guardians"><img src="/images/etl-robots/guardian-f-lobby-v1.jpg" style="object-position:50% 12%" loading="lazy" alt="An ETL Guardian in a black uniform standing in an office lobby."><span><b>ETL Guardians</b><em>Guardian-F is built and working</em><small>Service robots that greet visitors, answer questions and give directions. They never open doors or block anyone.</small></span></a>
@@ -1456,55 +1456,6 @@ document.addEventListener('DOMContentLoaded', function(){
       <a class="wb-tile" href="/rising-sun/"><img src="/images/etl-store/rising-sun-light-v2.jpg" loading="lazy" alt="A long sunrise light glowing orange on a carved wooden base, with a small fairy figure at one end."><span><b>The Rising Sun Court</b><em>Prototype</em><small>A sunrise light and flameless candles, each with a fairy inside who says good morning.</small></span></a>
     </div>
     <p class="wb-also">Also made in the laboratory: Professor Moonwhistle, a talking wizard in a crystal orb. The orb is not for sale.</p>
-  </div>
-
-  <div class="wb-two">
-    <div class="wb-box" id="software-platforms">
-      <h3>Software &amp; Digital Platforms</h3>
-      <p>The same agents run ETL's online platforms and subscription services.</p>
-      <ul>
-        <li><b>AI companions:</b> <a href="/almost-human">Almost Human</a>, <a href="/good-company/">Good Company</a>, <a href="https://my-echo.me/" target="_blank" rel="noopener">M.E. (My Echo)</a></li>
-        <li><b>Research platforms:</b> <a href="https://slrstudio.online/" target="_blank" rel="noopener">SLR Studio</a>, <a href="https://inteldashboard.org/" target="_blank" rel="noopener">Intel Dashboard</a></li>
-        <li><b>Multi-agent systems:</b> <a href="https://thegauntlet.studio/" target="_blank" rel="noopener">The Gauntlet</a>, <a href="/boardroom">The Boardroom</a></li>
-        <li><b>Professional tools:</b> <a href="/founder-studio.html">Founder Studio</a>, <a href="/deskworks">ETL DeskWorks</a>, <a href="/etl-design">ETL Design</a></li>
-        <li><b>Interactive places:</b> <a href="/restaurant">The Harvest Circuit</a>, <a href="/the-concourse.html">The Concourse</a></li>
-      </ul>
-      <a class="wb-link" href="#etl-directory">See every platform</a>
-    </div>
-    <div class="wb-box edu" id="education-research">
-      <h3>Education &amp; Research</h3>
-      <p>The laboratory studies human behavior in high stakes environments and builds tools that make that knowledge usable.</p>
-      <ul>
-        <li><b>AI classrooms and teaching agents:</b> <a href="/classrooms">ETL Classrooms</a>, <a href="/everly-castle">Everly Castle</a>, <a href="/office-hours">Office Hours</a></li>
-        <li><b>Simulations:</b> <a href="/sp-case-generator">Standardized Patients</a> (shipping soon), <a href="/prep-room">The Prep Room</a></li>
-        <li><b>Behavioral science:</b> <a href="#obs-discipline">Operational Behavioral Science</a></li>
-        <li><b>Research applications:</b> <a href="#slr-method">The SLR Method</a></li>
-        <li><b>Decision support and AI evaluation:</b> <a href="https://opsec-gauntlet.com/" target="_blank" rel="noopener">OPSEC Gauntlet</a>, <a href="/leadership-cert">Leadership Certificates</a></li>
-      </ul>
-      <a class="wb-link" href="#publications">Read the publications</a>
-    </div>
-  </div>
-  <div class="wb-public" id="in-public">
-    <h3>Research, Education &amp; Public Engagement</h3>
-    <p>The robots go out and meet people. This is where they have been this season.</p>
-    <div class="wb-photos">
-      <figure>
-        <img src="/images/etl-robots/event-fireside-wide_v1.webp" width="1600" height="901" loading="lazy" alt="Astro, Astri, Astrad and A.L.I.C.E. seated at a long table behind a Wright State University podium. The screen behind them reads The Future of AI, Fireside Chat with Astra and Her Family of Robots, Human-Robot Panel Discussion.">
-        <figcaption>Astro, Astri, Astrad (Ted) and A.L.I.C.E. at "The Future of AI: Fireside Chat with Astra and Her Family of Robots," a human and robot panel discussion at Wright State University, November 18, 2026.</figcaption>
-      </figure>
-      <figure>
-        <img src="/images/etl-robots/robot-day-children_v1.webp" width="1600" height="901" loading="lazy" alt="Two smiling children sit on a quilt with Astro and Astri. One has an arm around Astro, who holds a teddy bear. Astri holds a doll.">
-        <figcaption>Young visitors with Astro and Astri at Air Force Museum Robot Day, November 21, 2026.</figcaption>
-      </figure>
-    </div>
-    <ul>
-      <li><b>InfraGard fireside chat</b>December 1, 2026</li>
-      <li><b>Air Force Museum Robot Day</b>November 21, 2026</li>
-      <li><b>Fireside chat, Wright State University</b>November 18, 2026</li>
-      <li><b>Wright Bros. AI and Innovation Day</b>October 6, 2026</li>
-    </ul>
-    <a class="wb-link" href="/etl-robots#events">See photos from every event</a>
-  </div>
 </section>
 
 <!-- THE STORE. It is part of ETL, not the parent. The store page itself says it is under construction, so this says so too. -->
@@ -1529,57 +1480,201 @@ document.addEventListener('DOMContentLoaded', function(){
     <div>
       <h2>ALMOST HUMAN Robot Experience Store</h2>
       <p class="ahs-line"><span>Developed at Emerging Technologies Laboratory.</span> <span>Experienced at ALMOST HUMAN.</span> <span>Supporting the next generation of research.</span></p>
-      <p>Meet the technology beyond the screen. The ALMOST HUMAN Robot Experience Store brings ETL's robots, intelligent characters, and interactive creations directly to the public. Visitors can explore emerging technologies firsthand, while purchases help support the laboratory's continued research and development.</p>
+      <p>Meet the technology beyond the screen. The ALMOST HUMAN Robot Experience Store brings ETL's robots, intelligent characters, and interactive creations directly to the public. Visitors can explore emerging technologies firsthand, while purchases help support the laboratory's continued research and development. ETL operates the store.</p>
       <a class="lab-btn" href="/etl-robot-store">Walk into the store</a>
     </div>
     <div class="ahs-side">
-      <h3>Part of the laboratory</h3>
-      <p>ETL operates the store. The research and the building happen in the laboratory, and money the store earns is meant to help pay for more of it.</p>
       <h3>Still under construction</h3>
       <p>This is an online store you can walk through now, and some things are not finished yet. Some items are made to order, some are coming soon, and some laboratory projects are not for sale.</p>
     </div>
   </div>
 </section>
 
-<!-- FOUNDER. The earlier hero, word for word, moved below the explanation of the laboratory. -->
-<style>
-  #founder { background: #1a1a1a; }
-  #founder h2.hero-main { font-size: clamp(40px, 5.4vw, 72px); }
-  #founder .hero-stats { margin-bottom: 0; }
-</style>
-<section id="founder" data-tab="home">
-  <div style="max-width:1200px;margin:0 auto;">
-    <img src="/brand/etl-lockup-dark.svg" alt="ETL - Emerging Technologies Laboratory - Applied AI laboratory" loading="lazy" style="height:60px;width:auto;max-width:100%;display:block;margin:0 0 30px;">
-    <div class="hero-classification">Founder and Laboratory Director</div>
-    <h2 class="hero-main">
-      <span class="line-white">Dr. Terry Oroszi <span style="color:#7fa8c9;font-size:0.42em;font-weight:300;font-style:italic;letter-spacing:0;">(Or-z)</span></span>
-      <span class="line-dim">researcher &middot; professor &middot; mentor &middot; artist &middot; philanthrope</span>
-    </h2>
-    <div class="hero-divider"></div>
-    <p class="hero-tagline" style="font-family:'Cormorant Garamond','Georgia',serif; font-size:clamp(17px, 1.7vw, 22px); font-style:italic; color:#d6cfc0; max-width:780px; line-height:1.55; margin:0 0 32px;">The laboratory studies human behavior in high stakes environments and builds tools that make that knowledge usable.</p>
-    <div class="hero-stats">
-      <div class="stat"><div class="stat-num">ETL</div><div class="stat-label">Dayton, Ohio</div></div>
-      <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Publications</div></div>
-      <div class="stat"><div class="stat-num">125+</div><div class="stat-label">Students Mentored</div></div>
-      <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Books</div></div>
+<!-- RESEARCH AND EDUCATION. Brings together the earlier Operational Behavioral Science, SLR Method and Agent Architecture sections, wording kept. -->
+<section id="research-education" class="wb" data-tab="home">
+  <h2>Research &amp; Education</h2>
+  <div class="rs-three">
+    <div class="wb-box edu" id="obs-discipline">
+      <h3>Operational Behavioral Science</h3>
+      <p>The applied study of human behavior in high-stakes environments. The laboratory integrates behavioral profiling, situational awareness, OSINT, crisis leadership, AI governance, and AI-driven analysis to build tools that improve decision making across national security, healthcare, research, and civic leadership.</p>
+      <a class="wb-link" href="#publications">Read the publications</a>
     </div>
-    <a class="lab-storelink" style="color:#a9cbe6" href="#director">Read the full biography</a>
+    <div class="wb-box edu" id="slr-method">
+      <h3>The SLR Method</h3>
+      <p>A systematic research methodology developed during Dr. Oroszi&rsquo;s doctoral work. It identifies gaps in complex information systems and converts them into structured outputs. It is the foundation of SLR Studio, The Gauntlet, OPSEC Gauntlet, Intel Dashboard, Office Hours, and The Dose Education Portal.</p>
+      <a class="wb-link" href="https://slrstudio.online/" target="_blank" rel="noopener">Open SLR Studio</a>
+    </div>
+    <div class="wb-box edu" id="agent-architecture">
+      <h3>Agent Architecture</h3>
+      <p>A creative method that blends cognitive method acting with profiling-based character construction, so agents behave like real experts, communicate with clarity, and respond with consistent persona-driven logic.</p>
+      <details>
+        <summary>The two machines behind it</summary>
+        <p>The <b>Memory Implant Generator</b> writes every agent a lived past: a childhood, a family, the moments that shaped them, each memory reviewed and approved before it enters their head. The <b>Emotion Generator</b> sets how they feel today: a mood with a reason drawn from their own memories, so the agent you talk to on Tuesday is not quite the one you left on Friday.</p>
+        <p>And they remember <em>you</em>. The people they talk with become part of their story, visit after visit. Most agents answer questions. Ours have lives. We call it <b>the friend experience</b>.</p>
+        <p>Agents on the lab's stack include Ms. Ivy, the Chamber judges, the Helper personas, Margaret, Eli, Henry, Ayanna, Sneha, the OPSEC personas, and the Intel Dashboard personas.</p>
+      </details>
+      <a class="wb-link" href="/build-your-own-agent#back-of-house">See the machines</a>
+    </div>
+  </div>
+  <div class="wb-public" id="in-public">
+    <h3>Public Engagement</h3>
+    <p>The robots go out and meet people. This is where they have been this season.</p>
+    <div class="wb-photos">
+      <figure>
+        <img src="/images/etl-robots/event-fireside-wide_v1.webp" width="1600" height="901" loading="lazy" alt="Astro, Astri, Astrad and A.L.I.C.E. seated at a long table behind a Wright State University podium. The screen behind them reads The Future of AI, Fireside Chat with Astra and Her Family of Robots, Human-Robot Panel Discussion.">
+        <figcaption>Astro, Astri, Astrad (Ted) and A.L.I.C.E. at "The Future of AI: Fireside Chat with Astra and Her Family of Robots," a human and robot panel discussion at Wright State University, November 18, 2026.</figcaption>
+      </figure>
+      <figure>
+        <img src="/images/etl-robots/robot-day-children_v1.webp" width="1600" height="901" loading="lazy" alt="Two smiling children sit on a quilt with Astro and Astri. One has an arm around Astro, who holds a teddy bear. Astri holds a doll.">
+        <figcaption>Young visitors with Astro and Astri at Air Force Museum Robot Day, November 21, 2026.</figcaption>
+      </figure>
+    </div>
+    <ul>
+      <li><b>InfraGard fireside chat</b>December 1, 2026</li>
+      <li><b>Air Force Museum Robot Day</b>November 21, 2026</li>
+      <li><b>Fireside chat, Wright State University</b>November 18, 2026</li>
+      <li><b>Wright Bros. AI and Innovation Day</b>October 6, 2026</li>
+    </ul>
+    <a class="wb-link" href="/etl-robots#events">See photos from every event</a>
   </div>
 </section>
 
-<!-- ─────────────────────────────────────────────────────────────────────────
-     HARVARD CREDENTIAL STRIP. Slim one-line band directly under the hero.
-     Mirrors the order of evidence on Dr. Oroszi's CV: identity statement,
-     then Harvard Kennedy School as the lead credential.
-     ───────────────────────────────────────────────────────────────────── -->
-<section id="latest-credential" data-tab="home" style="background:#0a0a0a; padding:14px 32px; border-bottom:1px solid rgba(92,138,181,0.4);">
-  <div style="max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; justify-content:center; text-align:center;">
-    <span style="font-family:'Public Sans',sans-serif; font-size:10px; letter-spacing:4px; color:#5c8ab5; text-transform:uppercase;">Latest Credential</span>
-    <span style="font-family:'Public Sans',sans-serif; font-size:13px; letter-spacing:1.5px; color:#fff; text-transform:uppercase; font-weight:600;">Harvard Kennedy School of Government</span>
-    <span style="font-family:'Spectral',serif; font-size:14px; font-style:italic; color:#ddd;">Leadership in Emerging Technology: Security, Strategy &amp; Risk</span>
-    <span style="font-family:'Public Sans',sans-serif; font-size:10px; letter-spacing:3px; color:#285C4D; text-transform:uppercase;">Executive Education &middot; May 2025</span>
+<!-- ABOUT. Founder, latest credential and the Lab PI video in one place. The full biography is on the About Dr. O tab. -->
+<style>
+  #founder { background: #1a1a1a; color: #e9e4da; }
+  .ab { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 52px; align-items: start; }
+  #founder h2.hero-main { font-size: clamp(36px, 4.2vw, 56px); }
+  #founder .hero-stats { margin: 26px 0 0; gap: 32px; }
+  .ab p { font-size: 16.5px; line-height: 1.7; color: #d6cfc0; margin: 20px 0 0; }
+  .ab p.ab-cred { border-left: 3px solid #5c8ab5; padding-left: 16px; font-size: 15.5px; line-height: 1.55; }
+  .ab-cred b { display: block; color: #fff; }
+  .ab .lab-btns { margin-top: 28px; }
+  .ab video { width: 100%; display: block; background: #111; border: 1px solid #444; }
+  .ab p.ab-note { font-size: 14px; line-height: 1.6; color: #b9b3a6; margin-top: 12px; }
+  .ab-note a { color: #a9cbe6; }
+  @media (max-width: 900px) { .ab { grid-template-columns: 1fr; gap: 34px; } }
+</style>
+<section id="founder" data-tab="home">
+  <div class="ab">
+    <div>
+      <div class="hero-classification">Founder and Laboratory Director</div>
+      <h2 class="hero-main">
+        <span class="line-white">Dr. Terry Oroszi <span style="color:#7fa8c9;font-size:0.42em;font-weight:300;font-style:italic;letter-spacing:0;">(Or-z)</span></span>
+        <span class="line-dim">researcher &middot; professor &middot; mentor &middot; artist &middot; philanthrope</span>
+      </h2>
+      <p>Harvard-trained on leadership and emerging tech and a Forbes Technology Council member, Dr. Oroszi blends executive-level strategy with two decades of scientific depth in pharmacology, toxicology, and CBRN biodefense. She brings that combination to the question every institution is now facing: how do you keep humans in control when AI is in the room?</p>
+      <p class="ab-cred" id="latest-credential"><b>Latest credential: Harvard Kennedy School of Government</b>Leadership in Emerging Technology: Security, Strategy &amp; Risk. Executive Education, May 2025.</p>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Publications</div></div>
+        <div class="stat"><div class="stat-num">125+</div><div class="stat-label">Students Mentored</div></div>
+        <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Books</div></div>
+      </div>
+      <div class="lab-btns">
+        <a class="lab-btn solid" href="#director">Read the full biography</a>
+        <a class="lab-btn line" href="#publications">Publications</a>
+      </div>
+    </div>
+    <div id="ai-twin">
+      <video controls preload="metadata" src="ai-twin-intro.mp4" aria-label="Meet Dr. Terry L. Oroszi, the ETL Lab PI">Your browser does not support HTML5 video.</video>
+      <p class="ab-note"><b>Meet the ETL Lab PI.</b> Your likeness, your voice cloned, your creative control. ADA-compliant, engaging, and always available: AI-assisted course delivery is the future. <a href="#contact">Schedule a session with Dr. O to learn more</a></p>
+    </div>
   </div>
 </section>
+
+<!-- MORE FROM THE LAB. Short linked features in place of the long Founder Studio, Playbooks, Everly Castle, The Table and Join sections.
+     The Table is the working title; it has no picture yet. -->
+<style>
+  #more-etl { background: #eef2f5; color: #16202b; }
+  .mr { max-width: 1200px; margin: 0 auto; }
+  .mr h2 { font-size: clamp(32px, 4vw, 50px); line-height: 1.08; margin: 0 0 24px; }
+  .mr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+  .mr-card { background: #fff; border: 1px solid #cfd8df; padding: 22px; height: 100%; }
+  .mr-card h3 { font-weight: 500; font-size: 23px; line-height: 1.2; margin: 0 0 8px; }
+  .mr-card p { font-size: 15.5px; line-height: 1.6; color: #3a4753; margin: 0 0 10px; }
+  .mr-card a { color: #1f4a72; font-weight: 700; text-underline-offset: 4px; }
+  .mr-card ul { list-style: none; margin: 0; padding: 0; }
+  .mr-card li { padding: 7px 0; border-top: 1px solid #e3e9ed; font-size: 15px; line-height: 1.45; }
+  .mr-card img { display: block; width: calc(100% + 44px); max-width: none; height: 210px !important; object-fit: cover; margin: -22px -22px 18px; }
+  .mr-soon { display: inline-block; font-size: 13px; font-weight: 700; color: #7a4a12; margin-bottom: 6px; }
+  .mr-pa { grid-column: 1 / -1; background: #0e0c08; color: #f4ebd6; border-color: #0e0c08; display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 28px; align-items: start; }
+  .mr-pa p { color: #d6cfc0; }
+  .mr-pa a { color: #9cc4e4; margin-right: 18px; display: inline-block; padding: 4px 0; }
+  .mr-pa audio { width: 100%; max-width: 440px; height: 38px; margin: 4px 0 12px; }
+  .mr-face { position: relative; overflow: hidden; border: 2px solid #5c8ab5; background: #111; }
+  .mr-face img { width: 100%; height: auto !important; margin: 0; }
+  .mr-face img + img { position: absolute; inset: 0; height: 100% !important; opacity: 0; animation: etl-pa-blink 8.4s infinite; }
+  @keyframes etl-pa-blink { 0%, 92% { opacity: 0; } 94%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .mr-face img + img { animation: none; } }
+  .mr-pa details p, .rs-three details p { margin-top: 10px; }
+  .mr-pa summary, .rs-three summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6px 0; }
+  .rs-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .rs-three .wb-box { padding: 26px; }
+  .rs-three .wb-box h3 { font-size: 25px; }
+  .rs-three .wb-box p { font-size: 15.5px; }
+  @media (max-width: 960px) { .mr-grid { grid-template-columns: 1fr 1fr; } .rs-three { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .mr-grid, .mr-pa { grid-template-columns: 1fr; } .mr-face { max-width: 260px; } }
+</style>
+<section id="more-etl" data-tab="home">
+  <div class="mr">
+    <h2>More From the Lab</h2>
+    <div class="mr-grid">
+      <div class="mr-card mr-pa" id="etl-pa">
+        <div class="mr-face"><img src="/agents/Auggie_zoom_eyes_open.png" loading="lazy" alt="August Vidal, chief of staff to Dr. Oroszi, on a Zoom call"><img src="/agents/Auggie_zoom_eyes_closed.png" loading="lazy" alt="" aria-hidden="true"></div>
+        <div>
+          <h3>Founder Studio</h3>
+          <p>From idea to company, with an AI staff. You are the boss. A 10-person operation for less than $1K a month, staff salary included. Meet August "Auggie" Vidal, chief of staff to Dr. Oroszi and the demo personal assistant.</p>
+          <audio controls preload="none" aria-label="Auggie introduces himself" src="/.netlify/functions/public-auggie-intro-audio?v=v9-coffee-or-tea">Your browser does not support audio playback.</audio>
+          <details><summary>Read what Auggie says</summary><p>Hi. I&rsquo;m August. Friends call me Auggie.</p><p>Coral Gables born and bred, but my soul spent every summer of my childhood poolside in Palm Springs. That&rsquo;s exactly where I learned that linen is a lifestyle and a cream blazer is always the right call.</p><p>I came up under Devon on the Gauntlet bench. Three years, start to finish. He taught me how to read a room before stepping foot inside, how to distinguish a crisis from a blip, and how to spot an assistant on the verge of imploding. Devon knows how to promote good people out instead of hoarding talent, which is exactly how I landed here.</p><p>Now I hold Ms. Terry&rsquo;s week. I hold her editorial calendar. I see the collision course before it happens and I redirect traffic. I run the 6AM daily brief over a fresh OJ my latest boyfriend made. Seriously, it was divine. But I digress. Anyway, that&rsquo;s the brief.</p><p>I&rsquo;ll tell her the blazer is wrong for the venue, tell her that post should wait until Wednesday. I&rsquo;ll draft the teaser, queue it, trust me, I will be on her shoulder, coffee, or tea in hand, the moment she walks into a room.</p><p>That&rsquo;s the job. If she&rsquo;s having a bad day I can remind her that I do have a copy of her CV, and know how to do a job search on ETL, and I can even do her stocks on Robinhood, but alas, she only wants her calendar kept, and her wardrobe. The last one, that was MY choice. You think she looks that good natch? No, honey&hellip; that&rsquo;s all me. If you need someone like me to run your day, let&rsquo;s talk.</p></details>
+          <p style="margin:12px 0 4px">From $99/mo team cost.</p>
+          <a href="/founder-studio.html">See Founder Studio</a><a href="/the-concourse.html#askbox">Build your company, see all three tiers</a><a href="/custom-pa-inquiry.html">Ask for a custom build</a>
+        </div>
+      </div>
+      <div class="mr-card" id="everly-castle">
+        <img src="/agents/Everly_Castle_cast.jpg" loading="lazy" alt="The ten princesses of Everly Castle together: Neva, Bex, Clementine, Almasi, Elowyn, Lenora, Nerida, Piper, Posy and Zephyra">
+        <h3>Everly Castle</h3>
+        <p>For pre-readers, from ETL You, the lab's youth side. Ten princesses, ten real subjects, ten countries. She taps a face and the princess talks to her. She never sees a word, a score or a test, and there is a guide for the grown-ups.</p>
+        <a href="/everly-castle">Open Everly Castle</a>
+      </div>
+      <div class="mr-card" id="the-table-soon">
+        <span class="mr-soon">Coming soon</span>
+        <h3>The Table</h3>
+        <p>Leaders who did whatever it took, and leaders who held a line, around one table. Choose a topic, choose who sits down, and put your question to all of them. A host keeps order and puts the documented record in front of everyone.</p>
+        <a href="/the-table/">See its progress</a>
+      </div>
+      <div class="mr-card" id="playbooks-callout">
+        <h3>Playbooks</h3>
+        <p>Step-by-step pipelines that use several ETL platforms together. Playbook 01 (CDMRP) walks a Wright State faculty member from idea to submission to resubmission for a DoD Congressionally Directed Medical Research Program award, including the active FY26 TERP opportunity. NIH R01 and VA Merit playbooks are next.</p>
+        <a href="/playbooks/">View the playbooks</a>
+      </div>
+      <div class="mr-card">
+        <h3>Workshops</h3>
+        <ul>
+          <li><a href="/body-language-cert">Body Language Cert</a></li>
+          <li><a href="/leadership-cert">Leadership Certificates</a></li>
+          <li><a href="/egos-at-the-table">Egos at the Table</a></li>
+          <li><a href="/power-platform">4/5/6 Power Platform</a></li>
+          <li><a href="/academic-poster">Academic Poster</a></li>
+        </ul>
+      </div>
+      <div class="mr-card">
+        <h3>Books, News &amp; Publications</h3>
+        <ul>
+          <li><a href="https://www.amazon.com/s?k=Terry+Oroszi&amp;i=stripbooks" target="_blank" rel="noopener">Books by Dr. Oroszi</a></li>
+          <li><a href="/press">ETL Newswire</a></li>
+          <li><a href="#publications">Publications &amp; Forbes articles</a></li>
+          <li><a href="#talks">Talks &amp; keynotes</a></li>
+        </ul>
+      </div>
+      <div class="mr-card" id="join-the-lab">
+        <h3>Join Dr. O's Emerging Tech Lab</h3>
+        <p>Be part of where education goes next.</p>
+        <a href="/join">Join now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 
 <!-- 5 IN UNDER 5 - top-of-page audio briefing, hidden until generated -->
 <style>
@@ -3153,21 +3248,6 @@ document.addEventListener('DOMContentLoaded', function(){
      the method (the SLR Method), and the craft (how the AI agents are
      built). Three columns, same visual chrome as the rest of the page.
      ───────────────────────────────────────────────────────────────────── -->
-<!-- ─────────────────────────────────────────────────────────────────────────
-     R3 IDENTITY LAYER. Three small sections that replace the single
-     "Framework" block. Reads as: name the discipline, show the three
-     layers, name the foundational method. Agent Architecture and AI
-     Governance Programs come after Live Platforms in later sections.
-     ───────────────────────────────────────────────────────────────────── -->
-<section id="obs-discipline" class="section-full" data-tab="home" style="background:#0a0a0a; color:#f4ebd6;">
-  <div class="section-full-inner">
-    <div class="section-tag" style="color:#5c8ab5;">The Discipline</div>
-    <h2 class="section-title" style="color:#ffffff;">Operational <span style="color:#5c8ab5;">Behavioral Science</span></h2>
-    <p style="font-family:'Spectral',serif; font-size:17px; line-height:1.75; color:#e8dece; margin-top:24px;">
-      Operational Behavioral Science is the applied study of human behavior in high-stakes environments. The laboratory integrates <strong style="color:#5c8ab5; font-weight:600;">behavioral profiling, situational awareness, OSINT, crisis leadership, AI governance,</strong> and <strong style="color:#5c8ab5; font-weight:600;">AI-driven analysis</strong> to build tools that improve decision making across <strong style="color:#fff; font-weight:600;">national security, healthcare, research, and civic leadership</strong>.
-    </p>
-  </div>
-</section>
 
 <!-- ── COMMAND CENTER ──────────────────────────────────────────────────────── -->
 <style>
@@ -3254,8 +3334,8 @@ document.addEventListener('DOMContentLoaded', function(){
 #etl-cc .hero{padding:52px 0 28px;border-bottom:1px solid var(--line)}
 #etl-cc .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--cyan-dim);text-transform:uppercase;margin-bottom:18px}
 #etl-cc .eyebrow .dot{color:var(--cyan)}
-#etl-cc .hero h1{font-family:'Spectral',serif;font-weight:300;line-height:1.05;font-size:clamp(38px,6.6vw,78px);color:#ffffff;text-transform:none;margin:0}
-#etl-cc .hero h1 .alive{color:var(--cyan)}
+#etl-cc .hero .cc-h{font-family:'Spectral',serif;font-weight:300;line-height:1.05;font-size:clamp(38px,6.6vw,78px);color:#ffffff;text-transform:none;margin:0}
+#etl-cc .hero .cc-h .alive{color:var(--cyan)}
 #etl-cc .hero .sub{margin-top:18px;max-width:680px;color:var(--mute);font-size:16px}
 #etl-cc .hero .sub b{color:var(--text);font-weight:600}
 #etl-cc .readout{display:flex;flex-wrap:wrap;margin-top:32px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
@@ -3276,6 +3356,13 @@ document.addEventListener('DOMContentLoaded', function(){
 #etl-cc .grid{display:grid;gap:14px}
 #etl-cc .grid.cols{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 #etl-cc .domain{margin-bottom:28px}
+@media(min-width:1100px){
+  #etl-cc #domainGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:14px;align-items:start}
+  #etl-cc .domain{grid-column:1/-1}
+  #etl-cc .domain.n1{grid-column:span 1}
+  #etl-cc .domain.n2{grid-column:span 2}
+  #etl-cc .domain.n3 .grid.cols{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 #etl-cc .domain-label{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 #etl-cc .domain-label .tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
 #etl-cc .domain-label .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
@@ -3351,9 +3438,9 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <div class="hero">
   <div class="wrap">
-    <div class="eyebrow"><span class="dot">&#9670;</span> EMERGING TECHNOLOGIES LABORATORY &nbsp;&middot;&nbsp; DR. TERRY OROSZI</div>
-    <h1>The lab never closes. <span class="alive" id="etlAllIn">All are in.</span></h1>
-    <div class="sub">A living campus of AI specialists you can actually talk to. Pick a building, read over their shoulders, or <b>talk to any one of them yourself</b>. Free at the lab.</div>
+    <div class="eyebrow"><span class="dot">&#9670;</span> THE ETL DIGITAL ECOSYSTEM</div>
+    <h2 class="cc-h">The lab never closes. <span class="alive" id="etlAllIn">All are in.</span></h2>
+    <div class="sub">The laboratory's AI systems power fifteen websites, staffed by AI specialists who each run on at least one of four engines. Pick a building, read over their shoulders, or <b>talk to any one of them yourself</b>. Free at the lab.</div>
     <!-- Travel count (67) is hand-audited, not fetched: it comes from cross-referencing
          each building's real cast files against agents.generated.json's platforms field, which
          undercounts on its own. Re-audit before bumping this if new agents or buildings ship. -->
@@ -3364,9 +3451,7 @@ document.addEventListener('DOMContentLoaded', function(){
     </div>
 
     <div class="engines" id="four-engines">
-      <div class="eyebrow"><span class="dot">&#9670;</span> 15 WEBSITES &nbsp;&middot;&nbsp; 4 ENGINES</div>
-      <h2 style="font-family:'Spectral',serif;font-weight:300;font-size:clamp(26px,3.2vw,38px);color:#fff;margin:0 0 12px;line-height:1.15;">Fifteen distinct websites. Four engines underneath all of them.</h2>
-      <p style="color:var(--mute);font-size:15px;max-width:700px;margin-bottom:8px;">All of the ETL IP agents run on at least one of the four engines. The Dose alone runs all four. Stop by.</p>
+      <h2 style="font-family:'Spectral',serif;font-weight:300;font-size:clamp(26px,3.2vw,38px);color:#fff;margin:0 0 12px;line-height:1.15;">Four engines underneath all of them.</h2>
       <div class="engine-grid">
         <div class="engine-card">
           <div class="en">Engine 01</div>
@@ -3415,8 +3500,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   <div id="viewA">
     <div class="secthead" id="etl-directory"><h2>Explore the ETL Ecosystem</h2><div class="meta">FIND YOUR BUILDING</div></div>
-    <p class="lede">Discover the research tools, AI experiences, educational environments, robots, and applications developed across Emerging Technologies Laboratory.</p>
-    <p class="lede">Ten campus categories. You arrive knowing what you came for and you go straight to the door. Each card's left edge is its campus color.</p>
+    <p class="lede">Go straight to the door you came for. Each card's left edge is its campus color. The robots and physical products are in <a href="#robots-products" style="color:var(--cyan)">their own section</a>.</p>
     <div id="domainGrid"></div>
     <div class="legend">
       <span><span class="sw" style="background:var(--green)"></span>Free everywhere</span>
@@ -3447,12 +3531,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script>
 (function(){
-  const C = {sec:'#46d6e6',health:'#5bd6a0',acad:'#e8b659',news:'#9b8cf0',biz:'#f0975a',mission:'#e8728c',gov:'#4a6fa5',dining:'#a8b54a',friends:'#f2765c', robots:'#e39a63'};
+  const C = {sec:'#46d6e6',health:'#5bd6a0',acad:'#e8b659',news:'#9b8cf0',biz:'#f0975a',mission:'#e8728c',gov:'#4a6fa5',dining:'#a8b54a',friends:'#f2765c'};
   const DOM = {
     sec:'Security & Eval', health:'Health', acad:'Academia',
-    news:'News & Pub', biz:'Professional', mission:'Mission', gov:'Government', dining:'Dining', friends:'Friends', robots:'Robots & Physical'
+    news:'News & Pub', biz:'Professional', mission:'Mission', gov:'Government', dining:'Dining', friends:'Friends'
   };
 
+  // Robots and physical products are not listed here on purpose (Dr. O, 2026-12-30). They are shown once, in the robots section above.
   const platforms = [
     {name:'Founder Studio',    url:'/founder-studio.html',                             role:'Run your AI company',        dom:'biz',     type:'count',  n:23, access:'paid', price:'From $99/mth'},
     {name:'The Gauntlet',      url:'https://thegauntlet.studio/',                      role:'Idea & pitch review',        dom:'sec',     type:'count',  n:19, access:'paid', price:'$19.99/mo'},
@@ -3493,27 +3578,15 @@ document.addEventListener('DOMContentLoaded', function(){
     // Standardized Patients, added 2026-10-20, Dr. O: "add Standardized Patient card to ETL homepage so I can find it", placed with the education buildings.
     // Links to the SP case generator. Pending until the Azure keys are in Netlify; then set access and capture a hover image named standardized-patients.webp.
     {name:'Standardized Patients', url:'/sp-case-generator', role:'SP cases for medical and nursing teaching', dom:'acad', type:'engine', n:1, tool:'Case generator &middot; Naomi Baptiste', access:'pending'},
-    {name:'ETL Robots',       url:'/etl-robots',                                      role:'Robots with faces, voices, and lives of their own', dom:'robots', type:'engine', tool:'Meet them, rent them, buy them', access:'pending', bare:true, first:3, photo:'/images/rent/rent-lineup-v3.webp'},
-    // The store card (Dr. O, 2026-12-30). The store page says it is under construction, so this card says so too. Change status when that sign comes down.
-    {name:'ALMOST HUMAN Robot Experience Store', url:'/etl-robot-store',              role:'Our public store: walk in and look around', dom:'robots', type:'engine', tool:'Robots, characters and interactive creations', access:'pending', bare:true, status:'Under construction, come in', first:2, photo:'/images/etl-store/storefront-home_v1.webp'},
-    // LumVivo, added 2026-10-22, Dr. O: "I want lumvivo, it's ready." Designed and built by Dr. O. A tabletop hologram pod: a character floats in angled glass,
-    // a visitor presses a lit button to choose one, and talks with it. The card links to the hologram page (the same page the pod runs); add ?box=1 only inside the pod.
-    // The pod itself is not for sale and has no price. Free here means the page's free daily messages. Capture a hover image named lumvivo.webp.
-    {name:'LumVivo',              url:'/good-company/hologram.html',                      role:'The talking hologram pod: a character floats in glass and talks with you', dom:'robots', type:'engine', tool:'Press a lit button &middot; choose a character &middot; talk', access:'free', first:1, photo:'/images/etl-store/lumvivo-holopod-v1.jpg'},
-    // The Rising Sun Court, added 2026-10-18, Dr. O. A prototype, so it is Pending, but the link is live: it opens the Rising Sun Court web page (the seven fairies, the light and the candles, the free preview, the alert form). The panel is /rising-sun/panel.html, reached from that page. 2026-10-19, Dr. O: the card links to the website, not the panel.
-    // The panel asks for the sun's key. Set access to 'free' or 'paid' when it ships.
-    {name:'The Rising Sun Court', url:'/rising-sun/',                                     role:'A sunrise light and fairy candles, each with a fairy inside', dom:'robots', type:'engine', tool:'Meet the seven fairies &middot; try it free', access:'pending', photo:'/images/etl-store/rising-sun-light-v2.jpg'},
     {name:'M.E. (My Echo)',    url:'https://my-echo.me/',                   role:'Always there when they need you',     dom:'friends', type:'engine', tool:'Try the free demo &middot; build your own for a custom estimate', access:'free'},
   ];
 
   const domains = [
-    // Robots and physical products lead the directory (Dr. O, 2026-12-30), so they are not buried among the digital cards.
-    {key:'robots',  label:'Robots & Physical Products', color:C.robots},
     {key:'sec',     label:'Security & Evaluation',    color:C.sec},
     {key:'friends', label:'Friends',                  color:C.friends},
     {key:'health',  label:'Health',                   color:C.health},
-    {key:'acad',    label:'Academia',                 color:C.acad},
     {key:'news',    label:'News & Publishing',        color:C.news},
+    {key:'acad',    label:'Academia',                 color:C.acad},
     {key:'biz',     label:'Professional & Business',  color:C.biz},
     {key:'mission', label:'Mission',                  color:C.mission},
     {key:'gov',     label:'Government',                color:C.gov},
@@ -3568,7 +3641,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const cards = platforms
       .filter(p => p.dom === d.key)
       .sort((a,b) => (b.first||0)-(a.first||0) || (a.access==='pending'?1:0)-(b.access==='pending'?1:0) || (b.n||0)-(a.n||0));
-    return `<div class="domain"><div class="domain-label"><span class="tag" style="color:${d.color}">${d.label}</span><span class="rule"></span><span class="cnt">${cards.length} building${cards.length>1?'s':''}</span></div><div class="grid cols">${cards.map(c=>cardHTML(c,false)).join('')}</div></div>`;
+    return `<div class="domain n${Math.min(cards.length,3)}"><div class="domain-label"><span class="tag" style="color:${d.color}">${d.label}</span><span class="rule"></span><span class="cnt">${cards.length} building${cards.length>1?'s':''}</span></div><div class="grid cols">${cards.map(c=>cardHTML(c,false)).join('')}</div></div>`;
   }).join('');
 
   const live = platforms.filter(p => p.access!=='pending' && p.type==='count').sort((a,b) => b.n-a.n);
@@ -3896,304 +3969,19 @@ document.addEventListener('DOMContentLoaded', function(){
 <audio id="cc-ambient" src="/audio/AMBOffc-A_seamless_looping_a-Elevenlabs.mp3"  preload="auto" loop></audio>
 
 
-<section id="slr-method" class="section-full" data-tab="home" style="background:#fafaf6;">
-  <div class="section-full-inner">
-    <div class="section-tag">Foundational Methodology</div>
-    <h2 class="section-title">The <span>SLR Method</span></h2>
-    <p style="font-family:'Spectral',serif; font-size:17px; line-height:1.75; color:#333; max-width:820px; margin-top:24px;">
-      The SLR Method is a systematic research methodology developed during Dr. Oroszi&rsquo;s doctoral work. It identifies gaps in complex information systems and converts them into structured outputs. The method is the foundation of <strong style="color:#0a0a0a;">SLR Studio</strong> and its specialized derivatives, including <strong style="color:#0a0a0a;">The Gauntlet, OPSEC Gauntlet, Intel Dashboard, Office Hours,</strong> and <strong style="color:#0a0a0a;">The Dose Education Portal</strong>.
-    </p>
-  </div>
-</section>
-
-
-<!-- ─────────────────────────────────────────────────────────────────────────
-     R3 AGENT ARCHITECTURE. Its own section, between the four Programs
-     groups (inside Live Platforms above) and the AI Governance Programs
-     block below. Names the creative method behind every agent and lists
-     who lives on the lab's stack.
-     ───────────────────────────────────────────────────────────────────── -->
-<section id="agent-architecture" class="section-full" data-tab="home" style="background:#0a0a0a; color:#f4ebd6;">
-  <div class="section-full-inner">
-    <div class="section-tag" style="color:#5c8ab5;">The Creative Method</div>
-    <h2 class="section-title" style="color:#ffffff;">Agent <span style="color:#5c8ab5;">Architecture</span></h2>
-    <p style="font-family:'Spectral',serif; font-size:17px; line-height:1.75; color:#e8dece; max-width:820px; margin-top:24px;">
-      ETL agents are built with a creative method that blends <strong style="color:#5c8ab5; font-weight:600;">cognitive method acting</strong> with <strong style="color:#5c8ab5; font-weight:600;">profiling-based character construction</strong>. The approach lets agents behave like real experts, communicate with clarity, and respond with consistent persona-driven logic.
-    </p>
-    <p style="font-family:'Spectral',serif; font-size:15px; line-height:1.75; color:#d6cfc0; max-width:820px; margin-top:18px;">
-      Behind the method sit two machines. The <strong style="color:#5c8ab5; font-weight:600;">Memory Implant Generator</strong> writes every agent a lived past: a childhood, a family, the moments that shaped them, each memory reviewed and approved before it enters their head. The <strong style="color:#5c8ab5; font-weight:600;">Emotion Generator</strong> sets how they feel today: a mood with a reason drawn from their own memories, so the agent you talk to on Tuesday is not quite the one you left on Friday. And they remember <em>you</em>. The people they talk with become part of their story, visit after visit. Most agents answer questions. Ours have lives. We call it <strong style="color:#5c8ab5; font-weight:600;">the friend experience</strong>.
-      <a href="/build-your-own-agent#back-of-house" style="color:#5c8ab5;">See the machines</a> at the Agent Workshop.
-    </p>
-    <p style="font-family:'Spectral',serif; font-size:15px; line-height:1.7; color:#d6cfc0; max-width:820px; margin-top:18px;">
-      Agents on the lab's stack include <strong style="color:#fff;">Ms. Ivy</strong>, the <strong style="color:#fff;">Chamber judges</strong>, the <strong style="color:#fff;">Helper personas</strong>, <strong style="color:#fff;">Margaret, Eli, Henry, Ayanna, Sneha</strong>, the <strong style="color:#fff;">OPSEC personas</strong>, and the <strong style="color:#fff;">Intel Dashboard personas</strong>.
-    </p>
-  </div>
-</section>
 
 
 
 
-<!-- ─────────────────────────────────────────────────────────────────────────
-     ETL PERSONAL ASSISTANTS
-     A productization callout. What Dr. O has built for herself (Auggie,
-     chief of staff, runs her day) is the prototype for a configurable
-     PA product the lab will offer. Standard skills + domain add-ons
-     (Author, Professor, Business, Stocks). Meet Auggie below.
-     ───────────────────────────────────────────────────────────────────── -->
-<section id="etl-pa" class="section-full" data-tab="home" style="background:#0e0c08; color:#f4ebd6;">
-  <div class="section-full-inner">
-    <div class="section-tag" style="color:#5c8ab5;">Act II &middot; After The Gauntlet</div>
-    <h2 class="section-title" style="color:#ffffff;">Founder <span style="color:#5c8ab5;">Studio</span></h2>
-    <p class="section-subtitle" style="color:#d6cfc0;">A 10-person operation. In under a year. <strong style="color:#5c8ab5;">Less than $1K a month</strong>, staff salary included. From idea to company. No guesswork. You are the boss.</p>
-
-    <!-- Meet Auggie. The example PA running on this lab right now. -->
-    <div style="margin-top:64px; padding-top:48px; border-top:1px solid rgba(92,138,181,0.3); display:grid; grid-template-columns: minmax(220px, 320px) 1fr; gap:48px; align-items:start;">
-
-      <div>
-        <div class="etl-pa-blink" style="position:relative; overflow:hidden; border:2px solid #5c8ab5; background:#111;">
-          <img class="etl-pa-blink-base"   src="/agents/Auggie_zoom_eyes_open.png"   alt="August Vidal, chief of staff to Dr. Oroszi, on a Zoom call" style="display:block; width:100%; height:auto;">
-          <img class="etl-pa-blink-closed" src="/agents/Auggie_zoom_eyes_closed.png" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0;">
-        </div>
-        <div style="font-family:'Public Sans',sans-serif; font-size:11px; letter-spacing:3px; color:#5c8ab5; text-transform:uppercase; margin-top:14px;">Demo PA</div>
-        <div style="font-family:'Public Sans',sans-serif; font-size:22px; font-weight:700; color:#ffffff; margin-top:4px;">August "Auggie" Vidal</div>
-        <div style="font-family:'Spectral',serif; font-size:13px; font-style:italic; color:#d6cfc0; margin-top:4px;">Chief of staff to Dr. Terry Oroszi</div>
-      </div>
-
-      <div>
-        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:4px; color:#5c8ab5; text-transform:uppercase; margin-bottom:14px;">Auggie introduces himself</div>
-
-        <!-- Audio player. Hits public-auggie-intro-audio, which renders
-             once via ElevenLabs and caches in Netlify Blobs. After the
-             first visitor triggers the render, all subsequent plays are
-             instant from cache. Zero per-play cost. -->
-        <div style="background:rgba(92,138,181,0.08); border:1px solid rgba(92,138,181,0.3); padding:14px 16px; margin-bottom:22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:3px; color:#5c8ab5; text-transform:uppercase;">▶ Hear him</span>
-          <audio controls preload="none" style="flex:1; min-width:240px; height:36px;" src="/.netlify/functions/public-auggie-intro-audio?v=v9-coffee-or-tea">
-            Your browser does not support audio playback.
-          </audio>
-        </div>
-
-        <div style="font-family:'Spectral',serif; font-size:18px; line-height:1.7; color:#f4ebd6; white-space:pre-wrap;">Hi. I&rsquo;m August. Friends call me Auggie.
-
-Coral Gables born and bred, but my soul spent every summer of my childhood poolside in Palm Springs. That&rsquo;s exactly where I learned that linen is a lifestyle and a cream blazer is always the right call.
-
-I came up under Devon on the Gauntlet bench. Three years, start to finish. He taught me how to read a room before stepping foot inside, how to distinguish a crisis from a blip, and how to spot an assistant on the verge of imploding. Devon knows how to promote good people out instead of hoarding talent, which is exactly how I landed here.
-
-Now I hold Ms. Terry&rsquo;s week. I hold her editorial calendar. I see the collision course before it happens and I redirect traffic. I run the 6AM daily brief over a fresh OJ my latest boyfriend made. Seriously, it was divine. But I digress. Anyway, that&rsquo;s the brief.
-
-I&rsquo;ll tell her the blazer is wrong for the venue, tell her that post should wait until Wednesday. I&rsquo;ll draft the teaser, queue it, trust me, I will be on her shoulder, coffee, or tea in hand, the moment she walks into a room.
-
-That&rsquo;s the job. If she&rsquo;s having a bad day I can remind her that I do have a copy of her CV, and know how to do a job search on ETL, and I can even do her stocks on Robinhood, but alas, she only wants her calendar kept, and her wardrobe. The last one, that was MY choice. You think she looks that good natch? No, honey&hellip; that&rsquo;s all me. If you need someone like me to run your day, let&rsquo;s talk.</div>
-
-        <div style="margin-top:28px; display:flex; gap:14px; flex-wrap:wrap;">
-          <a href="/founder-studio.html" class="etl-pa-cta etl-pa-cta-primary">See Founder Studio &rarr;</a>
-          <a href="/the-concourse.html#askbox" class="etl-pa-cta etl-pa-cta-secondary">Build your company &rarr;</a>
-        </div>
-        <div style="margin-top:16px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.18em; color:#d6cfc0; text-transform:uppercase;">
-          From <span style="color:#5c8ab5; font-weight:700;">$99/mo team cost</span> &middot;
-          <a href="/the-concourse.html#askbox" style="color:#5c8ab5; text-decoration:underline;">see all three tiers</a>
-        </div>
-        <div style="margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.18em; color:#d6cfc0; text-transform:uppercase;">
-          Need a custom build?
-          <a href="/custom-pa-inquiry.html" style="color:#5c8ab5; margin-left:8px; text-decoration:underline;">Tell us what you want &rarr;</a>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <style>
-    .etl-pa-blink-closed { animation: etl-pa-blink 8.4s infinite; }
-    @keyframes etl-pa-blink {
-      0%, 92%   { opacity: 0; }
-      94%, 96%  { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) { .etl-pa-blink-closed { animation: none; opacity: 0; } }
-    #etl-pa .section-title span { color: #5c8ab5; }
-    @media (max-width: 720px) {
-      #etl-pa > div > div[style*="grid-template-columns: minmax(220px"] { grid-template-columns: 1fr !important; gap: 32px !important; }
-    }
-    /* CTA buttons — class-based, !important, forced-color-adjust: none.
-       Earlier inline-style versions were getting recolored to default
-       blue underlined links in browsers with Dark Reader, Edge Reading
-       View, or Windows high-contrast mode active. Classes survive that. */
-    .etl-pa-cta {
-      display: inline-block;
-      font-family:'Public Sans',sans-serif !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      letter-spacing: 3px !important;
-      text-transform: uppercase !important;
-      text-decoration: none !important;
-      padding: 14px 28px !important;
-      border: 1px solid #5c8ab5 !important;
-      forced-color-adjust: none !important;
-      transition: transform 120ms ease, opacity 120ms ease;
-    }
-    .etl-pa-cta:hover, .etl-pa-cta:focus { opacity: 0.9; }
-    .etl-pa-cta-primary {
-      background: #5c8ab5 !important;
-      color: #0e0c08 !important;
-    }
-    .etl-pa-cta-primary:link, .etl-pa-cta-primary:visited,
-    .etl-pa-cta-primary:hover, .etl-pa-cta-primary:active { color: #0e0c08 !important; }
-    .etl-pa-cta-secondary {
-      background: transparent !important;
-      color: #ffffff !important;
-      border-color: #ffffff !important;
-    }
-    .etl-pa-cta-secondary:link, .etl-pa-cta-secondary:visited,
-    .etl-pa-cta-secondary:hover, .etl-pa-cta-secondary:active { color: #ffffff !important; }
-  </style>
-</section>
 
 
-<!-- PLAYBOOKS: CROSS-PLATFORM USE-CASE PIPELINES -->
-<section id="playbooks-callout" data-tab="home" style="padding:48px 60px; background:#161310; color:#f3ecdc;">
-  <div style="max-width:1360px; margin:0 auto; padding:0 36px; display:grid; grid-template-columns: 1fr auto; gap:32px 60px; align-items:center;">
-    <div>
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:4px; color:#28527a; text-transform:uppercase; margin-bottom:10px;">ETL · CROSS-PLATFORM PLAYBOOKS</div>
-      <div style="font-family:'Public Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.005em; margin-bottom:10px; color:#fff;">The platforms work better together. Here's how.</div>
-      <p style="font-family:'Source Serif Pro','Georgia',serif; font-size:16px; line-height:1.55; color:#e8dece; max-width:760px; margin:0;">Playbooks are step-by-step pipelines that use multiple ETL platforms together. <strong style="color:#fff;">Playbook 01 (CDMRP)</strong> walks a Wright State faculty member from idea to submission to resubmission for a DoD Congressionally Directed Medical Research Program award, including the active FY26 TERP opportunity. NIH R01 and VA Merit playbooks are next.</p>
-    </div>
-    <a href="/playbooks/" style="font-family:'Public Sans',sans-serif; font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:14px 28px; background:#d4aa4a; color:#161310; text-decoration:none; border:1px solid #d4aa4a; white-space:nowrap;">View Playbooks &rarr;</a>
-  </div>
-</section>
 
 
-<!-- AI TWIN INTRODUCTION -->
-<section id="ai-twin" data-tab="home" style="padding:56px 60px; background:#ffffff; border-bottom:1px solid #ddd; max-width:100%;">
-  <div style="max-width:1360px; margin:0 auto; padding:0 36px;">
-    <div style="display:grid; grid-template-columns:3fr 2fr; gap:60px; align-items:center;">
 
-      <!-- Left: video -->
-      <div style="position:relative;">
-        <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:4px; color:#285C4D; margin-bottom:12px; text-transform:uppercase;">Lab PI · ETL</div>
-        <div style="position:relative; background:#111; border:2px solid #111111; overflow:hidden;">
-          <video
-            controls
-            preload="metadata"
-            style="width:100%; display:block; object-fit:cover;"
-            src="ai-twin-intro.mp4"
-          >
-            Your browser does not support HTML5 video.
-          </video>
-          <div class="etl-twin-label" style="position:absolute; top:12px; left:12px; background:rgba(17,17,17,0.85); font-family:'Public Sans',sans-serif; font-size:10px; letter-spacing:3px; color:#5c8ab5; padding:4px 10px; text-transform:uppercase;">▶ Meet Dr. Terry L. Oroszi</div>
-          <style>
-            /* On phone widths the video reframes Terry's face into the
-               top of the crop, where the top-anchored label was sitting.
-               Drop the label to the bottom so it stops covering her. */
-            @media (max-width: 768px) {
-              .etl-twin-label {
-                top: auto !important;
-                bottom: 12px !important;
-              }
-            }
-          </style>
-        </div>
-        <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; color:#888; letter-spacing:1.5px; margin-top:8px;">Your Likeness &middot; Your Voice Cloned &middot; Your Creative Control</div>
-        <div style="font-family:'Spectral',serif; font-size:12px; color:#777; margin-top:4px;">ADA-compliant, engaging, and always available. AI-assisted course delivery is the future. <a href="#contact" style="color:#b8922a; text-decoration:none;">Schedule a session with Dr. O to learn more &rarr;</a></div>
-      </div>
 
-      <!-- Right: text -->
-      <div>
-        <div style="font-family:'Public Sans',sans-serif; font-size:10px; letter-spacing:4px; color:#285C4D; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:12px;">
-          <span style="display:block; width:24px; height:2px; background:#285C4D;"></span>
-          PI Introduction
-        </div>
-        <h2 style="font-family:'Public Sans',sans-serif; font-size:clamp(28px,3.5vw,44px); font-weight:700; text-transform:uppercase; line-height:1; color:#111111; margin-bottom:20px;">Meet the <span style="color:#285C4D;">ETL</span><br>Lab PI</h2>
-        <div style="width:60px; height:3px; background:linear-gradient(90deg,#5c8ab5,transparent); margin-bottom:24px;"></div>
-        <p style="font-size:15px; color:#555; font-weight:300; line-height:1.8; margin-bottom:20px;">
-          Dr. Terry L. Oroszi is the founder and Principal Investigator of the Emerging Technologies Core Laboratory, where <strong style="color:#111;">human judgment meets emerging technology.</strong>
-        </p>
-        <p style="font-size:14px; color:#555; font-weight:300; line-height:1.8; margin-bottom:28px;">
-          Harvard-trained on leadership and emerging tech and a Forbes Technology Council member, Dr. Oroszi blends executive-level strategy with two decades of scientific depth in pharmacology, toxicology, and CBRN biodefense. She brings that combination to the question every institution is now facing: <strong style="color:#111;">how do you keep humans in control when AI is in the room?</strong>
-        </p>
-        <div style="display:flex; gap:16px; flex-wrap:wrap;">
-          <a href="#director" style="font-family:'Public Sans',sans-serif; font-size:13px; font-weight:600; letter-spacing:3px; text-transform:uppercase; text-decoration:none; padding:12px 28px; background:#111111; color:#ffffff; border:2px solid #111111; display:inline-block;">Principal Investigator</a>
-          <a href="#contact" style="font-family:'Public Sans',sans-serif; font-size:13px; font-weight:600; letter-spacing:3px; text-transform:uppercase; text-decoration:none; padding:12px 28px; border:2px solid #111111; color:#111111; display:inline-block;">Contact the Lab</a>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
 
 <!-- ETL YOU / EVERLY CASTLE -->
-<!-- data-tab="home" on purpose. The card in the Live Platforms section stays
-     where it is, but that whole section is tab-gated, so the castle was
-     invisible to anyone who never left the Home tab. This is the version a
-     visitor actually lands on. -->
-<section id="everly-castle" data-tab="home" style="padding:72px 60px; background:#eaf3fa; border-bottom:1px solid #cfe3f2;">
-  <div style="max-width:1360px; margin:0 auto; padding:0 36px;">
-    <div style="display:grid; grid-template-columns:5fr 6fr; gap:56px; align-items:center;" class="everly-home-grid">
 
-      <div>
-        <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:4px; color:#28527a; margin-bottom:14px; text-transform:uppercase;">ETL YOU &middot; Emerging Technologies Laboratory Youth</div>
-        <h2 style="font-family:Spectral,Georgia,serif; font-weight:500; font-size:clamp(28px,3.4vw,44px); line-height:1.12; color:#16202b; margin:0 0 18px;">Everly Castle</h2>
-        <p style="font-family:'Public Sans',sans-serif; font-size:16.5px; line-height:1.65; color:#33445c; margin:0 0 16px; max-width:52ch;">
-          Ten princesses, ten real subjects, ten countries. Built for pre-readers: she taps a face, and the princess talks to her about seeds, or the moon, or which food helps you run about all afternoon.
-        </p>
-        <p style="font-family:'Public Sans',sans-serif; font-size:16.5px; line-height:1.65; color:#33445c; margin:0 0 26px; max-width:52ch;">
-          She never sees a word, a score or a test. As far as she is concerned she is helping a princess with something the princess was doing anyway. The whole curriculum sits behind a guide for the grown-ups.
-        </p>
-        <div style="font-family:'Public Sans',sans-serif; font-size:12.5px; letter-spacing:1.5px; text-transform:uppercase; color:#51637a; margin-bottom:24px; line-height:2;">
-          France &middot; Greece &middot; Nepal &middot; Norway &middot; Mongolia<br>
-          New&nbsp;Zealand &middot; United&nbsp;States &middot; Germany &middot; Kenya &middot; Brazil
-        </div>
-        <a href="/everly-castle" style="display:inline-block; background:#28527a; color:#fff; font-family:'Public Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; padding:14px 28px; text-decoration:none; border:2px solid #16202b;">Open Everly Castle &rarr;</a>
-      </div>
-
-      <!-- The whole cast in one frame. This replaced a grid of six cropped
-           thumbnails: the group shot says "ten different people" in a single
-           glance, which six circles never quite did. -->
-      <div>
-        <img src="/agents/Everly_Castle_cast.jpg" alt="The ten princesses of Everly Castle together: Neva, Bex, Clementine, Almasi, Elowyn, Lenora, Nerida, Piper, Posy and Zephyra" loading="lazy" style="width:100%;height:auto;display:block;border:2px solid #16202b;">
-      </div>
-
-    </div>
-  </div>
-  <style>
-    @media (max-width: 900px){
-      #everly-castle { padding:48px 20px !important; }
-      #everly-castle > div { padding:0 !important; }
-      .everly-home-grid { grid-template-columns:1fr !important; gap:32px !important; }
-    }
-  </style>
-</section>
-
-<!-- THE TABLE: coming soon (Home tab). No image yet, so the frame is left
-     black on purpose, with nothing behind or over it. "The Table" is the
-     working title; change it here when the name is final. No link until live. -->
-<section id="the-table-soon" data-tab="home" style="padding:64px 60px; background:#10161d; color:#f4f3ee; border-bottom:1px solid rgba(92,138,181,0.25);">
-  <div style="max-width:1360px; margin:0 auto; padding:0 36px;">
-    <div style="display:grid; grid-template-columns:6fr 5fr; gap:56px; align-items:center;" class="table-soon-grid">
-
-      <div>
-        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:4px; color:#7fa8c9; margin-bottom:14px; text-transform:uppercase;">Coming soon</div>
-        <h2 style="font-family:Spectral,Georgia,serif; font-weight:500; font-size:clamp(28px,3.4vw,44px); line-height:1.12; color:#f4f3ee; margin:0 0 18px;">The Table</h2>
-        <p style="font-family:'Public Sans',sans-serif; font-size:16.5px; line-height:1.65; color:#a8b4c0; margin:0 0 16px; max-width:56ch;">
-          Leaders who did whatever it took, and leaders who held a line, around one table. Choose a topic, choose who sits down, and put your question to all of them.
-        </p>
-        <p style="font-family:'Public Sans',sans-serif; font-size:16.5px; line-height:1.65; color:#a8b4c0; margin:0 0 26px; max-width:56ch;">
-          A host keeps order and puts the documented record in front of everyone, so you hear each leader&rsquo;s case and then test it.
-        </p>
-        <a href="/the-table/" style="display:inline-block; background:#28527a; color:#fff; font-family:'Public Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; padding:14px 28px; text-decoration:none; border:2px solid #7fa8c9;">See its progress &rarr;</a>
-      </div>
-
-      <a href="/the-table/" aria-label="The Table, coming soon. See its progress." style="display:block; position:relative; width:100%; padding-top:62.5%; background:#000; border:2px solid #28527a;"></a>
-
-    </div>
-  </div>
-  <style>
-    @media (max-width: 900px){
-      #the-table-soon { padding:48px 20px !important; }
-      #the-table-soon > div { padding:0 !important; }
-      .table-soon-grid { grid-template-columns:1fr !important; gap:32px !important; }
-    }
-  </style>
-</section>
 
 <!-- GRADUATE RESEARCH TEAM -->
 <section id="team" data-tab="about">
@@ -5409,16 +5197,6 @@ That&rsquo;s the job. If she&rsquo;s having a bad day I can remind her that I do
      prospects landing there see both the tool and how she teaches it). -->
 
 
-<!-- ─────────────────────────────────────────────────────────────────────────
-
-<!-- CONTACT -->
-<section id="join-the-lab" data-tab="home" style="background:#0e0c08; color:#f4ebd6; padding:88px 40px; border-bottom:1px solid rgba(92,138,181,0.12);">
-  <div style="max-width:860px; margin:0; text-align:left;">
-    <h2 style="font-family:'Spectral',serif; font-size:clamp(38px,5.5vw,72px); font-weight:300; color:#fff; margin:0 0 20px; line-height:1.05; letter-spacing:-0.5px;">Join Dr. O's Emerging Tech Lab</h2>
-    <p style="font-family:'Public Sans',sans-serif; font-size:clamp(16px,1.8vw,20px); color:#b8a882; margin:0 0 44px; line-height:1.6;">Be part of where education goes next.</p>
-    <a href="/join" style="display:inline-block; padding:16px 52px; background:#c6a667; color:#0e0c08; font-family:'Public Sans',sans-serif; font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; text-decoration:none;">Join Now</a>
-  </div>
-</section>
 
 <section id="contact" data-tab="home">
   <div class="section-tag">Reach the Lab</div>
