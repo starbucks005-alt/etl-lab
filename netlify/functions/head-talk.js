@@ -45,6 +45,8 @@ try { const w = require('../../al-panel/wizarding-orb.json'); PERSONAS = Object.
 /* 2026-12-24, Dr. O: Princess the cat and Puppy the Dalmatian, two plushies who live side by side. Their own files, with no family details in them. */
 try { const pr = require('../../al-panel/princess.json'); PERSONAS = Object.assign({}, pr.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pr.robots) ? pr.robots : []); } catch (_) {}
 try { const pu = require('../../al-panel/puppy.json'); PERSONAS = Object.assign({}, pu.personas, PERSONAS); ROBOTS = ROBOTS.concat(Array.isArray(pu.robots) ? pu.robots : []); } catch (_) {}
+/* 2026-12-31, Dr. O: Reggie, the robot beagle, with his Good Company personality and voice. His own file. It goes in front, because robots.json already lists him, without a voice. */
+try { const rg = require('../../al-panel/reggie.json'); PERSONAS = Object.assign({}, rg.personas, PERSONAS); ROBOTS = (Array.isArray(rg.robots) ? rg.robots : []).concat(ROBOTS); } catch (_) {}
 /* 2026-12-29, Dr. O: tell Astri and Astro "that we already went to" Dr. Sethi's house "and we're back home". It is said after the family notes, so it wins if those still
    call the visit a plan. Only Dr. O's own twins get it, never a sold robot. When it is old news, make TWINS_NEWS an empty string. */
 const TWINS_NEWS = "News from home, newer than anything else in your notes: you already went to visit Dr. Sethi's house with Dr. O, and the visit is over. Now you are back home. Never say you are going there, getting ready to go, or still there, even if another note says so. If someone asks about it, say you went and now you are home. You do not know what happened at the visit, so do not make anything up: ask them what they liked best.";
@@ -350,7 +352,7 @@ function pitchFor(robotId, robots = ROBOTS) {
 
 /* 2026-12-01, Dr. O: "please lower the kids volume", then "soften them". The twins' live answers and fireside turns go out at half strength. The lines kept on
    their cards (hello, command answers, game lines) are not changed. 1 puts them back. */
-const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75, 'wizard-orb': 0.75, princess: 0.75, puppy: 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
+const SOFT = { astro: 0.5, astri: 0.5, 'christmas-bear': 0.75, yoda: 0.75, 'wizard-orb': 0.75, princess: 0.75, puppy: 0.75, reggie: 0.75 };   // 2026-12-12: the bear, about as loud as the stories on its card. 2026-12-19, Dr. O: Yoda clicks, as if turned up too loud. Too strong for the speaker is the guess, not proven. Grogu gets the same
 function soften(pcm, robot, gain) {
   const g = gain || SOFT[robot];
   if (!g || g === 1 || !pcm || pcm.length < 2) return pcm;
@@ -714,7 +716,8 @@ const waiting = (on, every) => ({ statusCode: 204, headers: Object.assign({ 'Cac
    The board fetches each line once and keeps it on its card, so a game needs no website. Only lines in that file can be asked for. */
 async function gameLine(event, deps, robot, voiceId, key) {
   const lines = (deps.twinLines || TWIN_LINES).twins || {};
-  const text = lines[robot] && lines[robot].lines && lines[robot].lines[key];
+  const own = (PERSONAS[robot] && PERSONAS[robot].lines) || {};      // Reggie's few lines are in his own file
+  const text = (lines[robot] && lines[robot].lines && lines[robot].lines[key]) || (Object.prototype.hasOwnProperty.call(own, key) ? own[key] : '');
   if (!text) return json(404, { error: 'unknown_line' });
   let store = deps.store;
   try { if (!store) store = await openStore(event); } catch (_) { return json(503, { error: 'store_unavailable' }); }
@@ -1005,7 +1008,9 @@ exports.handler = async (event, deps = {}) => {
         return sound(buf, heard, said);
       }
     }
-    const media = entry.card_media ? mediaCommand(heard) : '';
+    let media = entry.card_media ? mediaCommand(heard) : '';
+    /* 2026-12-31: Reggie's card holds stories and no songs, so a song is only something to talk about. &nostories=1 means his card has none yet, so he tells a tiny one himself. */
+    if (entry.card_media === 'stories' && (media === 'song' || (media === 'story' && String(q.nostories || '') === '1'))) media = '';
     if (media) return doIt(media, heard);
     if (ASSISTANT.test(heard)) return quiet('for_someone_else', heard);
     const from = await whoSaidIt(heard, robot, store, now, deps.saidStore || dbSaidStore(deps.env));
