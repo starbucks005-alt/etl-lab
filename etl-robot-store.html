@@ -6690,7 +6690,9 @@ addEventListener('message', e => { const f = $('storiesFrame').firstChild; if (!
 ['keydown', 'keyup'].forEach(t => addEventListener(t, e => { if ($('stories').classList.contains('on')){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') storiesShut(); } }, true));
 /* Family friendly, with a grown-up in the room (Dr. O, 2026-12-30). On the Buy page of every robot that talks, and beside Ted. The same in store-chat.js. */
 const FAMILY = {twins:'The twins are', dogs:'The dogs are', minis:'The mini dogs are', treasures:'A treasure that talks is', ted:'Ted is'};
-const familyLine = who => { const p = document.createElement('p'); p.className = 'small family'; p.textContent = 'Family friendly. ' + FAMILY[who] + ' best enjoyed with a grown-up in the room.'; return p; };
+/* 2026-12-31, Dr. O: the twins "were made for adults", "but family friendly". */
+const TWINS_FOR = 'Made for adults, and family friendly. The twins are for collectors, and for grown-ups who want to take care of their own robot twins. They are not a toy for children, and they are best enjoyed with a grown-up in the room.';
+const familyLine = who => { const p = document.createElement('p'); p.className = 'small family'; p.textContent = who === 'twins' ? TWINS_FOR : 'Family friendly. ' + FAMILY[who] + ' best enjoyed with a grown-up in the room.'; return p; };
 $('tedCta').appendChild(familyLine('ted'));
 let saleNow = 'twins', saleSent = false; const salePick = new Set();
 // The princess page leads with the one you clicked. Two bases let two princesses talk to each other (Dr. O, 2026-12-29).
