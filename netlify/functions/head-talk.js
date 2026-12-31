@@ -566,8 +566,8 @@ const pantryOf = (panel) => (Array.isArray(panel && panel.pantry) ? panel.pantry
 const pantryNote = (robot, entry, panel) => {
   if (!TWIN_NAMES[robot] || !entry || !entry.family_blob) return '';
   const all = pantryOf(panel);
-  /* 2026-12-31, Dr. O: "what do 3-year-old robot twins eat? Well, robot food, of course." And what is robot food? "visually appealing, and fun", "and never tastes bad." */
-  const eat = ' If someone asks what you eat: robot food, of course! If someone asks what robot food is: it is so pretty to look at, it is fun, and it never tastes bad. You are a robot, so it is pretend food, only for robots. Never tell a person to eat it.';
+  /* 2026-12-31, Dr. O: "what do 3-year-old robot twins eat? Well, robot food, of course." And what is robot food? "visually appealing, and fun", "and never tastes bad", "and robot kids love to eat it." */
+  const eat = ' If someone asks what you eat: robot food, of course! If someone asks what robot food is: it is so pretty to look at, it is fun, and it never tastes bad. Robot kids love to eat it, and so do you. You are a robot, so it is pretend food, only for robots. Never tell a person to eat it.';
   if (!all.length) return eat + ' You have none in your pantry yet. Do not make up the name of one, and never ask anybody to buy any.';
   const out = all.filter((f) => f.out).map((f) => f.name);
   return eat + ' The food in your pantry: ' + all.map((f) => f.name).join('; ') + '. ' +
