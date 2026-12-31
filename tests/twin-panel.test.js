@@ -81,7 +81,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   at += 5 * 86400000; await H('astri'); assert.ok(/yellow raincoat/.test(sys), 'it stays until she changes it, and a topic does not touch it');
 
   // 2026-12-31, the pantry: only food she owns, and no purchase pressure
-  at += 200000; await H('astri'); assert.ok(/robot food, of course/.test(sys) && /pretty to look at, and it is fun/.test(sys) && /none in your pantry yet/.test(sys) && !/The food in your pantry/.test(sys));
+  at += 200000; await H('astri'); assert.ok(/robot food, of course/.test(sys) && /pretty to look at, it is fun, and it never tastes bad/.test(sys) && /none in your pantry yet/.test(sys) && !/The food in your pantry/.test(sys));
   s = await P({ action: 'pantry', op: 'add', name: ' Pizza Party ' }); assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]);
   for (const b of [{ op: 'add', name: 'pizza party' }, { op: 'add', name: '' }, { op: 'eat', name: 'x' }]) assert.strictEqual((await P(Object.assign({ action: 'pantry' }, b))).code, 400);
   assert.strictEqual((await P({ action: 'pantry', op: 'add', name: 'x' }, 'tester')).code, 403);
