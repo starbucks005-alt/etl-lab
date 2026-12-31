@@ -268,3 +268,7 @@ Dr. O asked whether voices are needed for a few characters. Yes, for two stories
 - A.L.I.C.E.'s Laboratory Saga: 33 fragments, 22 read in ALICE's voice. Missing: the narrator (5), the researchers (4) and the colleague (2), 11 fragments.
 - The fairies' Human Summer: 24 fragments, 13 read in Tansy's, Poppy's and Blue's voices. Missing: the narrator (8, a rumor-like court voice) and the mother of Tansy and Poppy (3).
 Fragments with no voice are left out and the library says so. To add one: put its ElevenLabs voice id in `FRAGMENT_VOICES` in `netlify/functions/_story-plan.js` (replace the `null`). Nobody else needs a voice: A.L.I.C.E.'s two later episodes, Nora's, Cressida's and the dogs' are each read by their own speakers, and Kit's use her Azure voice and Tilly's.
+
+## A new Creekside Fable video (2026-12-30)
+
+Dr. O made a new video for Creekside Fable, because the animals in the old one went wrong at about 7 seconds. It is `box-vibes/creekside-fable_v2.mp4` (15 seconds, 1280 by 720, 2.9 MB, sound removed), with its first frame as the still picture `creekside-fable_v2.jpg`. All 28 companions in `box-lines.json` point to v2. The sound track is unchanged. The camera moves along the creek, so the picture jumps back to the start every 15 seconds.
