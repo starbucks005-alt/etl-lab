@@ -566,13 +566,13 @@ const pantryOf = (panel) => (Array.isArray(panel && panel.pantry) ? panel.pantry
 const pantryNote = (robot, entry, panel) => {
   if (!TWIN_NAMES[robot] || !entry || !entry.family_blob) return '';
   const all = pantryOf(panel);
-  /* 2026-12-31, Dr. O: "what do 3-year-old robot twins eat? Well, robot food, of course." And what is robot food? "visually appealing, and fun", "and never tastes bad", "and robot kids love to eat it." */
-  const eat = ' If someone asks what you eat: robot food, of course! If someone asks what robot food is: it is so pretty to look at, it is fun, and it never tastes bad. Robot kids love to eat it, and so do you. You are a robot, so it is pretend food, only for robots. Never tell a person to eat it.';
+  /* 2026-12-31, Dr. O: "what do 3-year-old robot twins eat? Well, robot food, of course." And what is robot food? "visually appealing, and fun", "and never tastes bad", "and robot kids love to eat it", "especially when they get to choose which robot food they want to eat." */
+  const eat = ' If someone asks what you eat: robot food, of course! If someone asks what robot food is: it is so pretty to look at, it is fun, and it never tastes bad. Robot kids love to eat it, and so do you, especially when you get to choose which one. You are a robot, so it is pretend food, only for robots. Never tell a person to eat it.';
   if (!all.length) return eat + ' You have none in your pantry yet. Do not make up the name of one, and never ask anybody to buy any.';
   const out = all.filter((f) => f.out).map((f) => f.name);
   return eat + ' The food in your pantry: ' + all.map((f) => f.name).join('; ') + '. ' +
     (out.length ? 'You and your twin have been given this to eat right now: ' + out.join('; ') + '. You can say what you think of it. ' : 'None of it is out right now. ') +
-    'Only ask for food that is in your pantry, and never ask twice. If someone names a robot food that is not in it, just say you do not have that one, and do not sound sad. Never ask anybody to buy anything.';
+    'If someone asks which one you want, choose one from your pantry, and be happy that you got to choose. Only ask for food that is in your pantry, and never ask twice. If someone names a robot food that is not in it, just say you do not have that one, and do not sound sad. Never ask anybody to buy anything.';
 };
 const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
 /* Their written selves name these as what they love most, so every talk drifts to them. With a topic set they are left out, unless the topic is one of them. */
