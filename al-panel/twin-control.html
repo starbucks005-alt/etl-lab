@@ -39,6 +39,14 @@
   .care{display:grid;grid-template-columns:1fr;gap:0 16px} @media(min-width:620px){.care{grid-template-columns:1fr 1fr}}
   #foods{list-style:none;margin:10px 0 0;padding:0} #foods li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
   #foods span{flex:1 1 150px;color:var(--ink);font-weight:600;overflow-wrap:anywhere} #foods em{display:block;font-style:normal;font-weight:400;font-size:.92rem;color:var(--mute)}
+  #foods img{width:84px;height:80px;object-fit:contain;flex:none}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} @media(min-width:620px){.shelf{grid-template-columns:repeat(5,1fr)}}
+  .shelf button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+  #shelves h3{font-size:1rem;font-weight:600;color:var(--ink);margin:14px 0 4px}
+  .shelf button[aria-busy=true]{opacity:.5}
+  .shelf img{width:100%;max-width:120px;aspect-ratio:270/228;object-fit:contain}
+  .shelf button[aria-pressed=true]{background:var(--bg);border:2px solid var(--accent);color:var(--ink);padding:7px 3px}
+  .shelf button[aria-pressed=true]::after{content:'\2713';position:absolute;z-index:1;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);font-weight:700;line-height:24px;text-align:center}
   .add{display:flex;gap:8px} .add input{flex:1;min-width:0}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:.95rem;text-align:left}
   .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px} .row>*{flex:1 1 150px}
@@ -84,7 +92,9 @@
       <h2>Pantry</h2>
       <p class="q" style="margin-top:6px">The robot food the twins own. They only ask for what is here.</p>
       <ul id="foods"></ul>
-      <form id="addFood"><label for="food">Add a food</label><div class="add"><input id="food" type="text" maxlength="60" autocomplete="off"><button class="go" type="submit">Add</button></div></form>
+      <!-- Her nine foods as pictures, 2026-12-31, Dr. O: "the care for your robots panel now can have a digital pantry with these foods". The list is SHELVES below. -->
+      <div id="shelves"></div>
+      <form id="addFood"><label for="food">Add something else</label><div class="add"><input id="food" type="text" maxlength="60" autocomplete="off"><button class="go" type="submit">Add</button></div></form>
     </section>
 
     <section class="card">
@@ -119,6 +129,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var key = '', data = null, timer = null, sliding = {}, shown = [], busy = 0, careDirty = false;
   var CARE = ['wear-astro', 'wear-astri', 'about-astro', 'about-astri', 'news'];
+  /* The foods to tap, by shelf: [name, picture]. Each food has two pictures in images/twin-food, name_v1.webp (box shut) and name_open_v1.webp (box open).
+     Dr. O, 2026-12-31: "we can make holiday foods and such later". A new shelf goes in here with its own title. The twins never hear of a food until it is in the pantry. */
+  var SHELVES = [
+    { title: 'Tap a food to add it', foods: [['Spaghetti & Bolts', 'spaghetti-and-bolts'], ['PB&Circuit', 'pb-and-circuit'], ['Banana Bytes', 'banana-bytes'], ['Veggie Bots', 'veggie-bots'], ['Mac & Bolts', 'mac-and-bolts'],
+      ['Hot Dog Bot', 'hot-dog-bot'], ['Samosa Surge', 'samosa-surge'], ['Ramen Reboot', 'ramen-reboot'], ['Rice Bot', 'rice-bot']] }
+  ];
   try { key = localStorage.getItem('box_key') || ''; } catch (_) {}
   var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.', pick_two: 'Pick two different ones to talk.',
     food_name: 'Type the name of the food first.', food_there: 'That food is already in the pantry.', pantry_full: 'The pantry holds 40 foods. Take one out first.',
@@ -168,18 +184,48 @@
     var t = careDirty ? 'Not saved yet.' : c.at ? 'Saved ' + new Date(c.at).toLocaleDateString([], { month: 'long', day: 'numeric' }) + ' at ' + clock(c.at) + '.' : 'This is what they know now.';
     if ($('careNow').textContent !== t) $('careNow').textContent = t;
   }
+  var line = Promise.resolve(), tapped = null;
+  function pantry(op, name, done, tile) {      // one at a time, in the order she tapped, so fast taps never write over each other
+    line = line.then(function () { tapped = tile || null; return act({ action: 'pantry', op: op, name: name }, done); }).then(function (ok) { tapped = null; return ok; });
+    return line;
+  }
+  function picture(file, open) { var i = el('img'); i.src = 'images/twin-food/' + file + (open ? '_open' : '') + '_v1.webp'; i.alt = ''; return i; }
+  function same(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+  function owned(name) { return data.pantry.some(function (f) { return same(f.name, name); }); }
+  function pictureOf(name) { var hit = ''; SHELVES.forEach(function (s) { s.foods.forEach(function (f) { if (same(f[0], name)) hit = f[1]; }); }); return hit; }
+  function paintShelves() {      // the buttons are made once and stay where they are; only the tick changes
+    var box = $('shelves');
+    if (!box.children.length) SHELVES.forEach(function (s, n) {
+      var h = el('h3', '', s.title), g = el('div', 'shelf'); h.id = 'shelf-' + n; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', h.id);
+      s.foods.forEach(function (f) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-food', f[0]); b.appendChild(picture(f[1])); b.appendChild(el('span', '', f[0]));
+        b.addEventListener('click', function () {
+          if (owned(f[0])) { say(f[0] + ' is already in the pantry. To take it out, use Remove in the list.'); return; }
+          if (b.getAttribute('aria-busy') === 'true') return;
+          b.setAttribute('aria-busy', 'true');
+          pantry('add', f[0], f[0] + ' is in the pantry.', b).then(function () { b.removeAttribute('aria-busy'); });
+        }); g.appendChild(b);
+      });
+      box.appendChild(h); box.appendChild(g);
+    });
+    box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(owned(b.getAttribute('data-food')))); });
+  }
   function paintPantry() {
+    paintShelves();
     var sig = JSON.stringify(data.pantry), ul = $('foods'); if (ul.getAttribute('data-sig') === sig) return;      // redrawn only when it changed, so a button is never pulled from under a finger
+    var tile = tapped, was = tile && tile.getBoundingClientRect().top;
     ul.setAttribute('data-sig', sig); ul.textContent = '';
     if (!data.pantry.length) ul.appendChild(el('li', 'q', 'Nothing in the pantry yet.'));
     data.pantry.forEach(function (f) {
-      var li = el('li'), s = el('span', '', f.name); s.appendChild(el('em', '', f.out ? 'They have it now' : 'In its box')); li.appendChild(s);
+      var li = el('li'), s = el('span', '', f.name), pic = pictureOf(f.name); if (pic) li.appendChild(picture(pic, f.out)); s.appendChild(el('em', '', f.out ? 'They have it now' : 'In its box')); li.appendChild(s);
       [[f.out ? 'Put it back' : 'Give it to them', f.out ? 'back' : 'give'], ['Remove', 'remove']].forEach(function (x) {
         var b = el('button', '', x[0]); b.type = 'button'; b.setAttribute('aria-label', x[0] + ': ' + f.name);
-        b.addEventListener('click', function () { act({ action: 'pantry', op: x[1], name: f.name }); }); li.appendChild(b);
+        b.addEventListener('click', function () { pantry(x[1], f.name); }); li.appendChild(b);
       });
       ul.appendChild(li);
     });
+    function hold() { window.scrollBy(0, tile.getBoundingClientRect().top - was); }
+    if (tile) { hold(); requestAnimationFrame(hold); }      // the list above grew a row: keep the picture she tapped where it is, and check once more in case the browser moved it too
   }
   function person(id) { return data.people.filter(function (p) { return p.id === id; })[0]; }
   function pair() { return [$('one').value, $('two').value]; }
@@ -246,7 +292,7 @@
   });
   $('addFood').addEventListener('submit', function (e) {
     e.preventDefault(); var v = $('food').value.trim(); if (!v) { say(WORDS.food_name); return; }
-    act({ action: 'pantry', op: 'add', name: v }).then(function (ok) { if (ok) $('food').value = ''; });
+    pantry('add', v).then(function (ok) { if (ok) $('food').value = ''; });
   });
   $('bothQuiet').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: true }); });
   $('bothNormal').addEventListener('click', function () { act({ action: 'quiet', robot: 'both', on: false }); });

@@ -91,6 +91,19 @@ const gc = require('../netlify/functions/_gc-config.js');
   await P({ action: 'pantry', op: 'back', name: 'Pizza Party' }); s = await P({ action: 'pantry', op: 'remove', name: 'Birthday Cake' });
   assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]); assert.deepStrictEqual(by(s, 'volume'), { astro: 50, astri: 80 }); assert.strictEqual(s.j.care.news, care.news);
 
+  // 2026-12-31, Dr. O's nine foods as pictures to tap: every one has both its pictures, goes in and out by its exact name, and the twins hear of none she has not put in
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../al-panel');
+  const html = fs.readFileSync(path.join(dir, 'twin-control.html'), 'utf8');
+  const shelves = new Function('return ' + html.match(/var SHELVES = (\[[\s\S]*?\n  \]);/)[1])(), foods = shelves.reduce((a, x) => a.concat(x.foods), []);
+  assert.deepStrictEqual(shelves[0].foods.map((f) => f[0]), ['Spaghetti & Bolts', 'PB&Circuit', 'Banana Bytes', 'Veggie Bots', 'Mac & Bolts', 'Hot Dog Bot', 'Samosa Surge', 'Ramen Reboot', 'Rice Bot']);
+  assert.strictEqual(new Set(foods.map((f) => f[0].toLowerCase())).size, foods.length);
+  foods.forEach((f) => ['', '_open'].forEach((o) => { const size = fs.statSync(path.join(dir, 'images/twin-food', f[1] + o + '_v1.webp')).size; assert.ok(size > 1000 && size < 30000, f[0]); }));
+  at += 200000; await H('astri'); foods.forEach((f) => assert.ok(!sys.includes(f[0]), 'not owned, not known: ' + f[0]));
+  for (const f of foods) { s = await P({ action: 'pantry', op: 'add', name: f[0] }); assert.strictEqual(s.j.pantry[s.j.pantry.length - 1].name, f[0]); }
+  for (const f of foods.slice(1)) s = await P({ action: 'pantry', op: 'remove', name: f[0] });
+  at += 200000; await H('astri'); assert.ok(/food in your pantry: Pizza Party; Spaghetti & Bolts\./.test(sys)); foods.slice(1).forEach((f) => assert.ok(!sys.includes(f[0])));
+  s = await P({ action: 'pantry', op: 'remove', name: foods[0][0] }); assert.deepStrictEqual(s.j.pantry, [{ name: 'Pizza Party', out: false }]);
+
   // 2026-12-31, the speech Astro made up, from Dr. O's video: never spoken, never remembered, and ordinary child talk is left alone
   const speech = "I'm Astro, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. What would you like to do?";
   const talk = async (robot, reply) => { at += 200000; const v = []; await H(robot, {}, 'mm hm', { ask: async (x) => { sys = x; return reply; }, speak: async (w) => { v.push(w); return Buffer.alloc(8, 1); } }); return v[0]; };

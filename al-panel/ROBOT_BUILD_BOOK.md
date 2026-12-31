@@ -734,7 +734,11 @@ Ideas and design decisions are Dr. O's.
 
 **The care package (not made yet):** it comes when you get your robot, and it includes a card on how to care for your robot.
 
-**Not decided:** the foods and their names, the box, what else goes in the care package, and the words on the card.
+**The first nine foods, named by Dr. O, 2026-12-31:** Spaghetti & Bolts, PB&Circuit, Banana Bytes, Veggie Bots, Mac & Bolts, Hot Dog Bot, Samosa Surge, Ramen Reboot, Rice Bot. They are in the pantry on the twin control page as pictures to tap, cut from Dr. O's own pictures (`al-panel/images/twin-food`): the box is shut in the pantry and open while the twins have it. The box for typing any other food stays.
+
+**Holiday foods and such later (Dr. O).** Each needs its name and two pictures, box shut and box open, and goes on a new shelf in `SHELVES` in `twin-control.html`. The twins hear of a food only once it is in their pantry.
+
+**Not decided:** what else goes in the care package, and the words on the card.
 
 ## The minis' stage in the 3D store (Dr. O, 2026-12-25)
 
