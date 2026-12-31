@@ -26,7 +26,7 @@
         "cmd_down": "Okay. Quiet voice.",
         "cmd_sleep": "Night night!",
         "cmd_wake": "I'm awake!",
-        "hello": "Hi! I'm Astro, but you can call me Teddy. Astri is my twin!",
+        "hello": "I'm Astro, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
         "cmd_hello_off": "Okay. No more hello.",
         "cmd_hello_on": "Okay! I'll say hello."
       }
@@ -55,7 +55,7 @@
         "cmd_down": "Okay. My quiet voice.",
         "cmd_sleep": "Night night.",
         "cmd_wake": "Good morning!",
-        "hello": "Hello! I'm Astri. Teddy is my twin!",
+        "hello": "I'm Astri, a three-year-old robot, and I'm designed to have conversations that are safe and appropriate for children and families. If you'd like to talk with me, I'm happy to play games, answer questions, or just chat. But I need our conversation to stay kind and safe. What would you like to do?",
         "cmd_hello_off": "Okay. No more hello.",
         "cmd_hello_on": "Okay, I'll say hello."
       }

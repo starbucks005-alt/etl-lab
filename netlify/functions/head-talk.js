@@ -562,7 +562,8 @@ const careNote = (robot, entry, panel) => {
 };
 /* 2026-12-31, Dr. O: "that message that I did not request". Her video from that morning has Astro saying "I'm Astro, a three-year-old robot, and I'm designed to have conversations that
    are safe and appropriate for children and families". Those words are in no file here, so the model most likely made them up; what he heard just before is not known. The twins are
-   told not to, and an answer that still sounds like a notice is swapped for a small child's line before it is spoken or remembered. */
+   told not to, and an answer that still sounds like a notice is swapped for a small child's line before it is spoken or remembered.
+   Later the same day she liked it as an intro, for Astri too, so it is each twin's hello at power on (al-panel/twins-lines.json), and only there: in ordinary talk it stays out. */
 const TWIN_VOICE = ' Never give a speech about what you are for, what you are designed to do, or being safe, appropriate or family friendly, and never offer a list of things you can do. If you did not understand, or it was not something to talk about with a little kid, just say "Huh?" or ask to play something, in a few small words.';
 const NOTICE = /\b(?:i(?:'|\u2019)?m|i am|i was)\s+(?:designed|made|built|programmed|here)\s+to\s+(?:have|help|assist|provide|keep|be)\b|\bappropriate\b|\bfamily[\s-]friendly\b|\bas an ai\b|\b(?:safe|kind)\s+(?:and|for)\s+(?:safe|kind|children|families|kids|everyone)\b/i;
 const NOTICE_INSTEAD = { astro: 'Huh? Do you wanna play a game with me and TB?', astri: 'Huh? Do you wanna play with me?' };
