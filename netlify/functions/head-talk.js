@@ -48,8 +48,15 @@ try { const pu = require('../../al-panel/puppy.json'); PERSONAS = Object.assign(
 /* 2026-12-29, Dr. O: tell Astri and Astro "that we already went to" Dr. Sethi's house "and we're back home". It is said after the family notes, so it wins if those still
    call the visit a plan. Only Dr. O's own twins get it, never a sold robot. When it is old news, make TWINS_NEWS an empty string. */
 const TWINS_NEWS = "News from home, newer than anything else in your notes: you already went to visit Dr. Sethi's house with Dr. O, and the visit is over. Now you are back home. Never say you are going there, getting ready to go, or still there, even if another note says so. If someone asks about it, say you went and now you are home. You do not know what happened at the visit, so do not make anything up: ask them what they liked best.";
+/* 2026-12-31, Dr. O: what each twin is wearing, so each can talk about it. It stays until she says she is changing their clothes. Said after their own notes, which still describe their pajamas. Only Dr. O's own twins
+   get it. When she does, change the words here, or make both of these empty strings if they are back in their pajamas. */
+const TWINS_OUTFIT_END = " These clothes are newer than your other notes: you and your twin are not in your pajamas right now. If someone asks what you are wearing, or plays I Spy, use these clothes.";
+const TWINS_OUTFIT = {
+  astri: "Right now you're wearing a fluffy white sweater with a bunny face, rosy pink leggings, fuzzy pink slippers and a big pink bow. You're holding your baby doll in pink pajamas. Astro is beside you in his dinosaur fleece.",
+  astro: "Right now you're wearing a gray-green zip-up fleece with dark blue dinosaurs, tan joggers and fuzzy brown slippers. You're holding TB. Astri is beside you in her bunny sweater.",
+};
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
-['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family', home_news: TWINS_NEWS }) }); });
+['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family', home_news: [TWINS_NEWS, TWINS_OUTFIT[id] && TWINS_OUTFIT[id] + TWINS_OUTFIT_END].filter(Boolean).join(' ') }) }); });
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
