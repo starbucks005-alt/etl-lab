@@ -6,6 +6,7 @@
      quiet { robot: "astri" | "astro" | "both", on }       quiet company on or off, the same setting as saying it
      volume { robot, volume: 10 to 100 }                   how loud the live answers are made
      topic { topic }                        the topic for their ordinary talk, for TOPIC_MS; an empty topic clears it
+     care { wearing: { astri, astro }, about: { astri, astro }, news }   Daily care, 2026-12-31, Dr. O: what they are wearing and other things about them, until she changes it
      start { topic, turns, pair }           two of them talk about it, then stop by themselves. pair is two ids from PEOPLE; without it, the twins.
                                             2026-12-25, Dr. O: "Can the adults be added to this page?"
      stop                                   ends that chat now
@@ -21,6 +22,7 @@ const PEOPLE = [{ id: 'alice', name: 'ALICE', grown: true }, { id: 'astra', name
   { id: 'guardianf', name: 'Guardian F', grown: true }, { id: 'astro', name: 'Teddy', grown: false }, { id: 'astri', name: 'Astri', grown: false }];
 const TOPIC_MS = 3 * 3600000;
 const USED_KEPT = 12;
+const CARE_MAX = 600;      // letters in each Daily care box
 const IDEAS = ['snow and building a snowman', 'decorating Christmas cookies', 'what clouds are made of', 'dinosaurs', 'what it would be like to live on the moon', 'silly animals and the sounds they make',
   'what is at the bottom of the ocean', 'building the biggest pillow fort ever', 'what dogs dream about', 'their favorite colors and why', 'what they want to be when they grow up', 'bugs that glow in the dark',
   'the best pizza toppings, even weird ones', 'trains and where they go', 'what makes a good friend', 'being brave when something is scary', 'music and dancing', 'a garden where anything could grow',
@@ -91,6 +93,15 @@ exports.handler = async (event, deps = {}) => {
       const p = (await head.panelGet(deps, store)) || {};
       const used = topic ? [topic].concat((p.used || []).filter((x) => x !== topic)).slice(0, USED_KEPT) : p.used || [];
       await head.panelSet(Object.assign({}, p, { used }, action === 'topic' ? { topic, topic_until: topic ? t + TOPIC_MS : 0 } : {}), now, deps, store);
+    } else if (action === 'care') {
+      const w = body.wearing, b = body.about;
+      const both = (o) => !!o && head.IDS.every((id) => typeof o[id] === 'string');
+      if (!both(w) || !both(b) || typeof body.news !== 'string') return json(400, { error: 'care_incomplete' });
+      if (head.IDS.some((id) => w[id].length > CARE_MAX || b[id].length > CARE_MAX) || body.news.length > CARE_MAX) return json(400, { error: 'care_too_long' });
+      const pick = (o) => { const out = {}; head.IDS.forEach((id) => { out[id] = clean(o[id], CARE_MAX); }); return out; };
+      const p = (await head.panelGet(deps, store)) || {};
+      await head.panelSet(Object.assign({}, p, { care: { wearing: pick(w), about: pick(b), news: clean(body.news, CARE_MAX), at: t } }), now, deps, store);
+      if (head.careOf(await head.panelGet(deps, store)).at !== t) return json(502, { error: 'did_not_save' });      // read back, so "saved" is true
     } else if (action === 'stop') {
       const r = await director('end');
       if (!r.ok && !/no fireside chat/i.test((r.body && r.body.error) || '')) return json(409, { error: 'chat_refused', detail: clean(r.body && r.body.error, 160) });
@@ -107,7 +118,7 @@ exports.handler = async (event, deps = {}) => {
       twins.push({ id, name: NAMES[id], connected: up(id), quiet, quiet_until: quiet ? c.until : 0, volume: Number(p.volume && p.volume[id]) || 50 });
     }
     const topicOn = !!p.topic && t < Number(p.topic_until || 0);
-    return json(200, { twins, people, topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS, ideas_grown: IDEAS_GROWN,
+    return json(200, { twins, people, care: head.careOf(p), topic: topicOn ? p.topic : '', topic_on: topicOn, topic_until: topicOn ? p.topic_until : 0, used: p.used || [], ideas: IDEAS, ideas_grown: IDEAS_GROWN,
       chat: chat ? { on: !!chat.on, ours: !!chat.home, living: !!chat.living, pair: chat.home ? chat.order || [] : [], topic: chat.topic || '', run: chat.run || 0, turns: chat.run_max || 0, why: chat.why || '', speaking: chat.cue ? chat.cue.name : '',
         lines: chat.home ? (chat.lines || []).map((l) => ({ who: l.seat === 'astro' ? NAMES.astro : l.who, text: l.text })) : [] } : null });
   } catch (e) {

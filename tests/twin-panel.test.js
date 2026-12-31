@@ -65,6 +65,21 @@ const gc = require('../netlify/functions/_gc-config.js');
   s = await P({ action: 'topic', topic: '' }); assert.strictEqual(s.j.topic_on, false);
   await P({ action: 'topic', topic: 'trains' }); at += 3 * 3600000 + 1000; await H('astri'); assert.ok(!/on your mind today/.test(sys));
 
+  // 2026-12-31, Daily care: what they are wearing and other things about them, from her, until she changes it
+  s = await P({ action: 'state' }); assert.ok(/dinosaurs/.test(s.j.care.wearing.astro) && /bunny/.test(s.j.care.wearing.astri), 'the boxes start with what they were wearing that day');
+  at += 200000; await H('astri');
+  assert.ok(/wearing and have with you right now: "a fluffy white sweater/.test(sys) && /your twin Astro is wearing[^"]*\("you" in it means|"you" in it means Astro/.test(sys));
+  assert.strictEqual((await P({ action: 'care', wearing: { astri: 'x' }, about: { astri: '', astro: '' }, news: '' })).code, 400);
+  assert.strictEqual((await P({ action: 'care', wearing: { astri: 'x'.repeat(601), astro: '' }, about: { astri: '', astro: '' }, news: '' })).code, 400);
+  assert.strictEqual((await P({ action: 'care', wearing: { astri: 'x', astro: 'x' }, about: { astri: '', astro: '' }, news: '' }, 'tester')).code, 403);
+  const care = { wearing: { astri: 'a yellow raincoat', astro: '' }, about: { astri: 'You learned to hop.', astro: 'You like trucks.' }, news: 'You have a new friend who loves robots.' };
+  s = await P(Object.assign({ action: 'care' }, care)); assert.deepStrictEqual([s.j.care.wearing, s.j.care.about, s.j.care.news], [care.wearing, care.about, care.news]);
+  assert.deepStrictEqual(by(s, 'volume'), { astro: 50, astri: 80 }, 'volume is kept');
+  at += 200000; await H('astri'); assert.ok(/yellow raincoat/.test(sys) && /learned to hop/.test(sys) && /loves robots/.test(sys) && !/trucks|bunny face/.test(sys));
+  at += 200000; await H('astro'); assert.ok(/yellow raincoat/.test(sys) && /trucks/.test(sys) && !/learned to hop|dark blue dinosaurs|What you are wearing and have/.test(sys), 'an emptied box: back to his own notes');
+  await P({ action: 'topic', topic: 'dinosaurs' }); await P({ action: 'topic', topic: '' });
+  at += 5 * 86400000; await H('astri'); assert.ok(/yellow raincoat/.test(sys), 'it stays until she changes it, and a topic does not touch it');
+
   // start: needs a topic; runs its turns, both speak, then they are back to normal by themselves
   assert.strictEqual((await P({ action: 'start' })).code, 400);
   const polls = async () => { for (const r of ['astri', 'astro']) { const x = await H(r, { fireside: 'poll' }); if (x.headers['X-Cue']) { at += 4000; await H(r, { fireside: 'done', cue: x.headers['X-Cue'] }); } } };
@@ -74,7 +89,7 @@ const gc = require('../netlify/functions/_gc-config.js');
   assert.deepStrictEqual(by(s, 'connected'), { astro: true, astri: true });
   for (let i = 0; i < 60 && st.on; i++) { at += 1000; await polls(); }
   assert.strictEqual(st.on, false, 'it stopped by itself');
-  assert.ok(/At home in the lab/.test(asked) && !/audience|Oroszi/.test(asked) && /on your mind today is: snow/.test(sys));
+  assert.ok(/At home in the lab/.test(asked) && !/audience|Oroszi/.test(asked) && /on your mind today is: snow/.test(sys) && /yellow raincoat/.test(sys), 'the talk the page starts knows it too');
   assert.strictEqual(st.lines.length, 4);
   for (let i = 1; i < 4; i++) assert.notStrictEqual(st.lines[i].seat, st.lines[i - 1].seat, 'they take turns');
   assert.strictEqual((await H('astri', { fireside: 'poll' })).headers['X-On'], '0');

@@ -48,15 +48,13 @@ try { const pu = require('../../al-panel/puppy.json'); PERSONAS = Object.assign(
 /* 2026-12-29, Dr. O: tell Astri and Astro "that we already went to" Dr. Sethi's house "and we're back home". It is said after the family notes, so it wins if those still
    call the visit a plan. Only Dr. O's own twins get it, never a sold robot. When it is old news, make TWINS_NEWS an empty string. */
 const TWINS_NEWS = "News from home, newer than anything else in your notes: you already went to visit Dr. Sethi's house with Dr. O, and the visit is over. Now you are back home. Never say you are going there, getting ready to go, or still there, even if another note says so. If someone asks about it, say you went and now you are home. You do not know what happened at the visit, so do not make anything up: ask them what they liked best.";
-/* 2026-12-31, Dr. O: what each twin is wearing, so each can talk about it. It stays until she says she is changing their clothes. Said after their own notes, which still describe their pajamas. Only Dr. O's own twins
-   get it. When she does, change the words here, or make both of these empty strings if they are back in their pajamas. */
-const TWINS_OUTFIT_END = " These clothes are newer than your other notes: you and your twin are not in your pajamas right now. If someone asks what you are wearing, or plays I Spy, use these clothes.";
-const TWINS_OUTFIT = {
-  astri: "Right now you're wearing a fluffy white sweater with a bunny face, rosy pink leggings, fuzzy pink slippers and a big pink bow. You're holding your baby doll in pink pajamas. Astro is beside you in his dinosaur fleece.",
-  astro: "Right now you're wearing a gray-green zip-up fleece with dark blue dinosaurs, tan joggers and fuzzy brown slippers. You're holding TB. Astri is beside you in her bunny sweater.",
+/* 2026-12-31, Dr. O: what each twin is wearing. She changes it herself under Daily care on the twin control page; these words are only what the boxes start with, until her first save. */
+const TWINS_WEARING = {
+  astri: "a fluffy white sweater with a bunny face, rosy pink leggings, fuzzy pink slippers and a big pink bow. You're holding your baby doll in pink pajamas.",
+  astro: "a gray-green zip-up fleece with dark blue dinosaurs, tan joggers and fuzzy brown slippers. You're holding TB.",
 };
 /* 2026-12-16, Dr. O: the twins know her family. The notes are in the site's private storage, never this file. */
-['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family', home_news: [TWINS_NEWS, TWINS_OUTFIT[id] && TWINS_OUTFIT[id] + TWINS_OUTFIT_END].filter(Boolean).join(' ') }) }); });
+['astro', 'astri'].forEach((id) => { if (PERSONAS[id]) PERSONAS = Object.assign({}, PERSONAS, { [id]: Object.assign({}, PERSONAS[id], { family_blob: 'twins-family', home_news: TWINS_NEWS }) }); });
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-sun-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (statusCode, o) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, CORS), body: JSON.stringify(o) });
@@ -544,6 +542,24 @@ function todayNote(now) {
 
 const PANEL_ID = 'twins-panel';
 const panelGet = async (robot, deps, store) => (CALLED[robot] ? (await keptGet(PANEL_ID, deps, store)) || {} : {});
+/* DAILY CARE, 2026-12-31, Dr. O: a place on the twins' page for "what they're wearing or other things about them", so she can "feel more in control of the twin robots". Kept with
+   the panel's other settings, never in this public repository, as care: { wearing: { astri, astro }, about: { astri, astro }, news }. It stays until she changes it. A box she
+   has emptied says nothing, so an empty wearing box puts that twin back in the pajamas in their own notes. A sold robot never gets it (its entry has no family_blob). */
+const TWIN_NAMES = { astri: 'Astri', astro: 'Astro' };
+const careOf = (panel) => {
+  const c = (panel && panel.care) || {}, w = c.wearing || TWINS_WEARING, a = c.about || {}, str1 = (v) => String(v || '').trim();
+  return { wearing: { astri: str1(w.astri), astro: str1(w.astro) }, about: { astri: str1(a.astri), astro: str1(a.astro) }, news: str1(c.news), at: Number(c.at) || 0 };
+};
+const careNote = (robot, entry, panel) => {
+  if (!TWIN_NAMES[robot] || !entry || !entry.family_blob) return '';
+  const c = careOf(panel), twin = robot === 'astri' ? 'astro' : 'astri', name = TWIN_NAMES[twin];
+  const parts = [];
+  if (c.wearing[robot]) parts.push('What you are wearing and have with you right now: "' + c.wearing[robot] + '" You are wearing this instead of the clothes in your older notes.');
+  if (c.wearing[twin]) parts.push('What your twin ' + name + ' is wearing and has right now, instead of the clothes in your older notes ("you" in it means ' + name + '): "' + c.wearing[twin] + '"');
+  if (c.about[robot]) parts.push('Something about you: "' + c.about[robot] + '"');
+  if (c.news) parts.push('News for you and your twin: "' + c.news + '"');
+  return parts.length ? ' From Dr. O, who takes care of you, and newer than your other notes. ' + parts.join(' ') + ' Talk about these the way a three-year-old does when they fit, and never make up more about them.' : '';
+};
 const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
 /* Their written selves name these as what they love most, so every talk drifts to them. With a topic set they are left out, unless the topic is one of them. */
 const FAVORITES = [[/\btea part/i, 'tea parties'], [/\bi[\s-]*spy\b/i, 'I Spy'], [/\bTB\b|\bteddy bear/i, 'the teddy bear TB'], [/\bpeekaboo\b/i, 'peekaboo'], [/\bsimon says\b/i, 'Simon says'], [/\bhide and seek\b/i, 'hide and seek']];
@@ -735,7 +751,7 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     // 2026-12-25: a turn ends where a sentence does. Teddy's stopped at "Owen and Charlotte c", cut at 400 letters.
-    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
+    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + careNote(robot, entry, panel) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
     if (!said || /^\W*pass\b/i.test(said)) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
@@ -1026,7 +1042,7 @@ exports.handler = async (event, deps = {}) => {
       const i = brief && mayTurn ? String(t || '').search(FRIEND_TAG) : -1;      // her words to her friend are kept, so they can still start talking on their own
       return i >= 0 ? wholeSentences(t.slice(0, i), 110) + ' [TO FRIEND] ' + wholeSentences(t.slice(i).replace(FRIEND_TAG, ''), 150) : wholeSentences(t, brief || entry.max_chars || 400);
     };
-    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + careNote(robot, entry, panel) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
     if (entry.opening_line && entry.follow_ms && !(lastSpoke && now.getTime() - Number(lastSpoke.at || 0) < Number(entry.opening_after_ms || 600000))) said = entry.opening_line + ' ' + said;
@@ -1067,5 +1083,5 @@ exports.handler = async (event, deps = {}) => {
 /* for robot-units.js: a character with both words and a voice for a board */
 exports.knows = (robot) => !!(PERSONAS[robot] && PERSONAS[robot].prompt && voiceFor(robot));
 /* for twin-panel.js */
-exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), openStore, ROOM };
+exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), careOf, openStore, ROOM };
 exports._test = { wholeSentences, SERIOUS, MEDICAL, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };
