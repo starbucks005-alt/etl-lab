@@ -281,6 +281,204 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **Who:** a beagle, super hyped and very happy to see humans. "HI HI HI... BEST part of my day is seeing YOU!!!"
 - **Host body:** Sunraymascota fiberglass dog mannequin.
 - **What makes him different:** tail wag and touch. Idea Dr. O liked, not built: an air quality chip so he sniffs the air and reports on it.
+- **Status, 2027-01-01: his parts are printed and he is being put together.** All four legs are on, the tail motor and its copper joint are in, and the heart shield is on. Still to do: the neck motor, the pocket for the round board, the full test, joining the front, the copper bands and paint. January 1, 2027 is his born day (Dr. O).
+
+#### How to build him again: the current guide (2027-01-01)
+
+**Start here.** This is the up to date print list, screw list and steps. Where anything older in this chapter or in Part 4 disagrees, this guide wins. Steps not done on the bench yet say **Not tried yet**. Print parts 1 to 27 (and 31), then build in this order: legs, tail, rear to middle, neck, chest, wiring test, front, copper, paint. The record of the first build, with photos, is in Dr. O's lab notebook, Entries 274 and 275.
+
+##### 1. Print list
+
+Folder on Dr. O's computer: `Reggie_body_pieces_v2/REGGIE_PRINT_SET_v1_2027-01-01`. The files are not in this repository. Use only that folder. These numbers replace all older Reggie file numbers.
+
+| No. | Part | Color | Made from |
+| --- | --- | --- | --- |
+| 1 | Head, with the mouth painted pink | Black, tan, brown, pink | Head, pink mouth, 97 percent. Corrected file, not printed yet |
+| 2 | Neck | Black, oak, brown | Neck v2 |
+| 3 | Front torso | Black, oak, brown | Front torso v13 |
+| 4 | Middle torso | Black, oak, brown | Middle torso v5, the stronger one |
+| 5 | Rear torso | Black, oak, brown | Rear torso v5 |
+| 6 | Left front leg | Black, oak, brown, copper | v6 |
+| 7 | Right front leg | Black, oak, brown, copper | v6 |
+| 8 | Left front paw | Black, oak, brown | v3 |
+| 9 | Right front paw | Black, oak, brown | v7, a true right paw, no reader hole |
+| 10 | Left rear leg | Black, oak, brown | v2 |
+| 11 | Right rear leg | Black, oak, brown | v2 |
+| 12 | Tail | Black, oak, brown | v2 |
+| 13 | Inside rings, front: one large, two small | Any | v7 |
+| 14 | Inside rings, rear: one large, two small | Any | v7 |
+| 15 | Bands: front seam and both rear legs | Copper | v1 |
+| 16 | Band: rear seam | Copper | v1 |
+| 17 | Bands: both front legs | Copper | Corrected screw holes |
+| 18 | Heart shield | Copper | v4 |
+| 19 | Heart | White PETG | v4 |
+| 20 | Tail joint, all nine pieces | Copper | First joint, with the roomier clamp and the long guide put in |
+| 21 | Belly hatch | Copper and black | Circuit design |
+| 22 | Neck lock ring | Any | v1, without the switch test tile |
+| 23 | Black neck plate, head disc, four clamps, spinner | Any | v3 |
+| 24 | Motor cross plate | Any | Fixed version |
+| 25 | Round board pocket | Any | v1 with a wider wire slot. New file, not printed yet |
+| 26 | Charging plate | Copper | v1, plate only |
+| 27 | Charger collar | Any | v3 |
+| 28 | Bowl, REGGIE | Green, white name | v5 |
+| 29 | Birthday cake | Yellow, white, green, pink | Party v1. Not printed yet |
+| 30 | Birthday cake box | One color | v1. Label: Birthday_Cake_box_labels_v3_green_layer |
+| 31 | Name tag: REGGIE and a heart, born day on the back | Copper, black letters | v1. New file, not printed yet. Change the date for the next dog |
+
+**Left out on purpose:** the first tail clamp, the short tail guide, the left paw that was named right, the first head disc and spinner, the round board tray, the cage with a lid, the first charger clamp, and all test pieces.
+
+**Middle torso:** the first Reggie has version 4. The next one gets version 5, which has more solid edges (Dr. O, 2027-01-01). Its front edge has a different shape, so try the inside ring and the copper bands on it dry before gluing.
+
+**Printing notes**
+
+- Torsos: give the supports their own brim. Without it, they let go.
+- Tail joint ball: print it with supports off, or support sticks in its slots.
+- Head: it is hollow, so do not use Lightning infill.
+- Clear all support out of the paws, the neck groove and the clamp pocket before fitting.
+
+##### 2. Screws, nuts and glue
+
+Counts are for one Reggie. Lengths for the neck come from the part files. The M3 x 30 has not been tried yet.
+
+| Size | Count | Where |
+| --- | --- | --- |
+| M3 x 10 | 19 | Neck ring 5, paws 4, belly hatch 6, tail guide 2, spinner 2 |
+| M3 x 12 | 9 | Heart shield 4, tail disc 3, tail clamp 2 |
+| M3 x 16 | 14 | Tail plate 4, black neck plate 4, neck motor 4, charging plate 2 |
+| M3 x 16 or M3 x 20 | 34 | Copper bands on the seams and rear legs. Try both lengths first |
+| M3 x 20 | 16 | Copper bands on the front legs |
+| M3 x 30 | 6 | Cross plate to the posts 2, head clamps 4 |
+| #6-32 x 1/2 inch, with nuts | 8 | Lazy Susan, 4 below and 4 above |
+| M3 plain nuts | 4 | Heart shield |
+| M3 lock nuts | 1 for each other M3 screw | Not needed for the belly hatch or the spinner |
+| M3 washers | 6 | Neck motor 4, cross plate 2 |
+
+- No M4 screws are used in the final design.
+- On the first Reggie, a self-tapping screw held the paw, because a lock nut would not go in.
+- Glue: J-B Weld Plastic Bonder. The label says it sets in 6 minutes and cures in 1 hour. No hot glue.
+
+##### 3. Other parts
+
+- Round board with its own battery and memory card
+- MG90S motor for the tail and MG995 motor for the neck
+- 4 AA battery pack with a 3 amp fuse in its red wire
+- Round rocker switch, 15 mm
+- Lazy Susan, 3 inch
+- Flat USB-C extension cord
+- Strap of faux leather to pull the round board out
+- Wire and two servo extension leads
+- Buckle collar that adjusts from 17 to 20 inches, no more than 1 inch wide. Sized from the neck file, not bought or tried yet
+
+##### 4. Assembly
+
+**Rule:** every motor must stay reachable after the body is closed.
+
+###### Step 1. Test before building
+
+1. Load Reggie's program on the round board and check that he answers to his name.
+2. Wire both motors on the bench and run them.
+3. Hold every joint together dry, with no glue.
+
+###### Step 2. Inside rings
+
+1. Glue the two large rings into the middle torso, one at each end. Keep glue off the half that sticks out.
+2. Glue the two small rear rings into the rear torso.
+3. Glue the two small front rings into the front legs.
+
+###### Step 3. Paws and legs
+
+1. Put the left paw on the left front leg and the right paw on the right. Screw each from the back.
+2. Slide each copper leg band onto its leg before the leg goes on the body.
+3. Glue on the two rear legs.
+4. Glue on the two front legs after the charging slot is cut (Step 7).
+
+###### Step 4. Tail
+
+1. Glue the four nut holders inside the rear torso. They cannot go in after the torsos are joined.
+2. Stand the small motor in the slot of the inside shelf, shaft up.
+3. Build the joint: guide, ball, disc, then clamp the tail. The guide's long legs hold the motor down, so no glue is needed.
+4. Screw the copper plate to the body.
+5. Run the tail. It should swing 12 degrees to each side and touch nothing.
+
+###### Step 5. Rear torso to middle torso
+
+1. Pull the tail wires through to the front.
+2. Glue the rear torso to the middle torso.
+
+###### Step 6. Neck
+
+1. Clean all strings out of the groove in the neck.
+2. Screw the lock ring to the top of the front torso with five M3 x 10 screws and lock nuts.
+3. Put the black plate with the **big round hole** into the neck, its two posts pointing **down**. Four M3 x 16.
+4. Screw the lazy Susan onto that plate. Four #6-32 x 1/2, heads inside the lazy Susan.
+5. Put the disc with the **small square hole** on top, its four posts pointing **up**. Turn the lazy Susan's top half an eighth of a turn and drive four #6-32 x 1/2 from below.
+6. Put the four clamps on the disc with M3 x 30 from below and turn them inward. Set the head on, swing the clamps out over the ledge inside the head, and tighten. **Not tried yet.**
+7. Screw the neck motor to the cream cross plate: four M3 x 16, washers and lock nuts. Screw the spinner to the motor's arm.
+8. Put the motor in from below. The square post goes into the square hole, and its cut corner lines up with the cut corner. Two M3 x 30, washers and lock nuts hold the cross plate to the posts. **Not tried yet.**
+9. Set the neck on the chest and turn it about 30 degrees clockwise, seen from above, until it clicks.
+
+**To reach the motor later:** twist the neck off, undo the two nuts on the cross plate, and the motor comes out of the bottom.
+
+###### Step 7. Switch and charger
+
+1. Join two red wires to the switch (Dr. O soldered these on this Reggie; the kits stay no soldering), cover the joints, and snap the switch into the left shoulder blade.
+2. Cut the charging slot in the left shoulder.
+3. Lock the cord into the collar, set the collar behind the wall, and screw the copper plate to it with two M3 x 16. **The collar has not been confirmed on the bench.**
+
+###### Step 8. Round board pocket
+
+1. Drop the heart shield's nuts into their slots.
+2. Slide the pocket into the front torso from the belly end, onto its base. Do not glue it yet.
+3. Put the strap around the board and slide the board in from the chest. The wire plugs go through the wide slot in the back of the pocket.
+
+###### Step 9. Wiring
+
+| Wire | Goes to |
+| --- | --- |
+| Battery pack red, after the 3 amp fuse | One side of the switch |
+| Other side of the switch | Red of the tail motor and red of the neck motor |
+| Battery pack black | Brown of both motors, and one wire to the board's ground |
+| Tail motor orange | Board pin IO6 |
+| Neck motor orange | Board pin IO5 |
+
+**Important:** nothing red ever goes to the round board. Leave its 5V and 3V3 pins empty.
+
+###### Step 10. Full test, before any more glue
+
+**Not tried yet on the closed body.**
+
+1. He answers, the heart beats, the tail wags and the head turns.
+2. The neck motor clears the pocket all the way around.
+3. The board slides in and out with its wires on.
+4. The charging cord charges the board.
+
+###### Step 11. Close him up
+
+**Not tried yet.**
+
+1. Glue the pocket to its base with four small dabs.
+2. Glue the front torso to the middle torso.
+3. Put in the white heart, then the copper shield, with four M3 x 12. Never glue the shield. It is the way in to the board.
+4. Put on the belly hatch. The battery pack comes out there.
+
+###### Step 12. Finish
+
+**Not tried yet.**
+
+1. Fasten the copper bands over the seams and leg joints. Drill through each band with a 1/8 inch bit.
+2. Paint the tongue where it lacks pink. A head printed from part 1 should not need this.
+3. Load a clean program for a new owner, with no one else's Wi-Fi, keys or private notes on the board.
+
+##### 5. Open items
+
+- [ ] Try the inside ring and copper bands on middle torso version 5.
+- [ ] Measure the wire plugs against the new slot in part 25.
+- [ ] Try the two M3 x 30 screws and check that the neck motor clears the pocket.
+- [ ] Count the lengths used in the copper bands.
+- [ ] Take out each "Not tried yet" as the step is done.
+
+#### Design history (older notes, kept as a record)
+
 - **Status, 2026-12-24: being printed.** Dr. O's own design, modeled on the real Reggie (black and tan, one ear up and one down) and printed in his colors. It takes the place of the mannequin body above. His head is printed. The body pieces still to print are in `Desktop\DESKTOP\Reggie_body_pieces_v2` on Dr. O's computer. They are not in this repository.
 - **Decided in earlier sessions (from those sessions' notes, 2026-12-09 to 12-16):** the servos run on 4 AA NiMH cells in a holder with a switch and a 3 A inline fuse, and the head board keeps its own battery; the hatch moved from the back to the belly; a speaker grille on the chest about 100 mm below the chin; a soft foam collar over the neck gap; the head turns and the tail wags.
 - **Open, from the same notes:** the gap in the chin, the on/off switch, the charge port opening, a check of the pieces in the slicer, a test fit, the voice, neck and tail tested together, and battery safety around children. He is the prototype and Dr. O has said he is not ready to go to anyone.
@@ -355,7 +553,7 @@ Not yet done when this was written: the final film height, and fitting the carri
 - **When painting:** none on the tail joint's ball and socket or in screw holes, a clear matte coat over it, fully dry before anyone touches it, and before the dog is assembled.
 - **Paints used on ALICE's plate:** Dr. O will look and say which.
 
-### Reggie's full screw list, all pieces drawn so far (2026-12-28)
+### Reggie's full screw list, all pieces drawn so far (2026-12-28) (older, replaced by the current guide at the top of Chapter 11)
 
 | Size | Total | Where |
 |---|---|---|
@@ -372,7 +570,7 @@ Not yet done when this was written: the final film height, and fitting the carri
 
 Lengths worked out, not tried. Not on the list: the copper seam bands (not drawn yet) and the small screws that come with the servos.
 
-### Neck and head parts, file 04 version 2 (2026-12-28), drawn, not printed
+### Neck and head parts, file 04 version 2 (2026-12-28), drawn, not printed (older, replaced by the current guide at the top of Chapter 11)
 
 - **Print `04_Reggie_neck_and_head_parts_ANY_v2`, not v1.** Sent to Dr. O in the chat, not kept here. Eight pieces, any one color, flat on the bed, supports off, about 145 cm3: mounting plate (called bearing plate before), servo plate, head disc, servo link and four clamps. The two lock test rings from v1 are left out, because the real neck and chest now exist to test. Scripts: `3D_printer_files/scripts/reggie_head_disc_v1`. Picture: `3D_printer_files/3mf/reggie_head_disc_and_clamp_v1_picture.png`.
 - **Why v2:** the lazy Susan's holes, worked out from Dr. O's photo of it in the neck, are 57.5 to 59 mm apart. The v1 holes only suited about 59. Now they are slots that take about 57.5 to 60.
@@ -389,7 +587,7 @@ Lengths worked out, not tried. Not on the list: the copper seam bands (not drawn
 - The changes are saved as global settings, so they apply to later prints. Exact settings not written down yet. Whether they hold for the whole print is not known until it finishes.
 - When checking a sliced torso, look at the supports' first layer as well as the brim round the part.
 
-### Battery cover, file 17, version 1, drawn 2026-12-27, not sliced and not printed
+### Battery cover, file 17, version 1, drawn 2026-12-27, not sliced and not printed (older, replaced by the current guide at the top of Chapter 11)
 
 - **`17_Reggie_battery_cover_and_tray_Co_v1`:** a riveted copper plate over the belly opening of the printed middle v4, and a flat battery tray behind it. Cover 59 cm3, tray 23 cm3, one filament. Sent to Dr. O in the chat, not kept here. Picture `3D_printer_files/3mf/reggie_battery_cover_v1.png`, scripts `scripts/reggie_belly_cover_v1`.
 - **Fit in the drawing:** the plate laps 4.5 mm over the fur all round and touches nothing. The tray (76 x 92 mm) passes through the opening (80 x 98 mm). Room for a battery pack inside the tray's edge: about 70 x 86 mm.
@@ -398,7 +596,7 @@ Lengths worked out, not tried. Not on the list: the copper seam bands (not drawn
 - **Not known:** the size of the real battery pack, and how the second battery turns off.
 - **Rings 14, 15, 16:** one color copies (`ONE_COLOR_v6`) are in Dr. O's folder beside the originals, 2026-12-27.
 
-### New chest, files 4 and 16, and what prints next (2026-12-26)
+### New chest, files 4 and 16, and what prints next (2026-12-26) (older, replaced by the current guide at the top of Chapter 11)
 
 - **File 4, `4_Reggie_chest_strap_and_arms_v13`:** the chest with a seat for the copper strap and four screw holes for the shoulder arms. One solid piece, 399.7 cm3, 223 x 220 x 152 mm. Black, oak and brown only: the chest cream is oak now.
 - **File 16, `16_Reggie_copper_strap_and_arms_v1`:** the strap with rivets and two shoulder arms, one filament, 35.8 cm3. The arms start level with the copper on the front legs and end in a ringed disc.
@@ -408,9 +606,9 @@ Lengths worked out, not tried. Not on the list: the copper seam bands (not drawn
 - **Order:** Dr. O chose a torso piece for the long print starting that night. The middle (file 15) is ready for that. File 1 (neck lock test) comes before the chest, because the chest holds the other half of that lock.
 
 
-### Reggie's files renumbered in print order (Dr. O, 2026-12-26)
+### Reggie's files renumbered in print order (Dr. O, 2026-12-26) (older, replaced by the current guide at the top of Chapter 11)
 
-The letters are the spools: **Bl** black, **Oa** oak, **Br** brown, **Co** copper. Spots 1, 2, 3, 4 in that order. ANY means one color of any kind. These numbers replace every older file number in this book.
+The letters are the spools: **Bl** black, **Oa** oak, **Br** brown, **Co** copper. Spots 1, 2, 3, 4 in that order. ANY means one color of any kind. These numbers were replaced on 2027-01-01 by the print list at the top of Chapter 11.
 
 01 neck (Bl-Oa-Br, printing) · 02 front torso (Bl-Oa-Br) · 03 middle torso (Bl-Oa-Br) · 04 neck lock test and servo plates (ANY) · 05 neck lock ring and switch test (ANY) · 06, 07 front legs left, right (Bl-Oa-Br-Co) · 08, 09 front paws left, right (Bl-Oa-Br) · 10 bands: strap and arms (Co) · 11 heart shield (Co) · 12 heart and screw rings (white PETG) · 13 tail joint (Co) · 14 ring front to middle · 15 ring middle to rear · 16 leg rings · 17 battery cover and tray (Co).
 
@@ -644,7 +842,7 @@ The notes it was drawn from:
 - **Where it goes, Dr. O, 2026-12-25:** on the front of the ankle, just above the toes, on one front leg, the same on all three dogs. Reggie's leg is about 46 mm wide there.
 - **Not worked out yet:** the code on each box, and the pantry itself.
 
-### Reggie's two new front legs, version 2 (Dr. O's design, 2026-12-25, drawn, not printed)
+### Reggie's two new front legs, version 2 (Dr. O's design, 2026-12-25, drawn, not printed; Reggie now uses version 6, see Chapter 11)
 
 Dr. O: *"the very top of the leg where the extra is shown in my photo is where the leg is the weakest. The extra robot parts will strengthen the leg."*
 
