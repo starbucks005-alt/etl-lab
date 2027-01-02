@@ -62,7 +62,10 @@ const shadow = (w, d, p, y = .006) => { const o = new THREE.Mesh(new THREE.Plane
 await Promise.all([document.fonts.load('500 60px Spectral'), document.fonts.load('400 30px "Public Sans"')]).catch(() => {});
 const sign = (w, h, lines, p, x, y, z, bg) => { const k = 1280; const t = tex(Math.round(w*k), Math.round(h*k), (g, a, b) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, a, b); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.scale(2, 2); a /= 2; b /= 2; lines.forEach((l) => { g.font = l.f; g.fillStyle = l.c; g.fillText(l.t, a/2, l.y*b); }); });
   return mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t, transparent:!bg, toneMapped:false}), x, y, z, p); };
-sign(3.4, .62, [{t:'The Emerging Technology Laboratory', f:'500 118px Spectral', c:'#3a2114', y:.5}], back, 0, 2.15, .02);
+sign(3.4, .62, [{t:'The Emerging Technology Laboratory', f:'500 118px Spectral', c:'#3a2114', y:.5}], back, 0, 2.4, .02);
+const line = (t, y, px = 54, c = '#3a2114') => ({t, f:'400 ' + px + 'px "Public Sans"', c, y});
+/* how to get around, in big letters straight ahead, for someone who has never worn a headset */
+sign(2.9, .78, [{t:'How to get around', f:'500 76px Spectral', c:'#3a2114', y:.19}, line('Hands: point at the floor, then tap finger and thumb together.', .45), line('Controller: point at the floor, then pull the trigger.', .65), line('To see behind you, turn your body.', .85)], back, 0, 1.62, .03, '#f6ece0');
 
 /* ---------- the robots ---------- */
 const loader = new GLTFLoader(), robots = [];
@@ -86,40 +89,53 @@ const fit = () => { const h = innerHeight - $('ui').offsetHeight; renderer.setSi
 addEventListener('resize', () => { if (!renderer.xr.isPresenting) fit(); }); camera.position.set(0, 1.25, 1.9);
 
 /* ---------- the headset ---------- */
-let mode = '', placed = false;
+let mode = '', placed = false, held = null;
 const ring = new THREE.Mesh(new THREE.RingGeometry(.13, .17, 40), new THREE.MeshBasicMaterial({color:'#f0a955', transparent:true, opacity:.9, depthTest:false})); ring.rotation.x = -Math.PI/2; ring.visible = false; ring.renderOrder = 5; scene.add(ring);
-const tip = sign(1.0, .26, [{t:'Point at the floor and pull the trigger,', f:'400 30px "Public Sans"', c:'#3a2114', y:.34}, {t:'or pinch, to put Reggie there.', f:'400 30px "Public Sans"', c:'#3a2114', y:.66}], scene, 0, 1.2, -1.5, '#f6ece0'); tip.visible = false;
+const tip = sign(1.3, .5, [{t:'Put Reggie on your floor', f:'500 52px Spectral', c:'#3a2114', y:.2}, line('Point at an open spot on the floor.', .46, 34), line('Hands: tap finger and thumb together.', .66, 34), line('Controller: pull the trigger.', .84, 34)], scene, 0, 1.25, -1.6, '#f6ece0'); tip.visible = false;
+/* shown beside him for a few seconds once he is down, then gone, so it is not in anyone's video */
+const stays = sign(1.0, .34, [{t:'He will stay there', f:'500 42px Spectral', c:'#3a2114', y:.22}, line('To move him, point at Reggie and', .52, 28), line('tap finger and thumb, or pull the trigger.', .76, 28)], arReggie, 0, .95, 0, '#f6ece0'); stays.visible = false; let staysUntil = 0;
 const P = new THREE.Vector3(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), eye = new THREE.Vector3();
 /* where a hand is pointing on the floor, or nothing */
 const aim = (c, out) => { c.getWorldPosition(P); c.getWorldQuaternion(Q); V.set(0, 0, -1).applyQuaternion(Q); if (V.y > -.05) return false; const k = -P.y/V.y; if (k > 9 || k < 0) return false; out.copy(P).addScaledVector(V, k); out.y = 0; return mode === 'ar' || (Math.abs(out.x) < W/2 - .3 && Math.abs(out.z) < D/2 - .3); };
+/* is a hand pointing at Reggie himself */
+const ray = new THREE.Ray(), box = new THREE.Box3(), HALF = new THREE.Vector3(.3, REGGIE_TALL/2 + .06, .45), inv = new THREE.Matrix4();
+const onReggie = (c) => { c.getWorldPosition(P); c.getWorldQuaternion(Q); arReggie.updateMatrixWorld(); ray.set(P, V.set(0, 0, -1).applyQuaternion(Q)).applyMatrix4(inv.copy(arReggie.matrixWorld).invert()); box.min.set(-HALF.x, -.05, -HALF.z); box.max.set(HALF.x, HALF.y*2, HALF.z); return ray.intersectsBox(box); };
+const face = () => { head(); arReggie.rotation.y = Math.atan2(eye.x - arReggie.position.x, eye.z - arReggie.position.z); };
 const spot = new THREE.Vector3(), head = () => renderer.xr.getCamera().getWorldPosition(eye);
 const hands = [0, 1].map((i) => { const c = renderer.xr.getController(i); rig.add(c);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -.05), new THREE.Vector3(0, 0, -2.5)]), new THREE.LineBasicMaterial({color:'#f0a955', transparent:true, opacity:.55})); line.visible = false; c.add(line);
-  c.addEventListener('connected', (e) => { c.userData.pad = e.data.gamepad; c.userData.on = e.data.targetRayMode === 'tracked-pointer'; line.visible = c.userData.on; }); c.addEventListener('disconnected', () => { c.userData.on = false; line.visible = false; });
-  c.addEventListener('select', () => { if (!aim(c, spot)) return; if (mode === 'vr') { head(); rig.position.x += spot.x - eye.x; rig.position.z += spot.z - eye.z; } else { arReggie.position.copy(spot); head(); arReggie.rotation.y = Math.atan2(eye.x - spot.x, eye.z - spot.z); arReggie.visible = placed = true; tip.visible = false; } });
+  const beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -.05), new THREE.Vector3(0, 0, -2.5)]), new THREE.LineBasicMaterial({color:'#f0a955', transparent:true, opacity:.55})); beam.visible = false; c.add(beam); c.userData.beam = beam;
+  c.addEventListener('connected', (e) => { c.userData.pad = e.data.gamepad; c.userData.on = e.data.targetRayMode === 'tracked-pointer'; }); c.addEventListener('disconnected', () => { c.userData.on = false; beam.visible = false; });
+  c.addEventListener('select', () => {
+    if (mode === 'ar' && placed) { if (onReggie(c)) { placed = false; held = c; stays.visible = false; } return; }      // he only moves when someone points at him
+    if (!aim(c, spot)) return;
+    if (mode === 'vr') { head(); rig.position.x += spot.x - eye.x; rig.position.z += spot.z - eye.z; return; }
+    arReggie.position.copy(spot); face(); arReggie.visible = placed = true; held = null; tip.visible = false; stays.visible = true; staysUntil = performance.now() + 7000; });
   return c; });
 /* the stick turns in steps, which is easier on the stomach than a smooth turn. In the floor view it turns Reggie instead */
 const sticks = (dt) => hands.forEach((c) => { const g = c.userData.pad; if (!g || !g.axes) return; const x = g.axes.length > 2 ? g.axes[2] : g.axes[0] || 0;
-  if (mode === 'ar') { if (Math.abs(x) > .3) arReggie.rotation.y += x*dt*1.6; return; }
+  if (mode === 'ar') { if (Math.abs(x) > .3 && (!placed || onReggie(c))) arReggie.rotation.y += x*dt*1.6; return; }
   if (Math.abs(x) < .4) c.userData.turned = false; else if (Math.abs(x) > .7 && !c.userData.turned) { c.userData.turned = true; head(); const a = -Math.sign(x)*Math.PI/6, dx = rig.position.x - eye.x, dz = rig.position.z - eye.z; rig.position.x = eye.x + dx*Math.cos(a) + dz*Math.sin(a); rig.position.z = eye.z - dx*Math.sin(a) + dz*Math.cos(a); rig.rotation.y += a; } });
 async function enter(kind) {
   try {
     const s = await navigator.xr.requestSession('immersive-' + kind, {requiredFeatures:['local-floor'], optionalFeatures:['hand-tracking']});
-    mode = kind; placed = false; orbit.enabled = false; room.visible = kind === 'vr'; scene.background = kind === 'vr' ? WALL : null; arReggie.visible = false; tip.visible = kind === 'ar'; rig.position.set(0, 0, kind === 'vr' ? 1.6 : 0); rig.rotation.set(0, 0, 0);
+    mode = kind; placed = false; held = null; stays.visible = false; orbit.enabled = false; room.visible = kind === 'vr'; scene.background = kind === 'vr' ? WALL : null; arReggie.visible = false; tip.visible = kind === 'ar'; rig.position.set(0, 0, kind === 'vr' ? 1.6 : 0); rig.rotation.set(0, 0, 0);
     s.addEventListener('end', () => { mode = ''; room.visible = true; scene.background = WALL; arReggie.visible = tip.visible = ring.visible = false; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.set(0, 1.25, 1.9); camera.scale.set(1, 1, 1); orbit.enabled = true; fit(); });
     await renderer.xr.setSession(s); renderer.xr.setFoveation(.6);
   } catch (e) { console.error(e); $('msg').textContent = 'The headset did not open the room (' + (e && e.name || 'no reason given') + '). Try the button again.'; }
 }
 async function offer() {
   const can = async (k) => { try { return !!navigator.xr && await navigator.xr.isSessionSupported('immersive-' + k); } catch (e) { return false; } }, v = await can('vr'), a = await can('ar');
-  $('vr').hidden = !v; $('ar').hidden = !a; $('msg').textContent = v || a ? 'In the room: point at the floor and pull the trigger to go there. Push the stick left or right to turn.' : 'Drag to look around. To stand in this room, open this page in the Quest\u2019s own browser.'; fit();
+  $('vr').hidden = !v; $('ar').hidden = !a; $('msg').textContent = v || a ? 'Hands or controllers both work. Point at the floor, then tap finger and thumb together, or pull the trigger.' : 'Drag to look around. To stand in this room, open this page in the Quest\u2019s own browser.'; fit();
 }
 $('vr').onclick = () => enter('vr'); $('ar').onclick = () => enter('ar');
 fit(); let last = 0;
 renderer.setAnimationLoop((t) => { const dt = Math.min(.1, (t - last)/1000); last = t;
-  if (renderer.xr.isPresenting) { sticks(dt); ring.visible = false; for (const c of hands) if (c.userData.on && aim(c, spot)) { ring.position.set(spot.x, .02, spot.z); ring.visible = true; break; } } else orbit.update();
+  if (renderer.xr.isPresenting) { sticks(dt); ring.visible = false; if (stays.visible && performance.now() > staysUntil) stays.visible = false;
+    for (const c of hands) c.userData.beam.visible = !!c.userData.on && (mode === 'vr' || !placed || onReggie(c));      // once he is down the pointers go away, so nothing but Reggie is in the picture
+    if (held && !held.userData.on) held = null;
+    if (mode === 'vr' || !placed) for (const c of held ? [held] : hands) if (c.userData.on && aim(c, spot)) { ring.position.set(spot.x, .02, spot.z); ring.visible = true; if (held) { arReggie.position.copy(spot); face(); } break; } } else orbit.update();
   renderer.render(scene, camera); });
-window.__room = {renderer, scene, camera, rig, arReggie, hands, get mode() { return mode; }, get ready() { return ready; }};
+window.__room = {renderer, scene, camera, rig, arReggie, hands, stays, tip, get placed() { return placed; }, get held() { return !!held; }, get mode() { return mode; }, get ready() { return ready; }};
 </script>
 </body>
 </html>
