@@ -55,11 +55,15 @@
   #lines p{padding:8px 0;border-top:1px solid var(--line)} #lines b{color:var(--ink)}
   #msg{position:sticky;bottom:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg)} #msg:empty{display:none}
   [hidden]{display:none!important}
+  .pal{display:flex;align-items:center;gap:12px;margin:10px 0 14px} .pal label{margin:0} .pal select{flex:1;min-width:0;width:auto}
 </style>
+<link rel="stylesheet" href="panel-palettes_v1.css">
+<script>try{var _p=localStorage.getItem('robot_palette');if(_p&&/^[a-z-]{2,20}$/.test(_p))document.documentElement.setAttribute('data-palette',_p)}catch(e){}</script>
 </head>
 <body>
 <main>
   <h1>Twin control</h1>
+  <div class="pal"><label for="palette">Colors</label><select id="palette"><option value="">Lab colors (light or dark)</option><option value="harvest">Harvest</option><option value="seaside">Seaside</option><option value="snowline">Snowline</option><option value="fireside">Fireside</option><option value="grove">Grove</option><option value="bramble">Bramble</option><option value="tidepool">Tidepool</option><option value="confetti">Confetti</option><option value="blueprint">Blueprint</option><option value="umber">Umber</option><option value="blaze">Blaze</option><option value="understory">Understory</option><option value="wildflower">Wildflower</option><option value="twilight">Twilight</option><option value="alpine">Alpine</option><option value="canopy">Canopy</option><option value="amethyst">Amethyst</option><option value="driftwood">Driftwood</option><option value="orchard">Orchard</option><option value="terrarium">Terrarium</option><option value="bordeaux">Bordeaux</option><option value="copper">Copper</option><option value="tide">Tide</option><option value="slate">Slate</option><option value="black">Black</option><option value="ember">Ember</option></select></div>
   <form id="lock" class="card" hidden>
     <label for="key" style="margin-top:0">Access code</label>
     <p class="q">The same code as your box panel. This browser keeps it.</p>
@@ -316,6 +320,15 @@
   $('useTopic').addEventListener('click', function () { if (!$('topic').value.trim()) { say(WORDS.topic_first); return; } act({ action: 'topic', topic: $('topic').value }); });
   $('clearTopic').addEventListener('click', function () { act({ action: 'topic', topic: '' }); });
   if (key) act({ action: 'state' }); else lock();
+})();
+</script>
+<script>
+/* Colors: kept in this browser, and the same on the twins' panel and the dog care page */
+(function () {
+  var s = document.getElementById('palette'), root = document.documentElement, v = root.getAttribute('data-palette') || '';
+  if (v && !s.querySelector('option[value="' + v + '"]')) { v = ''; root.removeAttribute('data-palette'); }
+  s.value = v;
+  s.addEventListener('change', function () { if (s.value) root.setAttribute('data-palette', s.value); else root.removeAttribute('data-palette'); try { localStorage.setItem('robot_palette', s.value); } catch (e) {} });
 })();
 </script>
 </body>

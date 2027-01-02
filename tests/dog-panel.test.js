@@ -86,7 +86,7 @@ const core = require('../netlify/functions/_fireside-core.js'), gc = require('..
   const pics = new Function('return ' + html.match(/var PICTURES = (\{.*?\});/)[1])(); assert.deepStrictEqual(Object.keys(pics), panel._test.FOODS);
   Object.values(pics).concat(['bowl-reggie', 'bowl-biscuit', 'bowl-mochi']).forEach((f) => { const z = fs.statSync(path.join(__dirname, '../al-panel/images/dog-food', f + '_v1.webp')).size; assert.ok(z > 1000 && z < 30000, f); });
   [html, fs.readFileSync(path.join(__dirname, '../netlify/functions/dog-panel.js'), 'utf8'), fs.readFileSync(path.join(__dirname, '../netlify/functions/_card-notes.js'), 'utf8')].forEach((t) => assert.ok(!/[\u2011\u2013\u2014]/.test(t)));
-  new Function(html.match(/<script>([\s\S]*)<\/script>/)[1]);
+  for (const x of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(x[1]);
   panel._test.PEOPLE.forEach((p) => assert.ok(core.SEAT_DEFAULTS[p.id], p.id));
   console.log('dog-panel: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
