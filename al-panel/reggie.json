@@ -7,6 +7,8 @@
       "nap_words": true,
       "family_header": true,
       "card_media": "stories",
+      "card_notes": true,
+      "dr_panel": true,
       "only_when_called": [
         "reggie",
         "reggies",

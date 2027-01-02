@@ -508,7 +508,7 @@ function apply(state0, body, now, opts) {
 function robotView(st, id, now) {
   const mine = st.on && st.cue && st.cue.seat === id ? { id: st.cue.id, ask: st.cue.ask } : null;
   const w = st.on && st.window && st.window.seat === id ? { id: st.window.id, ms: Math.max(0, st.window.until - (now || Date.now())) } : null;
-  return { listen: w, on: !!st.on, home: !!st.home, topic: st.home ? st.topic : '', session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
+  return { listen: w, staged: !!st.on && st.order.includes(id), on: !!st.on, home: !!st.home, topic: st.home ? st.topic : '', session: st.id, stop: st.stop, paused: !!st.paused, cue: mine, floor: st.cue ? st.cue.seat : '', every: st.on ? 1 : 20 };
 }
 
 /* What the host page sees. Never the host code. */

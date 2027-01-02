@@ -247,6 +247,7 @@ const plushCommand = (entry, heard) => {
   const said = String(heard || '').toLowerCase().replace(/it['\u2019]s/g, 'its').replace(/[^a-z0-9]+/g, ' ')
     .replace(new RegExp('\\b(?:' + names.join('|') + ')\\b', 'g'), ' ').replace(/\b(?:hey|hi|ok|okay|now|and|please|can you|could you|a little|a bit|a little bit|just)\b/g, ' ').replace(/\s+/g, ' ').trim();
   for (const [what, re] of PLUSH_COMMANDS) if (re.test(said)) return what;
+  if (entry.dr_panel && /^(?:be )?quiet$/.test(said)) return 'volume_down';      // 2027-01-02, Dr. O's list of his control words: "louder, quiet"
   return '';
 };
 /* QUIET COMPANY, 2026-12-19, Dr. O: "we want them on but not talking constantly", for evenings with the family and the TV. The twin stays awake and listening and
@@ -280,6 +281,7 @@ function companyCommand(heard, robot) {
   return null;
 }
 
+const cardNotes = require('./_card-notes.js');
 const MIN_BYTES = 16000;          // half a second
 const MAX_BYTES = 640000;         // twenty seconds. 2026-12-22, Dr. O: a question to Mayan Man was cut off at 8 seconds; boards may now send up to 20
 const DAILY_TURNS = 400;          // a four hour walk-up event is a turn every 36 seconds
@@ -322,7 +324,8 @@ function str(v, max) { return typeof v === 'string' ? v.replace(/[\u2013\u2014]/
 
 /* 2026-11-29, Dr. O: "astri is calling her bow a bough". The words a voice is handed are respelled where it reads them wrong; what the board prints, and what
    is remembered, keep the real spelling. A robot taking a bow would sound like the hair bow too. */
-const sayable = (text) => String(text || '').replace(/\b([Bb])ow(s?)\b(?!-)/g, (m, b, s) => (b === 'B' ? 'Beau' : 'beau') + s);
+const sayable = (text) => String(text || '').replace(/\b([Bb])ow(s?)\b(?!-)/g, (m, b, s) => (b === 'B' ? 'Beau' : 'beau') + s)
+  .replace(/\bMillan\b/g, 'Mah-lawn');      // as in gc-voice.js, Dr. O 2026-10-17: Reggie said Cesar Millan like the city
 
 /* Her voice, from her entry in robots.json. */
 function voiceFor(robotId, robots = ROBOTS) {
@@ -543,7 +546,23 @@ function todayNote(now) {
 }
 
 const PANEL_ID = 'twins-panel';
-const panelGet = async (robot, deps, store) => (CALLED[robot] ? (await keptGet(PANEL_ID, deps, store)) || {} : {});
+/* THE DOGS' OWN PAGE, 2027-01-02, Dr. O: "give him his own panel", "the care of your robot dog", with Reggie, Biscuit or Mochi to pick. The page is al-panel/dog-care.html and
+   dog-panel.js writes the settings, one set for each dog, kept beside the twins' and never in this public repository. Only an entry with "dr_panel" reads them; a sold robot's
+   entry never does. */
+const DOGS = ['reggie', 'biscuit', 'mochi'];
+const dogGet = async (robot, deps, store) => (DOGS.includes(robot) ? (await keptGet('dog-' + robot, deps, store)) || {} : {});
+const panelGet = async (robot, deps, store, entry) => {
+  if (CALLED[robot]) return (await keptGet(PANEL_ID, deps, store)) || {};
+  if (!entry || !entry.dr_panel) return {};
+  const d = await dogGet(robot, deps, store);
+  return { volume: { [robot]: d.volume }, topic: d.topic, topic_until: d.topic_until, dog: d };
+};
+/* What is waiting to be done on a dog's card, and the last list his card sent. The page puts things in line; his board takes them one at a time, each time it checks in, and says when
+   it is done. The list is here only so Dr. O can read it on the page, and is emptied after CARD_SHOWN_MS. The notes themselves live on the card. */
+const labDay = (now) => now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });      // the day a memory was made, as it is in the lab
+const CARD_SHOWN_MS = 30 * 60000;
+const cardGet = async (robot, deps, store) => Object.assign({ line: [], list: '', listed: 0 }, await keptGet('dog-card-' + robot, deps, store));
+const cardSet = (robot, v, now, deps, store) => keptSet('dog-card-' + robot, { line: v.line, list: v.list, listed: v.listed, full: !!v.full }, now, deps, store);
 /* DAILY CARE, 2026-12-31, Dr. O: a place on the twins' page for "what they're wearing or other things about them", so she can "feel more in control of the twin robots". Kept with
    the panel's other settings, never in this public repository, as care: { wearing: { astri, astro }, about: { astri, astro }, news }. It stays until she changes it. A box she
    has emptied says nothing, so an empty wearing box puts that twin back in the pajamas in their own notes. A sold robot never gets it (its entry has no family_blob). */
@@ -552,7 +571,18 @@ const careOf = (panel) => {
   const c = (panel && panel.care) || {}, w = c.wearing || TWINS_WEARING, a = c.about || {}, str1 = (v) => String(v || '').trim();
   return { wearing: { astri: str1(w.astri), astro: str1(w.astro) }, about: { astri: str1(a.astri), astro: str1(a.astro) }, news: str1(c.news), at: Number(c.at) || 0 };
 };
+const dogNote = (robot, entry, panel) => {
+  const d = (panel && panel.dog) || null, t = (v) => String(v || '').trim(), p = [];
+  if (!d || !entry || !entry.dr_panel) return '';
+  if (t(d.wearing)) p.push('What you are wearing and have with you right now: "' + t(d.wearing) + '"');
+  if (t(d.about)) p.push('Something about you today: "' + t(d.about) + '"');
+  const all = pantryOf(d), out = all.filter((f) => f.out).map((f) => f.name);
+  if (all.length) p.push('The pretend food in your own pantry: ' + all.map((f) => f.name).join('; ') + '. ' + (out.length ? 'In your bowl right now: ' + out.join('; ') + '.' : 'Nothing is in your bowl right now.') +
+    ' When it is yours to choose what to eat, choose from your pantry. Never ask anybody to buy anything.');
+  return p.length ? ' From Dr. O, who takes care of you, and newer than your other notes. ' + p.join(' ') + ' Talk about these when they fit, and never make up more about them.' : '';
+};
 const careNote = (robot, entry, panel) => {
+  if (panel && panel.dog) return dogNote(robot, entry, panel);
   if (!TWIN_NAMES[robot] || !entry || !entry.family_blob) return '';
   const c = careOf(panel), twin = robot === 'astri' ? 'astro' : 'astri', name = TWIN_NAMES[twin];
   const parts = [];
@@ -589,10 +619,11 @@ const pantryNote = (robot, entry, panel) => {
 const gainFor = (robot, panel) => { const v = Number(panel && panel.volume && panel.volume[robot]); return v >= 10 && v <= 100 ? v / 100 : 0; };
 /* Their written selves name these as what they love most, so every talk drifts to them. With a topic set they are left out, unless the topic is one of them. */
 const FAVORITES = [[/\btea part/i, 'tea parties'], [/\bi[\s-]*spy\b/i, 'I Spy'], [/\bTB\b|\bteddy bear/i, 'the teddy bear TB'], [/\bpeekaboo\b/i, 'peekaboo'], [/\bsimon says\b/i, 'Simon says'], [/\bhide and seek\b/i, 'hide and seek']];
-const topicNote = (topic, chat) => {
+const topicNote = (topic, chat, dog) => {
   const t = String(topic || '').trim();
   if (!t) return '';
   const out = FAVORITES.filter(([re]) => !re.test(t)).map(([, name]) => name);
+  if (dog) return ' What is on your mind today is: ' + t + '. ' + (chat ? 'Talk about that, and find something new to say or wonder about it each time.' : 'When it is yours to choose what to talk about, choose that. If someone brings up something else, go along with them.');      // the favorites are the twins'
   return ' What is on your mind today is: ' + t + '. ' + (chat ? 'Talk about that, and find something new to say or wonder about it each time.' : 'When it is yours to choose what to talk about, choose that. If someone brings up something else, go along with them.') +
     ' You talk about your usual things all the time, so today do not bring up ' + out.join(', ') + (chat ? '.' : ', unless the person does.');
 };
@@ -762,23 +793,45 @@ async function fireside(event, deps, fs, robot, entry, voiceId, a, q) {
     await call('done', { cue, said });
     return waiting(true, 1);
   }
+  /* his board sends the list of what is on his card, only after the page asked to see it or something on it was changed */
+  if (fs === 'card') {
+    if (!entry.dr_panel || !entry.card_notes) return json(404, { error: 'no_card' });
+    const now = deps.now ? deps.now() : new Date(), c = await cardGet(robot, deps, store);
+    const text = (event.isBase64Encoded ? Buffer.from(event.body || '', 'base64') : Buffer.from(event.body || '', 'binary')).toString('utf8').slice(0, cardNotes.MAX_NOTES);
+    await cardSet(robot, Object.assign(c, { list: text, listed: now.getTime() }), now, deps, store);
+    return json(200, { ok: true });
+  }
   if (fs !== 'poll') return json(400, { error: 'unknown_fireside_step' });
   const ip = String(q.ip || '');
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { try { await store.setJSON(robot + '-ip', { ip, at: (deps.now ? deps.now() : new Date()).getTime() }); } catch (_) {} }
 
   const v = await call('poll', { passes: true });
   if (!v || !('on' in v)) return json(502, { error: 'director_unreachable' });
+  /* Reggie stops listening to the room only for a chat he is in. Astra and Ted talk by themselves for a long time, and he would seem broken. */
+  const away = !!(entry.dr_panel && v.on && v.staged === false);
+  if (entry.dr_panel && entry.card_notes && (!v.on || away)) {
+    const now = deps.now ? deps.now() : new Date(), c = await cardGet(robot, deps, store), done = String(q.opdone || '').slice(0, 40), full = String(q.opfull || '').slice(0, 40);
+    if (done && c.line.some((x) => x.id === done)) { c.line = c.line.filter((x) => x.id !== done); c.full = false; await cardSet(robot, c, now, deps, store); }
+    else if (full && !c.full && c.line.some((x) => x.id === full)) { c.full = true; await cardSet(robot, c, now, deps, store); }
+    const op = (c.full && c.line.find((x) => x.op !== 'add')) || c.line[0];      // a full card: taking something off comes first
+    if (op) {
+      const w = waiting(false, 1);
+      Object.assign(w.headers, { 'X-Op': op.op, 'X-Op-Id': op.id, 'X-Op-Kind': op.kind || '', 'X-Op-Text': encodeURIComponent(op.text || ''), 'X-Day': labDay(now) });
+      return w;
+    }
+  }
+  if (away) return waiting(false, 20);
   const every = Math.max(1, Number(v.every) || (v.on ? 1 : 20));
   const cue = v.on && v.cue && v.cue.id ? v.cue : null;
   if (!cue) return waiting(!!v.on, every);
-  const panel = await panelGet(robot, deps, store);
+  const panel = await panelGet(robot, deps, store, entry);
   try { if (await store.get('fs-' + cue.id, { type: 'json' })) return waiting(true, 1); } catch (_) {}   // this turn was already answered
 
   try {
     let saved = deps.saved;
     if (!saved) { saved = {}; try { saved = await sun.effectiveSettings(await sun.openStore(event), a.who); } catch (_) {} }
     // 2026-12-25: a turn ends where a sentence does. Teddy's stopped at "Owen and Charlotte c", cut at 400 letters.
-    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + twinVoice(robot, entry) + (v.home ? topicNote(v.topic, true) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
+    const said = scrubNames(wholeSentences(str(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved })))(systemPrompt(entry, await familyKept(store, entry)) + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + twinVoice(robot, entry) + (v.home ? topicNote(v.topic, true, !!panel.dog) : ''), [{ role: 'user', text: String(cue.ask || '').slice(0, 4000) }]), 2000), 400));
     if (!said || /^\W*pass\b/i.test(said) || noNotice(robot, entry, said) !== said) throw new Error('empty_reply');      // PASS: offered the floor to add something and has nothing, so nothing is said
     const buf = soften(lower(await (deps.speak || elevenPcm)(sayable(said), voiceId, deps), pitchFor(robot, deps.robots || ROBOTS)), robot, gainFor(robot, panel));
     if (!buf || !buf.length) throw new Error('empty_voice');
@@ -811,7 +864,7 @@ exports.handler = async (event, deps = {}) => {
     /* The fireside chat and the tablet game's address book belong to Dr. O's own robots. */
     if (q.fireside) return waiting(false, 3600);
     if (q.peers) return json(404, { error: 'not_for_this_robot' });
-    if (entry) entry = Object.assign({}, entry, { family_env: undefined, family_blob: undefined, home_news: undefined });      // never Dr. O's family notes
+    if (entry) entry = Object.assign({}, entry, { family_env: undefined, family_blob: undefined, home_news: undefined, dr_panel: undefined });      // never Dr. O's family notes or her panel
     try { deps = unitDeps(unit, deps, deps.store || await openStore(event)); } catch (_) { return json(503, { error: 'store_unavailable' }); }
   }
   let voiceId = voiceFor(robot, deps.robots || ROBOTS);
@@ -861,7 +914,10 @@ exports.handler = async (event, deps = {}) => {
     }
   }
 
-  const pcm = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64') : Buffer.from(event.body || '', 'binary');
+  const whole = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64') : Buffer.from(event.body || '', 'binary');
+  /* 2027-01-02, Dr. O: Reggie keeps facts and memories on his own card, and sends them after the sound (_card-notes.js). Only a robot with "card_notes" does. */
+  const hdr = event.headers || {}, card = entry.card_notes ? String(hdr['x-card'] || hdr['X-Card'] || '') : '';
+  const { pcm, notes } = entry.card_notes ? cardNotes.split(whole, hdr['x-notes'] || hdr['X-Notes']) : { pcm: whole, notes: '' };
   if (pcm.length < MIN_BYTES) return json(400, { error: 'too_short' });
   if (pcm.length > MAX_BYTES) return json(413, { error: 'too_long' });
 
@@ -874,7 +930,7 @@ exports.handler = async (event, deps = {}) => {
   try { used = Number(await store.get(robot + '-day-' + day, { type: 'json' })) || 0; } catch (_) {}
   if (used >= (deps.dailyTurns || entry.daily_turns || DAILY_TURNS)) return quiet('day_used', '');
 
-  let [company, panel] = await Promise.all([companyGet(robot, deps, store), panelGet(robot, deps, store)]);
+  let [company, panel] = await Promise.all([companyGet(robot, deps, store), panelGet(robot, deps, store, entry)]);
   const checked = company && company.day === day ? Number(company.checked) || 0 : 0;
   const inCompany = !!(company && company.on && now.getTime() < Number(company.until || 0));
   if (inCompany && checked >= (deps.companyDayBytes || COMPANY_DAY_BYTES)) return quiet('company_used', '');
@@ -1043,6 +1099,9 @@ exports.handler = async (event, deps = {}) => {
     const userText = said_by ? '[' + said_by + ' is right beside you and just said this to you. Answer ' + said_by + ' by name, the way you always talk to them, and you can ask them something back.] ' + (from.text || heard) : heard;
     const messages = history.concat([{ role: 'user', text: userText }]).slice(-keep - 1);
     while (messages.length > 1 && messages[0].role !== 'user') messages.shift();
+    /* Only a person can ask him to remember something, never another robot, and only words said to him. */
+    const keepThis = entry.card_notes && !speaker ? cardNotes.toRemember(heard) : '';
+    const cardNote = entry.card_notes ? cardNotes.note(cardNotes.pick(notes, [heard].concat(history.slice(-2).map((x) => String(x.text || ''))).join(' ')), keepThis, card) : '';
     const game = entry.trivia ? triviaTurn(entry.trivia, playing, heard, now.getTime(), deps.random || Math.random) : null;
     let tag = '';
     /* The orb's house: the wizard ends the answer that names the house with [HOUSE: red|green|blue|yellow]. The tag is taken out before he speaks, kept for the visit, and
@@ -1071,7 +1130,7 @@ exports.handler = async (event, deps = {}) => {
       const i = brief && mayTurn ? String(t || '').search(FRIEND_TAG) : -1;      // her words to her friend are kept, so they can still start talking on their own
       return i >= 0 ? wholeSentences(t.slice(0, i), 110) + ' [TO FRIEND] ' + wholeSentences(t.slice(i).replace(FRIEND_TAG, ''), 150) : wholeSentences(t, brief || entry.max_chars || 400);
     };
-    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + twinVoice(robot, entry) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
+    let said = scrubNames(str(endAtSentence(untag(trim(await (deps.ask || defaultAsk(Object.assign({}, deps, { saved, maxTokens: brief ? 120 : Number(entry.max_tokens) || 0 })))(systemPrompt(entry, (await familyKept(store, entry)) || familyFrom(event, entry)) + cardNote + careNote(robot, entry, panel) + pantryNote(robot, entry, panel) + twinVoice(robot, entry) + (inCompany ? COMPANY_NOTE : '') + (now.getTime() < Number(panel.topic_until || 0) ? topicNote(panel.topic, false, !!panel.dog) : '') + (game ? game.note : '') + housed + roomNote + dateNote + holidayNote(entry, now) + (mayTurn ? turnNote(PERSONAS[entry.sibling].name) : '') + (brief ? ' This is ordinary talk: say two short sentences, under twenty-five words in all, and stop.' : ''), messages))), (entry.max_chars || 400) + 40), entry.max_chars || 400));
     if (!said) return quiet('nothing_left', heard);
     said = noNotice(robot, entry, said);
     /* 2026-12-22, Dr. O: Mayan Man's opening line. The first time he is called after "opening_after_ms" of quiet, he says it, word for word, before his answer. */
@@ -1102,6 +1161,7 @@ exports.handler = async (event, deps = {}) => {
     if (still && still.on) await companySet(robot, Object.assign({}, still, { open: (deps.now ? deps.now() : new Date()).getTime() + Math.round(buf.length / 32) + COMPANY_OPEN_MS }), now, deps, store);
     try { await store.setJSON(robot + '-day-' + day, used + 1); } catch (_) {}      // counted only now, after the whole chain worked
     const out = sound(buf, heard, said, house);
+    if (keepThis && card === '1' && !cardNotes.tooPrivate(keepThis)) Object.assign(out.headers, { 'X-Remember': encodeURIComponent(keepThis), 'X-Day': labDay(now) });      // the board writes it on his card
     if (entry.hum_lines) out.headers['X-Hum'] = turned ? '0' : '1';
     if (entry.houses) out.headers['X-Visit'] = String(history.length);      // how many lines of this visit he could see, printed by the orb's board
     return out;
@@ -1114,4 +1174,7 @@ exports.handler = async (event, deps = {}) => {
 exports.knows = (robot) => !!(PERSONAS[robot] && PERSONAS[robot].prompt && voiceFor(robot));
 /* for twin-panel.js */
 exports.twins = { IDS: Object.keys(CALLED), COMPANY_MS, companyGet, companySet, panelGet: (deps, store) => panelGet('astri', deps, store), panelSet: (v, now, deps, store) => keptSet(PANEL_ID, v, now, deps, store), careOf, pantryOf, openStore, ROOM };
+/* for dog-panel.js */
+exports.dogs = { IDS: DOGS, CARD_SHOWN_MS, get: dogGet, set: (robot, v, now, deps, store) => keptSet('dog-' + robot, v, now, deps, store), cardGet, cardSet, pantryOf, openStore, ROOM,
+  ready: (robot) => !!(PERSONAS[robot] && PERSONAS[robot].dr_panel && voiceFor(robot)) };
 exports._test = { wholeSentences, SERIOUS, MEDICAL, topicNote, gainFor, mediaCommand, endAtSentence, familyFrom, soften, voiceFor, systemPrompt, SEATS, pitchFor, lower, addressedTo, PI_RULES, overlap, scrubNames, voiceCommand, sayable, fixHeard, companyCommand, volumeCommand, NEEDS_GROWN_UP, notCalled, RADIO_CALL, RADIO_END, TRIVIA_START, TRIVIA_STOP, triviaLevel, triviaDraw };

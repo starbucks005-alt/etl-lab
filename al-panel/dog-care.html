@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Care for your robot dog</title>
+<!-- Care for your robot dog, 2027-01-02, Dr. O: "give him his own panel", Reggie, Mochi or Biscuit to pick, who the dog is talking to, a topic "like you did with the twin control",
+     "the dog food pantry, and then memories to add to his card", each dog's own bowl and colorful food, and the control words. It talks to netlify/functions/dog-panel.js. The access
+     code is the box panel's, kept in this browser only. The pictures are made from Dr. O's own food models and the dogs' printed bowls. -->
+<link rel="icon" type="image/png" href="/favicon_etl_512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+  :root{--bg:#f4f3ee;--panel:#fff;--line:#d8d6cc;--ink:#16202b;--text:#3f4d54;--mute:#5d6873;--accent:#2b6f60;--on:#fff;--bad:#b3261e;--dot:#8b95a0;--reggie:#2f7a49;--biscuit:#8a6500;--mochi:#2c62a8}
+  @media (prefers-color-scheme:dark){:root{--bg:#10161d;--panel:#18212b;--line:#34414f;--ink:#eef2f5;--text:#c4ccd3;--mute:#9aa6b2;--accent:#5fc4ab;--on:#0e1620;--bad:#ff8a80;--dot:#6d7883;--reggie:#8fd3a5;--biscuit:#f0c93a;--mochi:#8fbcf2}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Public Sans',system-ui,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+  h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;color:var(--ink);margin:0;line-height:1.2}
+  h1{font-size:2rem} h2{font-size:1.45rem}
+  p{margin:0} .q{color:var(--mute);font-size:.92rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .pair{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px} .pair .card{margin:0}
+  @media(min-width:620px){.pair{grid-template-columns:1fr 1fr}}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .con{display:flex;align-items:center;gap:7px;font-size:.9rem;color:var(--mute)} .con i{width:10px;height:10px;border-radius:50%;background:var(--dot)} .con.on i{background:#3fae6a}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}
+  button,input,select,textarea{font:inherit;color:var(--ink)}
+  button{min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+  button[aria-pressed=true],button.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+  button.stop{background:var(--bad);border-color:var(--bad);color:var(--on);font-weight:700}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  label{display:block;font-weight:600;color:var(--ink);margin:14px 0 4px}
+  .vol{display:flex;justify-content:space-between} .vol output{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0}
+  input[type=text],input[type=password],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  textarea{display:block;min-height:104px;resize:vertical;line-height:1.45}
+  .care{display:grid;grid-template-columns:1fr;gap:0 16px} @media(min-width:620px){.care{grid-template-columns:1fr 1fr}}
+  #foods{list-style:none;margin:10px 0 0;padding:0} #foods li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  #foods span{flex:1 1 150px;color:var(--ink);font-weight:600;overflow-wrap:anywhere} #foods em{display:block;font-style:normal;font-weight:400;font-size:.92rem;color:var(--mute)}
+  #foods img{width:84px;height:80px;object-fit:contain;flex:none}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} @media(min-width:620px){.shelf{grid-template-columns:repeat(5,1fr)}}
+  .shelf button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+  #shelves h3{font-size:1rem;font-weight:600;color:var(--ink);margin:14px 0 4px}
+  .shelf button[aria-busy=true]{opacity:.5}
+  .shelf img{width:100%;max-width:120px;aspect-ratio:270/228;object-fit:contain}
+  .shelf button[aria-pressed=true]{background:var(--bg);border:2px solid var(--accent);color:var(--ink);padding:7px 3px}
+  .shelf button[aria-pressed=true]::after{content:'\2713';position:absolute;z-index:1;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);font-weight:700;line-height:24px;text-align:center}
+  .add{display:flex;gap:8px} .add input{flex:1;min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:.95rem;text-align:left}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px} .row>*{flex:1 1 150px}
+  #who{margin-top:0}
+  #now{font-family:Spectral,Georgia,serif;font-size:1.25rem;color:var(--ink);margin-top:12px}
+  #lines p{padding:8px 0;border-top:1px solid var(--line)} #lines b{color:var(--ink)}
+  #msg{position:sticky;bottom:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg)} #msg:empty{display:none}
+  [hidden]{display:none!important}
+  #hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px} #hero img{width:190px;height:160px;object-fit:contain;flex:none} #hero div{flex:1 1 230px;min-width:0} #hero h2{font-size:2rem;color:var(--tone)}
+  .bowl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px} .bowl>img{width:150px;height:127px;object-fit:contain} .bowl div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1 1 150px} .bowl div img{width:72px;height:61px;object-fit:contain}
+  .keep{list-style:none;margin:6px 0 0;padding:0} .keep li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .keep span{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink)} .keep button{flex:none;min-height:44px}
+  h3{font-size:1.05rem;font-weight:700;color:var(--ink);margin:20px 0 2px}
+  dl{margin:10px 0 0} dl div{padding:9px 0;border-top:1px solid var(--line)} dt{font-weight:600;color:var(--ink)} dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Care for your robot dog</h1>
+  <form id="lock" class="card" hidden>
+    <label for="key" style="margin-top:0">Access code</label>
+    <p class="q">The same code as your box panel. This browser keeps it.</p>
+    <input id="key" type="password" autocomplete="current-password" style="margin:8px 0">
+    <button class="go" type="submit" style="width:100%">Open</button>
+  </form>
+
+  <div id="app" hidden>
+    <section class="card">
+      <label for="dog" style="margin-top:0">Which dog?</label>
+      <select id="dog"></select>
+      <div id="hero" style="margin-top:12px"><img id="bowlTop" alt=""><div><h2 id="name"></h2><p class="con" id="con"><i></i><span></span></p></div></div>
+      <label class="vol" for="vol"><span>Volume</span><output id="volOut"></output></label>
+      <input id="vol" type="range" min="10" max="100" step="5">
+    </section>
+
+    <section class="card">
+      <h2>Things you can say</h2>
+      <dl id="says"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Daily care</h2>
+      <p class="q" style="margin-top:6px">Your dog knows this until you change it, and may say any of it out loud.</p>
+      <label for="wearing">Wearing and holding</label><textarea id="wearing" maxlength="600" placeholder="A green collar with a copper name tag."></textarea>
+      <label for="about">News for today</label><textarea id="about" maxlength="600" placeholder="You got a new bowl today."></textarea>
+      <p class="q" id="careNow" role="status" style="margin-top:12px"></p>
+      <button type="button" class="go" id="saveCare" style="width:100%;margin-top:10px">Save</button>
+    </section>
+
+    <section class="card">
+      <h2>Food pantry</h2>
+      <div class="bowl"><img id="bowl" alt=""><div id="inBowl"></div></div>
+      <p class="q" id="bowlNow" role="status"></p>
+      <ul id="foods"></ul>
+      <div id="shelves"></div>
+      <form id="addFood"><label for="food">Add something else</label><div class="add"><input id="food" type="text" maxlength="60" autocomplete="off"><button class="go" type="submit">Add</button></div></form>
+    </section>
+
+    <section class="card">
+      <h2>Memories</h2>
+      <p class="q" style="margin-top:6px" id="cardSays"></p>
+      <div id="cardBox">
+        <label for="memory">Something to remember</label>
+        <div class="add"><input id="memory" type="text" maxlength="200" autocomplete="off" placeholder="Mochi loves tennis balls."><button class="go" type="button" id="addMemory">Add</button></div>
+        <label for="fact">Notes to look things up in</label>
+        <textarea id="fact" maxlength="12000" placeholder="Dog advice, family facts, notes from a book in your own words. Leave an empty line between subjects."></textarea>
+        <button type="button" class="go" id="addFact" style="width:100%;margin-top:10px">Put the notes on the card</button>
+        <div id="waiting"></div>
+        <h3>Everything on the card</h3>
+        <p class="q" id="listNow" role="status"></p>
+        <button type="button" id="look" style="width:100%;margin-top:8px">Show me the card</button>
+        <div id="onCard"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Get them talking</h2>
+      <label for="with">Who is <span id="whoName"></span> talking to?</label><select id="with"></select>
+      <label for="topic">Topic</label>
+      <input id="topic" type="text" maxlength="200" placeholder="Anything you like">
+      <div class="chips" id="ideas"></div>
+      <div class="row">
+        <button type="button" id="surprise">Surprise me</button>
+        <select id="turns" aria-label="How many turns"><option value="4">4 turns</option><option value="6">6 turns</option><option value="8" selected>8 turns</option><option value="12">12 turns</option><option value="16">16 turns</option></select>
+      </div>
+      <div class="row"><button type="button" class="go" id="start">Start talking</button><button type="button" class="stop" id="stop" hidden>Stop now</button></div>
+      <p id="now" role="status"></p>
+      <div id="lines"></div>
+      <h3>When people talk to your dog</h3>
+      <p class="q" id="topicNow" style="margin:4px 0 10px"></p>
+      <div class="row" style="margin:0"><button type="button" id="useTopic">Use the topic above</button><button type="button" id="clearTopic" hidden>Back to the usual things</button></div>
+    </section>
+  </div>
+  <p id="msg" role="alert"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var key = '', dog = 'reggie', data = null, timer = null, sliding = false, shown = [], busy = 0, careDirty = false, turn = 0, line = Promise.resolve();
+  /* Each food has one picture in images/dog-food, name_v1.webp, made from Dr. O's own models. */
+  var PICTURES = { 'Birthday cake': 'birthday-cake', 'Pizza': 'pizza', 'Biscuits and gravy': 'biscuits-and-gravy', 'Burgers': 'burger', 'Chicken': 'chicken', 'Dog biscuits': 'dog-biscuit', 'Hot dogs': 'hot-dog', 'Steak': 'steak', 'Tacos': 'taco', 'Waffles': 'waffle' };
+  /* The words his program and the website listen for. Every one of these is tested in tests/dog-panel.test.js. */
+  var SAYS = [['NAME, hello', 'Starts a talk. After that, no name is needed until two quiet minutes go by.'], ['NAME, louder', 'Turns the volume up a step.'], ['NAME, quiet', 'Turns the volume down a step.'],
+    ['NAME, nap time', 'Stops listening and rests.'], ['NAME, wake up', 'The only thing that ends nap time by voice.'], ['NAME, tell me a story', 'Plays one of the recorded stories.'],
+    ['NAME, remember that Mochi loves tennis balls', 'Keeps it on the memory card. Nothing else you say is kept there.']];
+  try { key = localStorage.getItem('box_key') || ''; dog = localStorage.getItem('care_dog') || 'reggie'; } catch (_) {}
+  if (!/^(reggie|biscuit|mochi)$/.test(dog)) dog = 'reggie';
+  var WORDS = { wrong_key: 'That code did not work.', owner_only: 'This page opens only with the owner\u2019s code.', topic_first: 'Type or pick a topic first.', pick_two: 'Pick somebody else to talk to.',
+    food_name: 'Type the name of the food first.', food_there: 'That food is already in the pantry.', pantry_full: 'The pantry holds 40 foods. Take one out first.', care_too_long: 'One of the boxes is too long. Keep each under 600 letters.',
+    write_first: 'Write something first.', too_private: 'That looks like a phone number, an address or a code. Those are never kept on the card.', memory_too_long: 'That memory is too long. Put it in the notes instead.',
+    facts_too_long: 'That is too much at once. Put in about two pages at a time.', line_full: 'A lot is already waiting for the card. Let it catch up first.', no_card: 'This dog has no card yet.',
+    did_not_save: 'That did not save. Try again.', store_unavailable: 'The website could not reach its storage. Try again in a minute.' };
+  function say(t) { $('msg').textContent = t || ''; }
+  function lock(t) { $('app').hidden = true; $('lock').hidden = false; say(t || ''); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+  function picture(file) { var i = el('img'); i.src = 'images/dog-food/' + file + '_v1.webp'; i.alt = ''; return i; }
+  function pictureOf(name) { for (var k in PICTURES) if (k.toLowerCase() === name.toLowerCase()) return PICTURES[k]; return ''; }
+  function me() { return data.dogs.filter(function (d) { return d.id === data.dog; })[0]; }
+  function call(body) {
+    body.dog = body.dog || dog;
+    return fetch('/.netlify/functions/dog-panel', { method: 'POST', headers: { 'content-type': 'application/json', 'x-sun-key': key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .catch(function () { return { ok: false, status: 0, j: {} }; });
+  }
+  function act(body, done) {      // one at a time, in the order they were tapped
+    line = line.then(function () {
+      say(''); busy++; var mine = turn;
+      return call(body).then(function (r) {
+        busy--;
+        if (mine !== turn) return false;      // another dog was picked meanwhile
+        if (r.ok) { paint(r.j); if (done) say(done); return true; }
+        if (r.status === 401 || r.status === 403) { lock(WORDS[r.j.error]); return false; }
+        if (data) paint(data); else $('lock').hidden = false;
+        say(r.j.detail || WORDS[r.j.error] || 'The website did not answer. Check the Wi-Fi and try again.');
+        return false;
+      });
+    });
+    return line;
+  }
+  function paintPantry(n) {
+    var sig = data.dog + JSON.stringify(data.pantry); if ($('foods').getAttribute('data-sig') === sig) return; $('foods').setAttribute('data-sig', sig);
+    var box = $('shelves'), out = data.pantry.filter(function (f) { return f.out; });
+    if (!box.children.length) {
+      var h = el('h3', '', 'Tap a food to add it'), g = el('div', 'shelf'); h.id = 'shelf'; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'shelf');
+      data.foods.forEach(function (f) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-food', f); b.appendChild(picture(PICTURES[f])); b.appendChild(el('span', '', f));
+        b.addEventListener('click', function () { if (b.getAttribute('aria-pressed') === 'true') { say(f + ' is already in the pantry. To take it out, use Remove in the list.'); return; } act({ action: 'pantry', op: 'add', name: f }, f + ' is in the pantry.'); }); g.appendChild(b);
+      });
+      box.appendChild(h); box.appendChild(g);
+    }
+    box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(data.pantry.some(function (f) { return f.name.toLowerCase() === b.getAttribute('data-food').toLowerCase(); }))); });
+    $('inBowl').textContent = ''; out.forEach(function (f) { var p = pictureOf(f.name); if (p) $('inBowl').appendChild(picture(p)); });
+    put('bowlNow', out.length ? 'In ' + n + '\u2019s bowl: ' + out.map(function (f) { return f.name; }).join(', ') + '.' : n + '\u2019s bowl is empty.');
+    var ul = $('foods'); ul.textContent = '';
+    if (!data.pantry.length) ul.appendChild(el('li', 'q', 'Nothing in the pantry yet.'));
+    data.pantry.forEach(function (f) {
+      var li = el('li'), s = el('span', '', f.name), p = pictureOf(f.name); if (p) li.appendChild(picture(p)); s.appendChild(el('em', '', f.out ? 'In the bowl' : 'In its box')); li.appendChild(s);
+      [[f.out ? 'Put it back' : 'Put it in the bowl', f.out ? 'back' : 'give'], ['Remove', 'remove']].forEach(function (x) {
+        var b = el('button', '', x[0]); b.type = 'button'; b.setAttribute('aria-label', x[0] + ': ' + f.name); b.addEventListener('click', function () { act({ action: 'pantry', op: x[1], name: f.name }); }); li.appendChild(b);
+      });
+      ul.appendChild(li);
+    });
+  }
+  function paintCard(n, d) {
+    var c = data.card, sig = data.dog + JSON.stringify(c);
+    $('cardBox').hidden = !d.built;
+    put('cardSays', !d.built ? n + ' has no card yet. This opens when ' + n + ' is built.' : 'Everything here is kept on the card inside ' + n + '. ' + n + ' looks it up when it fits, and may say it out loud to anyone.');
+    put('listNow', c.looking ? (d.connected ? 'Asking the card. This can take half a minute.' : 'Waiting for ' + n + ' to be switched on.') : c.listed ? 'As of ' + clock(c.listed) + '. ' + c.memories.length + (c.memories.length === 1 ? ' memory' : ' memories') + ' and ' + c.facts.length + (c.facts.length === 1 ? ' note.' : ' notes.') : 'The card is read only when you ask.');
+    $('look').disabled = c.looking;
+    if ($('onCard').getAttribute('data-sig') === sig) return; $('onCard').setAttribute('data-sig', sig);
+    $('waiting').textContent = ''; $('onCard').textContent = '';
+    if (c.waiting.length) {
+      $('waiting').appendChild(el('h3', '', 'Waiting for the card')); var w = el('ul', 'keep');
+      c.waiting.forEach(function (x) { var li = el('li'); li.appendChild(el('span', '', (x.op === 'drop' ? 'Take off: ' : '') + x.text)); w.appendChild(li); }); $('waiting').appendChild(w);
+      $('waiting').appendChild(el('p', 'q', c.full ? 'The card did not take this. It is full or not in place. Take something off to make room.' : d.connected ? n + ' takes these one at a time, in the next minute or so.' : n + ' gets these when switched on.'));
+    }
+    [['Memories', 'memory', c.memories], ['Notes', 'fact', c.facts]].forEach(function (g) {
+      if (!g[2].length) return;
+      $('onCard').appendChild(el('h3', '', g[0])); var ul = el('ul', 'keep');
+      g[2].forEach(function (t) {
+        var li = el('li'), b = el('button', '', 'Take off'), going = c.waiting.some(function (x) { return x.op === 'drop' && x.text === t; }); li.appendChild(el('span', '', t)); b.type = 'button'; b.disabled = going; b.setAttribute('aria-label', 'Take off the card: ' + t);
+        b.addEventListener('click', function () { if (b.getAttribute('data-sure')) act({ action: 'forget', kind: g[1], text: t }); else { b.setAttribute('data-sure', '1'); b.textContent = 'Sure?'; } });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      $('onCard').appendChild(ul);
+    });
+  }
+  function ideas() { var fresh = data.ideas.filter(function (i) { return data.used.indexOf(i) < 0; }); return fresh.length < 5 ? data.ideas.slice() : fresh; }
+  function paint(d) {
+    data = d; $('lock').hidden = true; $('app').hidden = false;
+    var m = me(), n = m.name, first = !$('dog').options.length;
+    if (first) d.dogs.forEach(function (x) { var o = el('option', '', x.name); o.value = x.id; $('dog').appendChild(o); });
+    $('dog').value = d.dog;
+    document.documentElement.style.setProperty('--tone', 'var(--' + d.dog + ')');
+    if ($('name').textContent !== n) {
+      $('name').textContent = $('whoName').textContent = n; ['bowlTop', 'bowl'].forEach(function (i) { $(i).src = 'images/dog-food/bowl-' + d.dog + '_v1.webp'; }); $('bowl').alt = n + '\u2019s bowl';
+      $('says').textContent = ''; SAYS.forEach(function (s) { var b = el('div'); b.appendChild(el('dt', '', '\u201c' + s[0].replace('NAME', n).replace('Mochi', d.dog === 'mochi' ? 'Reggie' : 'Mochi') + '\u201d')); b.appendChild(el('dd', 'q', s[1])); $('says').appendChild(b); });
+      var was = $('with').value; $('with').textContent = ''; d.people.forEach(function (p) { if (p.id !== d.dog) { var o = el('option'); o.value = p.id; $('with').appendChild(o); } });
+      $('with').value = was && was !== d.dog ? was : d.dog === 'reggie' ? 'astro' : 'reggie'; $('onCard').removeAttribute('data-sig');
+    }
+    $('con').className = 'con' + (m.connected ? ' on' : ''); put2($('con').lastChild, m.connected ? 'Connected' : m.built ? 'Not connected' : 'Not built yet. What you set here is kept.');
+    Array.prototype.forEach.call($('with').options, function (o) { var p = person(o.value); put2(o, p.name + (p.connected ? '' : ' (not connected)')); });
+    if (!sliding) { $('vol').value = d.volume; $('volOut').textContent = d.volume; }
+    if (!careDirty) ['wearing', 'about'].forEach(function (i) { if ($(i).value !== d[i]) $(i).value = d[i]; });
+    put('careNow', careDirty ? 'Not saved yet.' : d.care_at ? 'Saved ' + new Date(d.care_at).toLocaleDateString([], { month: 'long', day: 'numeric' }) + ' at ' + clock(d.care_at) + '.' : '');
+    paintPantry(n); paintCard(n, m);
+    if (!shown.length) {
+      shown = ideas().slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5); $('ideas').textContent = '';
+      shown.forEach(function (i) { var b = el('button', '', i); b.type = 'button'; b.addEventListener('click', function () { $('topic').value = i; }); $('ideas').appendChild(b); });
+    }
+    var c = d.chat, on = !!(c && c.on), ours = on && c.ours, living = !!(on && c.living);
+    $('start').hidden = ours; $('start').disabled = on && !ours && !living; $('with').disabled = ours; $('stop').hidden = !ours;
+    put('now', !c ? 'The chat controls are not answering right now.' : living ? 'Astra and Ted are chatting by themselves. Start talking takes over from that.' : on && !ours ? 'A fireside chat is running. End it on the Fireside chat page first.'
+      : ours ? (c.speaking ? (c.speaking === 'Astro' ? 'Teddy' : c.speaking) + ' has the floor' : c.why || (c.run ? 'Thinking' : 'Getting ready')) + ' (' + c.run + ' of ' + c.turns + ' turns)' : c.ours && c.lines.length ? 'Finished: ' + c.topic : '');
+    $('lines').textContent = ''; if (c && c.ours) c.lines.forEach(function (x) { var p = el('p'); p.appendChild(el('b', '', x.who + ': ')); p.appendChild(document.createTextNode(x.text)); $('lines').appendChild(p); });
+    put('topicNow', d.topic_on ? n + ' brings up \u201c' + d.topic + '\u201d until ' + clock(d.topic_until) + '.' : n + ' brings up the usual things.'); $('clearTopic').hidden = !d.topic_on;
+    clearTimeout(timer); timer = setTimeout(tick, on ? 2000 : d.card.looking || d.card.waiting.length ? 4000 : 8000);
+  }
+  function put2(node, t) { if (node.textContent !== t) node.textContent = t; }
+  function person(id) { return data.people.filter(function (p) { return p.id === id; })[0]; }
+  function tick() {
+    clearTimeout(timer);
+    if (document.hidden || busy || !key) { timer = setTimeout(tick, 2000); return; }
+    var mine = turn;
+    call({ action: 'state' }).then(function (r) {
+      if (busy || mine !== turn) { timer = setTimeout(tick, 2000); return; }
+      if (r.ok) paint(r.j); else if (r.status === 401 || r.status === 403) lock(WORDS[r.j.error]); else timer = setTimeout(tick, 8000);
+    });
+  }
+  $('lock').addEventListener('submit', function (e) {
+    e.preventDefault(); key = $('key').value.trim(); if (!key) return;
+    act({ action: 'state' }).then(function (ok) { if (ok) { try { localStorage.setItem('box_key', key); } catch (_) {} } });
+  });
+  $('dog').addEventListener('change', function () {
+    if (careDirty && !window.confirm('Daily care is not saved. Leave it?')) { $('dog').value = dog; return; }
+    dog = $('dog').value; careDirty = false; shown = []; turn++; try { localStorage.setItem('care_dog', dog); } catch (_) {} act({ action: 'state', dog: dog });
+  });
+  $('vol').addEventListener('input', function () { sliding = true; $('volOut').textContent = $('vol').value; });
+  $('vol').addEventListener('change', function () { sliding = false; act({ action: 'volume', volume: Number($('vol').value) }, 'The next answer will use the new volume.'); });
+  ['wearing', 'about'].forEach(function (i) { $(i).addEventListener('input', function () { careDirty = true; put('careNow', 'Not saved yet.'); }); });
+  $('saveCare').addEventListener('click', function () {
+    var w = $('wearing').value, a = $('about').value;
+    act({ action: 'care', wearing: w, about: a }).then(function (ok) { if (!ok) return; if ($('wearing').value === w && $('about').value === a) careDirty = false; paint(data); say('Saved.'); });
+  });
+  $('addFood').addEventListener('submit', function (e) { e.preventDefault(); var v = $('food').value.trim(); if (!v) { say(WORDS.food_name); return; } act({ action: 'pantry', op: 'add', name: v }).then(function (ok) { if (ok) $('food').value = ''; }); });
+  function keep(box, kind) { var v = $(box).value; if (!v.trim()) { say(WORDS.write_first); return; } act({ action: 'remember', kind: kind, text: v }, 'In line for the card.').then(function (ok) { if (ok && $(box).value === v) $(box).value = ''; }); }
+  $('addMemory').addEventListener('click', function () { keep('memory', 'memory'); });
+  $('memory').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); keep('memory', 'memory'); } });
+  $('addFact').addEventListener('click', function () { keep('fact', 'fact'); });
+  $('look').addEventListener('click', function () { act({ action: 'look' }); });
+  $('surprise').addEventListener('click', function () { var f = ideas().filter(function (i) { return i !== $('topic').value; }); $('topic').value = f[Math.floor(Math.random() * f.length)]; });
+  $('start').addEventListener('click', function () {
+    if (!$('topic').value.trim()) { say(WORDS.topic_first); return; }
+    var off = [me(), person($('with').value)].filter(function (p) { return !p.connected; }).map(function (p) { return p.name; });
+    if (off.length) { say(off.join(' and ') + (off.length > 1 ? ' are' : ' is') + ' not connected. After switching on, that can take about 20 seconds.'); return; }
+    $('start').disabled = true; act({ action: 'start', topic: $('topic').value, turns: Number($('turns').value), 'with': $('with').value });
+  });
+  $('stop').addEventListener('click', function () { act({ action: 'stop' }, 'Stopped. If one is in the middle of a sentence, it finishes first.'); });
+  $('useTopic').addEventListener('click', function () { if (!$('topic').value.trim()) { say(WORDS.topic_first); return; } act({ action: 'topic', topic: $('topic').value }); });
+  $('clearTopic').addEventListener('click', function () { act({ action: 'topic', topic: '' }); });
+  if (key) act({ action: 'state' }); else lock();
+})();
+</script>
+</body>
+</html>
