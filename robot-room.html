@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Robot room, headset test</title>
+<!-- Robot room, 2027-01-02. Dr. O: "is there a way we could make my store a 3d immersion store with meta quest". A test page, linked from nowhere: one room with Reggie and the
+     twins at full size, and Reggie on the visitor's own floor through the headset's cameras. Open it in the Quest's own browser. On a computer or phone it is a room to look around.
+     The store page is not touched. The three models are lighter copies of the store's own, made for a headset. -->
+<link rel="icon" type="image/png" href="/favicon_etl_512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Public+Sans:wght@400;600&display=swap">
+<style>
+  html,body{margin:0;height:100%;background:#241a14;color:#f6ece0;font:17px/1.45 'Public Sans',system-ui,sans-serif;overflow:hidden}
+  canvas{display:block;position:fixed;inset:0;touch-action:none}
+  #ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 24px calc(18px + env(safe-area-inset-bottom));background:#1b130e;border-top:1px solid #4d3d30}
+  h1{font:500 1.5rem/1.2 Spectral,Georgia,serif;margin:0} #ui p{margin:2px 0 0;color:#d6c8b8;max-width:52ch} #go{display:flex;flex-wrap:wrap;gap:10px}
+  button{min-height:52px;padding:0 22px;border-radius:12px;border:1px solid #8a6b52;background:none;color:#f6ece0;font:600 1.05rem 'Public Sans',system-ui,sans-serif;cursor:pointer}
+  button.main{background:#f0a955;border-color:#f0a955;color:#20140b} button:focus-visible{outline:3px solid #fff;outline-offset:3px} [hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="ui">
+  <div><h1>Meet the robots, full size</h1><p id="msg" role="status">Bringing the robots in.</p></div>
+  <div id="go"><button class="main" id="vr" hidden>Visit the room</button><button id="ar" hidden>See Reggie in my room</button></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = (id) => document.getElementById(id), W = 7, D = 6, H = 3;      // the room, in meters
+const INCH = .0254, REGGIE_TALL = 25.25*INCH, TWIN_TALL = 40*INCH;       // Reggie's height is the store's. The twins' is a stand-in until Dr. O measures them
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .05, 40), rig = new THREE.Group(), room = new THREE.Group(); rig.add(camera); scene.add(rig, room);
+const WALL = new THREE.Color('#241a14'); scene.background = WALL;
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+const sun = new THREE.DirectionalLight(0xffe2c0, 1.3); sun.position.set(1.5, 4, 3); scene.add(sun, new THREE.HemisphereLight(0xfff2e0, 0x5a4030, .5));
+
+/* ---------- the room ---------- */
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const wood = tex(1024, 1024, (g, w, h) => { const n = 8, tones = ['#8a5c38', '#95653e', '#7f5332', '#9a6a43', '#875935'];
+  for (let i = 0; i < n; i++) { const off = (i*397)%w; for (const s of [-1, 0, 1]) { g.fillStyle = tones[(i*3 + s + 5)%5]; g.fillRect(off + s*w, i*h/n, w, h/n); g.fillStyle = 'rgba(40,22,10,.55)'; g.fillRect(off + s*w, i*h/n, 3, h/n); }
+    for (let k = 0; k < 26; k++) { g.strokeStyle = 'rgba(50,28,12,' + (.05 + (k%5)*.02) + ')'; g.beginPath(); const y = i*h/n + (k + .5)*h/n/26; g.moveTo(0, y); g.bezierCurveTo(w*.3, y + 4*Math.sin(k), w*.6, y - 4*Math.cos(k), w, y); g.stroke(); }
+    g.fillStyle = 'rgba(40,22,10,.6)'; g.fillRect(0, i*h/n, w, 3); } });
+wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(W/2, D/2);
+const mat = (o) => new THREE.MeshStandardMaterial(Object.assign({roughness:.85, envMapIntensity:.45}, o));
+const mesh = (geo, m, x, y, z, p = room) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+const floor = mesh(new THREE.PlaneGeometry(W, D), mat({map:wood, roughness:.6}), 0, 0, 0); floor.rotation.x = -Math.PI/2;
+const plaster = mat({color:'#c9a98a'}), trim = mat({color:'#4a2f1f', roughness:.6}), copper = mat({color:'#c77b4a', metalness:.9, roughness:.32, envMapIntensity:1});
+const wall = (w, x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; room.add(g); mesh(new THREE.PlaneGeometry(w, H), plaster, 0, H/2, 0, g); mesh(new THREE.BoxGeometry(w, .9, .03), trim, 0, .45, .015, g); mesh(new THREE.BoxGeometry(w, .03, .05), copper, 0, .915, .025, g); return g; };
+const back = wall(W, 0, -D/2, 0); wall(W, 0, D/2, Math.PI); wall(D, -W/2, 0, Math.PI/2); wall(D, W/2, 0, -Math.PI/2);
+const ceil = mesh(new THREE.PlaneGeometry(W, D), mat({color:'#6b4a35', emissive:'#3a271b'}), 0, H, 0); ceil.rotation.x = Math.PI/2;
+const glow = new THREE.MeshBasicMaterial({color:'#ffe3bd'});
+[-2, 0, 2].forEach((x) => { mesh(new THREE.CylinderGeometry(.16, .16, .05, 32), copper, x, H - .025, -.7); mesh(new THREE.CylinderGeometry(.13, .13, .01, 32), glow, x, H - .056, -.7); });
+const soft = tex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 10, 128, 128, 126); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.55, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); });
+const shadow = (w, d, p, y = .006) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({map:soft, transparent:true, depthWrite:false})); o.rotation.x = -Math.PI/2; o.position.y = y; p.add(o); };
+await Promise.all([document.fonts.load('500 60px Spectral'), document.fonts.load('400 30px "Public Sans"')]).catch(() => {});
+const sign = (w, h, lines, p, x, y, z, bg) => { const k = 1280; const t = tex(Math.round(w*k), Math.round(h*k), (g, a, b) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, a, b); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.scale(2, 2); a /= 2; b /= 2; lines.forEach((l) => { g.font = l.f; g.fillStyle = l.c; g.fillText(l.t, a/2, l.y*b); }); });
+  return mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t, transparent:!bg, toneMapped:false}), x, y, z, p); };
+sign(3.4, .62, [{t:'The Emerging Technology Laboratory', f:'500 118px Spectral', c:'#3a2114', y:.5}], back, 0, 2.15, .02);
+
+/* ---------- the robots ---------- */
+const loader = new GLTFLoader(), robots = [];
+const place = (url, tall, turn, o) => loader.loadAsync(url).then((g) => { const m = g.scene, b = new THREE.Box3().setFromObject(m), s = tall/(b.max.y - b.min.y), c = b.getCenter(new THREE.Vector3()), w = new THREE.Group(); m.position.set(-c.x, -b.min.y, -c.z); const t = new THREE.Group(); t.add(m); t.scale.setScalar(s); t.rotation.y = turn; w.add(t);
+  m.traverse((x) => { if (x.isMesh) { x.frustumCulled = true; if (x.material.map) x.material.map.anisotropy = 4; } }); return Object.assign(w, {userData:o}); });
+const stand = (w, x, z, yaw, r, title, text) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; room.add(g);
+  const rug = mesh(new THREE.CylinderGeometry(r, r, .012, 64), mat({color:'#1f5a4c', roughness:1}), 0, .006, 0, g); const ring = mesh(new THREE.TorusGeometry(r, .012, 8, 96), copper, 0, .012, 0, g); ring.rotation.x = Math.PI/2; w.position.y = .012; g.add(w); shadow(r*1.1, r*1.3, g, .016);
+  const post = new THREE.Group(); post.position.set(r + .14, 0, .22); g.add(post); mesh(new THREE.CylinderGeometry(.011, .011, .78, 16), copper, 0, .39, 0, post); mesh(new THREE.CylinderGeometry(.09, .1, .018, 32), copper, 0, .009, 0, post);
+  const face = new THREE.Group(); face.position.set(0, .84, 0); face.rotation.x = -.3; post.add(face); sign(.42, .24, [{t:title, f:'500 50px Spectral', c:'#3a2114', y:.3}, {t:text[0], f:'400 18px "Public Sans"', c:'#3a2114', y:.6}, {t:text[1], f:'400 18px "Public Sans"', c:'#3a2114', y:.78}], face, 0, 0, .008, '#f6ece0'); mesh(new THREE.BoxGeometry(.44, .26, .012), copper, 0, 0, 0, face); };
+const M = '/store-3d/models/', FRONT = {reggie:0, astri:0, teddy:0};
+const arReggie = new THREE.Group(); arReggie.visible = false; scene.add(arReggie);
+let ready = false;
+Promise.all([place(M + 'Reggie_headset_v1.glb', REGGIE_TALL, FRONT.reggie, {}), place(M + 'Astri_headset_v1.glb', TWIN_TALL, FRONT.astri, {}), place(M + 'Teddy_headset_v1.glb', TWIN_TALL, FRONT.teddy, {})]).then(([r, a, t]) => {
+  stand(r, 0, -.55, 0, .52, 'Reggie', ['About 25 inches tall', 'Turns his head, wags his tail']); stand(a, -1.75, -1.15, .32, .42, 'Astri', ['One of the twins', 'Loves her baby doll']); stand(t, 1.75, -1.15, -.32, .42, 'Teddy', ['One of the twins', 'Never without his bear, TB']);
+  const copy = r.clone(); copy.position.y = 0; arReggie.add(copy); shadow(.55, .95, arReggie, .003); ready = true; offer();
+}).catch((e) => { console.error(e); $('msg').textContent = 'The robots did not arrive. Check the connection and open this page again.'; });
+
+/* ---------- a computer or a phone: look around with a mouse or a finger ---------- */
+const orbit = new OrbitControls(camera, renderer.domElement); orbit.target.set(0, .62, -.7); orbit.enableDamping = true; orbit.enablePan = false; orbit.minDistance = 1.1; orbit.maxDistance = 3.4; orbit.maxPolarAngle = 1.52; orbit.minPolarAngle = .7; orbit.minAzimuthAngle = -1.1; orbit.maxAzimuthAngle = 1.1;
+const fit = () => { const h = innerHeight - $('ui').offsetHeight; renderer.setSize(innerWidth, h); camera.aspect = innerWidth/h; camera.fov = camera.aspect < 1 ? 74 : 50; camera.updateProjectionMatrix(); };
+addEventListener('resize', () => { if (!renderer.xr.isPresenting) fit(); }); camera.position.set(0, 1.25, 1.9);
+
+/* ---------- the headset ---------- */
+let mode = '', placed = false;
+const ring = new THREE.Mesh(new THREE.RingGeometry(.13, .17, 40), new THREE.MeshBasicMaterial({color:'#f0a955', transparent:true, opacity:.9, depthTest:false})); ring.rotation.x = -Math.PI/2; ring.visible = false; ring.renderOrder = 5; scene.add(ring);
+const tip = sign(1.0, .26, [{t:'Point at the floor and pull the trigger,', f:'400 30px "Public Sans"', c:'#3a2114', y:.34}, {t:'or pinch, to put Reggie there.', f:'400 30px "Public Sans"', c:'#3a2114', y:.66}], scene, 0, 1.2, -1.5, '#f6ece0'); tip.visible = false;
+const P = new THREE.Vector3(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), eye = new THREE.Vector3();
+/* where a hand is pointing on the floor, or nothing */
+const aim = (c, out) => { c.getWorldPosition(P); c.getWorldQuaternion(Q); V.set(0, 0, -1).applyQuaternion(Q); if (V.y > -.05) return false; const k = -P.y/V.y; if (k > 9 || k < 0) return false; out.copy(P).addScaledVector(V, k); out.y = 0; return mode === 'ar' || (Math.abs(out.x) < W/2 - .3 && Math.abs(out.z) < D/2 - .3); };
+const spot = new THREE.Vector3(), head = () => renderer.xr.getCamera().getWorldPosition(eye);
+const hands = [0, 1].map((i) => { const c = renderer.xr.getController(i); rig.add(c);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -.05), new THREE.Vector3(0, 0, -2.5)]), new THREE.LineBasicMaterial({color:'#f0a955', transparent:true, opacity:.55})); line.visible = false; c.add(line);
+  c.addEventListener('connected', (e) => { c.userData.pad = e.data.gamepad; c.userData.on = e.data.targetRayMode === 'tracked-pointer'; line.visible = c.userData.on; }); c.addEventListener('disconnected', () => { c.userData.on = false; line.visible = false; });
+  c.addEventListener('select', () => { if (!aim(c, spot)) return; if (mode === 'vr') { head(); rig.position.x += spot.x - eye.x; rig.position.z += spot.z - eye.z; } else { arReggie.position.copy(spot); head(); arReggie.rotation.y = Math.atan2(eye.x - spot.x, eye.z - spot.z); arReggie.visible = placed = true; tip.visible = false; } });
+  return c; });
+/* the stick turns in steps, which is easier on the stomach than a smooth turn. In the floor view it turns Reggie instead */
+const sticks = (dt) => hands.forEach((c) => { const g = c.userData.pad; if (!g || !g.axes) return; const x = g.axes.length > 2 ? g.axes[2] : g.axes[0] || 0;
+  if (mode === 'ar') { if (Math.abs(x) > .3) arReggie.rotation.y += x*dt*1.6; return; }
+  if (Math.abs(x) < .4) c.userData.turned = false; else if (Math.abs(x) > .7 && !c.userData.turned) { c.userData.turned = true; head(); const a = -Math.sign(x)*Math.PI/6, dx = rig.position.x - eye.x, dz = rig.position.z - eye.z; rig.position.x = eye.x + dx*Math.cos(a) + dz*Math.sin(a); rig.position.z = eye.z - dx*Math.sin(a) + dz*Math.cos(a); rig.rotation.y += a; } });
+async function enter(kind) {
+  try {
+    const s = await navigator.xr.requestSession('immersive-' + kind, {requiredFeatures:['local-floor'], optionalFeatures:['hand-tracking']});
+    mode = kind; placed = false; orbit.enabled = false; room.visible = kind === 'vr'; scene.background = kind === 'vr' ? WALL : null; arReggie.visible = false; tip.visible = kind === 'ar'; rig.position.set(0, 0, kind === 'vr' ? 1.6 : 0); rig.rotation.set(0, 0, 0);
+    s.addEventListener('end', () => { mode = ''; room.visible = true; scene.background = WALL; arReggie.visible = tip.visible = ring.visible = false; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.set(0, 1.25, 1.9); camera.scale.set(1, 1, 1); orbit.enabled = true; fit(); });
+    await renderer.xr.setSession(s); renderer.xr.setFoveation(.6);
+  } catch (e) { console.error(e); $('msg').textContent = 'The headset did not open the room (' + (e && e.name || 'no reason given') + '). Try the button again.'; }
+}
+async function offer() {
+  const can = async (k) => { try { return !!navigator.xr && await navigator.xr.isSessionSupported('immersive-' + k); } catch (e) { return false; } }, v = await can('vr'), a = await can('ar');
+  $('vr').hidden = !v; $('ar').hidden = !a; $('msg').textContent = v || a ? 'In the room: point at the floor and pull the trigger to go there. Push the stick left or right to turn.' : 'Drag to look around. To stand in this room, open this page in the Quest\u2019s own browser.'; fit();
+}
+$('vr').onclick = () => enter('vr'); $('ar').onclick = () => enter('ar');
+fit(); let last = 0;
+renderer.setAnimationLoop((t) => { const dt = Math.min(.1, (t - last)/1000); last = t;
+  if (renderer.xr.isPresenting) { sticks(dt); ring.visible = false; for (const c of hands) if (c.userData.on && aim(c, spot)) { ring.position.set(spot.x, .02, spot.z); ring.visible = true; break; } } else orbit.update();
+  renderer.render(scene, camera); });
+window.__room = {renderer, scene, camera, rig, arReggie, hands, get mode() { return mode; }, get ready() { return ready; }};
+</script>
+</body>
+</html>
